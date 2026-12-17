@@ -2,19 +2,35 @@ import { describe, expect, it } from 'vitest';
 import {
   detectDocumentQuadFromRgba,
   enhanceDocumentRgba,
+  orderQuadCorners,
   warpPerspectiveRgba,
 } from './docScannerUtils';
 
 describe('docScannerUtils perspective warp & enhancement', () => {
-  it('detects bright document sheet corners against darker desk background', () => {
-    const w = 120;
-    const h = 160;
+  it('orders unordered quad corners cleanly into TL, TR, BR, BL', () => {
+    const ordered = orderQuadCorners([
+      { x: 0.9, y: 0.85 },
+      { x: 0.12, y: 0.1 },
+      { x: 0.1, y: 0.88 },
+      { x: 0.88, y: 0.14 },
+    ]);
+    expect(ordered[0].x).toBeCloseTo(0.12, 2);
+    expect(ordered[0].y).toBeCloseTo(0.1, 2);
+    expect(ordered[1].x).toBeCloseTo(0.88, 2);
+    expect(ordered[2].y).toBeCloseTo(0.85, 2);
+    expect(ordered[3].x).toBeCloseTo(0.1, 2);
+  });
+
+  it('detects bright document sheet corners with internal dark text against darker desk', () => {
+    const w = 140;
+    const h = 180;
     const rgba = new Uint8ClampedArray(w * h * 4);
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const o = (y * w + x) * 4;
-        const inSheet = x >= 18 && x <= 102 && y >= 20 && y <= 140;
-        const val = inSheet ? 242 : 34;
+        const inSheet = x >= 20 && x <= 118 && y >= 22 && y <= 156;
+        const isDarkPara = inSheet && x >= 35 && x <= 105 && y >= 65 && y <= 95;
+        const val = !inSheet ? 38 : isDarkPara ? 52 : 244;
         rgba[o] = val;
         rgba[o + 1] = val;
         rgba[o + 2] = val;
@@ -38,7 +54,6 @@ describe('docScannerUtils perspective warp & enhancement', () => {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const o = (y * w + x) * 4;
-        // Trapezoid inside dark surround: top width 20..80 at y=10, bottom width 10..90 at y=90
         const t = (y - 10) / 80;
         const left = 20 - 10 * t;
         const right = 80 + 10 * t;
@@ -66,38 +81,41 @@ describe('docScannerUtils perspective warp & enhancement', () => {
 
     expect(out.width).toBeGreaterThan(40);
     expect(out.height).toBeGreaterThan(40);
-    // Corner and center pixels inside rectified output must all belong to sheet (~235), not dark background (~15)
     const centerIdx = (Math.floor(out.height / 2) * out.width + Math.floor(out.width / 2)) * 4;
     const topLeftCornerIdx = (2 * out.width + 2) * 4;
     expect(out.rgba[centerIdx]).toBeGreaterThan(210);
     expect(out.rgba[topLeftCornerIdx]).toBeGreaterThan(200);
   });
 
-  it('produces crisp white paper and dark text in bw adaptive scan under uneven lighting', () => {
+  it('produces crisp white paper and dark text in bw and magic filters under uneven lighting', () => {
     const w = 90;
     const h = 90;
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const o = (y * w + x) * 4;
-        // Paper shaded left-to-right (120 -> 240) with a dark horizontal ink stripe at y=44..47
-        const paperBase = 120 + Math.round((x / w) * 120);
-        const isInk = y >= 44 && y <= 47 && x >= 15 && x <= 75;
-        const val = isInk ? 35 : paperBase;
-        rgba[o] = val;
-        rgba[o + 1] = val;
-        rgba[o + 2] = val;
-        rgba[o + 3] = 255;
+    const makeShadedDoc = () => {
+      const buf = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const o = (y * w + x) * 4;
+          const paperBase = 120 + Math.round((x / w) * 120);
+          const isInk = y >= 44 && y <= 47 && x >= 15 && x <= 75;
+          const val = isInk ? 35 : paperBase;
+          buf[o] = val;
+          buf[o + 1] = val;
+          buf[o + 2] = val;
+          buf[o + 3] = 255;
+        }
       }
-    }
+      return buf;
+    };
 
-    enhanceDocumentRgba(rgba, w, h, 'bw', 60, 35);
-    const leftPaperIdx = (15 * w + 10) * 4;
-    const rightPaperIdx = (15 * w + 80) * 4;
-    const inkIdx = (45 * w + 45) * 4;
+    const bwBuf = makeShadedDoc();
+    enhanceDocumentRgba(bwBuf, w, h, 'bw', 60, 35);
+    expect(bwBuf[(15 * w + 10) * 4]).toBeGreaterThan(220);
+    expect(bwBuf[(15 * w + 80) * 4]).toBeGreaterThan(220);
+    expect(bwBuf[(45 * w + 45) * 4]).toBeLessThan(60);
 
-    expect(rgba[leftPaperIdx]).toBeGreaterThan(220);
-    expect(rgba[rightPaperIdx]).toBeGreaterThan(220);
-    expect(rgba[inkIdx]).toBeLessThan(60);
+    const magicBuf = makeShadedDoc();
+    enhanceDocumentRgba(magicBuf, w, h, 'magic', 60, 35);
+    expect(magicBuf[(15 * w + 10) * 4]).toBeGreaterThan(225);
+    expect(magicBuf[(45 * w + 45) * 4]).toBeLessThan(110);
   });
 });

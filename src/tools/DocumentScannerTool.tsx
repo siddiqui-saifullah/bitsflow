@@ -6,14 +6,18 @@ import {
   ArrowRight,
   Camera,
   CameraOff,
+  Check,
   CheckCircle2,
+  Crop,
   Download,
   Eye,
   FileText,
   Maximize2,
+  Plus,
   RotateCw,
-  Scan,
+  SlidersHorizontal,
   Sparkles,
+  SplitSquareHorizontal,
   Trash2,
   Wand2,
 } from 'lucide-react';
@@ -53,17 +57,22 @@ interface ScannedPageItem {
   processedBlob: Blob | null;
   processedUrl: string | null;
   processedSig: string | null;
+  rawRectifiedUrl: string | null;
+  rawRectifiedSig: string | null;
   outWidth?: number;
   outHeight?: number;
 }
 
 type PdfLayoutSize = 'a4' | 'letter' | 'fit';
+type DragHandle =
+  | { kind: 'corner'; index: number }
+  | { kind: 'edge'; side: 0 | 1 | 2 | 3; lastX: number; lastY: number };
 
-const FILTER_PRESETS: { id: DocScanFilter; label: string; desc: string }[] = [
-  { id: 'magic', label: 'Magic Color', desc: 'Flatten shadows, brighten paper, keep ink vivid' },
-  { id: 'bw', label: 'B&W Scan', desc: 'Crisp adaptive black & white text scan' },
-  { id: 'grayscale', label: 'Grayscale', desc: 'Clean balanced monochrome tones' },
-  { id: 'original', label: 'Original', desc: 'Perspective fix only, no color change' },
+const FILTER_PRESETS: { id: DocScanFilter; label: string; badge: string; desc: string }[] = [
+  { id: 'magic', label: 'Magic Color', badge: 'Recommended', desc: 'Flattens shadows & brightens paper while keeping pen ink vivid.' },
+  { id: 'bw', label: 'B&W Document', badge: 'High Contrast', desc: 'Adaptive crisp black ink on pure white sheet.' },
+  { id: 'grayscale', label: 'Grayscale', badge: 'Monochrome', desc: 'Balanced grey ink without color noise.' },
+  { id: 'original', label: 'Original', badge: 'Natural', desc: 'Straightened perspective only, zero color change.' },
 ];
 
 function computePageSignature(item: {
@@ -79,12 +88,24 @@ function computePageSignature(item: {
   return `${qStr}|${item.rotationDeg}|${item.filter}|${item.contrast}|${item.sharpen}`;
 }
 
+function computeGeometrySignature(item: {
+  quad: DocQuad;
+  rotationDeg: 0 | 90 | 180 | 270;
+}): string {
+  const qStr = item.quad
+    .map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`)
+    .join(';');
+  return `${qStr}|${item.rotationDeg}`;
+}
+
 export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
   onBack,
 }) => {
   const [pages, setPages] = useState<ScannedPageItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [stageView, setStageView] = useState<'corners' | 'preview'>('preview');
+  const [stageView, setStageView] = useState<'preview' | 'corners'>('preview');
+  const [compareSplit, setCompareSplit] = useState(false);
+  const [splitPos, setSplitPos] = useState(50);
   const [processingActive, setProcessingActive] = useState(false);
 
   // Camera state
@@ -108,9 +129,19 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     null,
   );
 
-  // Drag handle state for 4 corners
+  // Dragging & magnifier state
+  const addFileInputRef = useRef<HTMLInputElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const dragCornerIdxRef = useRef<number | null>(null);
+  const sourceImgRef = useRef<HTMLImageElement | null>(null);
+  const loupeCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dragHandleRef = useRef<DragHandle | null>(null);
+  const [loupeState, setLoupeState] = useState<{
+    active: boolean;
+    normX: number;
+    normY: number;
+    side: 'left' | 'right';
+  }>({ active: false, normX: 0.5, normY: 0.5, side: 'right' });
+
   const pagesRef = useRef<ScannedPageItem[]>([]);
   pagesRef.current = pages;
 
@@ -119,6 +150,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
   const revokePageUrls = (item: ScannedPageItem) => {
     URL.revokeObjectURL(item.origUrl);
     if (item.processedUrl) URL.revokeObjectURL(item.processedUrl);
+    if (item.rawRectifiedUrl) URL.revokeObjectURL(item.rawRectifiedUrl);
   };
 
   useEffect(() => {
@@ -154,39 +186,89 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
 
   const ensureProcessedPage = async (
     item: ScannedPageItem,
+    includeRawRectified = false,
   ): Promise<ScannedPageItem> => {
     const sig = computePageSignature(item);
-    if (item.processedBlob && item.processedUrl && item.processedSig === sig) {
-      return item;
+    const geomSig = computeGeometrySignature(item);
+    const needsEnhanced = !(
+      item.processedBlob &&
+      item.processedUrl &&
+      item.processedSig === sig
+    );
+    const needsRaw =
+      includeRawRectified &&
+      item.filter !== 'original' &&
+      !(item.rawRectifiedUrl && item.rawRectifiedSig === geomSig);
+
+    if (!needsEnhanced && !needsRaw) return item;
+
+    let nextProcessedBlob = item.processedBlob;
+    let nextProcessedUrl = item.processedUrl;
+    let nextProcessedSig = item.processedSig;
+    let nextOutW = item.outWidth;
+    let nextOutH = item.outHeight;
+
+    if (needsEnhanced) {
+      const res = await runProcessScannedDoc(item.file, {
+        quad: item.quad,
+        rotationDeg: item.rotationDeg,
+        filter: item.filter,
+        contrast: item.contrast,
+        sharpen: item.sharpen,
+        mimeType: 'image/jpeg',
+        quality: 0.9,
+        maxOutputDim: 2100,
+      });
+      nextProcessedBlob = res.blob;
+      nextProcessedUrl = URL.createObjectURL(res.blob);
+      nextProcessedSig = sig;
+      nextOutW = res.width;
+      nextOutH = res.height;
     }
-    const res = await runProcessScannedDoc(item.file, {
-      quad: item.quad,
-      rotationDeg: item.rotationDeg,
-      filter: item.filter,
-      contrast: item.contrast,
-      sharpen: item.sharpen,
-      mimeType: 'image/jpeg',
-      quality: 0.9,
-      maxOutputDim: 2100,
-    });
-    const newUrl = URL.createObjectURL(res.blob);
+
+    let nextRawUrl = item.rawRectifiedUrl;
+    let nextRawSig = item.rawRectifiedSig;
+    if (needsRaw) {
+      const rawRes = await runProcessScannedDoc(item.file, {
+        quad: item.quad,
+        rotationDeg: item.rotationDeg,
+        filter: 'original',
+        contrast: 50,
+        sharpen: 0,
+        mimeType: 'image/jpeg',
+        quality: 0.86,
+        maxOutputDim: 1600,
+      });
+      nextRawUrl = URL.createObjectURL(rawRes.blob);
+      nextRawSig = geomSig;
+    }
+
     return {
       ...item,
-      processedBlob: res.blob,
-      processedUrl: newUrl,
-      processedSig: sig,
-      outWidth: res.width,
-      outHeight: res.height,
+      processedBlob: nextProcessedBlob,
+      processedUrl: nextProcessedUrl,
+      processedSig: nextProcessedSig,
+      rawRectifiedUrl: nextRawUrl,
+      rawRectifiedSig: nextRawSig,
+      outWidth: nextOutW,
+      outHeight: nextOutH,
     };
   };
 
-  // Keep active page processed preview synced with minimal debounce
+  // Sync enhanced scan preview smoothly when active page parameters or compareSplit change
   useEffect(() => {
     if (!activePage) return;
     const targetSig = computePageSignature(activePage);
+    const geomSig = computeGeometrySignature(activePage);
+    const needsRaw =
+      compareSplit &&
+      activePage.filter !== 'original' &&
+      activePage.rawRectifiedSig !== geomSig;
+
     if (
       activePage.processedBlob &&
-      activePage.processedSig === targetSig
+      activePage.processedSig === targetSig &&
+      !needsRaw
     ) {
       return;
     }
@@ -195,10 +277,13 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     const timer = window.setTimeout(async () => {
       setProcessingActive(true);
       try {
-        const updated = await ensureProcessedPage(activePage);
+        const updated = await ensureProcessedPage(activePage, compareSplit);
         if (cancelled) {
           if (updated.processedUrl && updated.processedUrl !== activePage.processedUrl) {
             URL.revokeObjectURL(updated.processedUrl);
+          }
+          if (updated.rawRectifiedUrl && updated.rawRectifiedUrl !== activePage.rawRectifiedUrl) {
+            URL.revokeObjectURL(updated.rawRectifiedUrl);
           }
           return;
         }
@@ -207,6 +292,9 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
             if (p.id !== updated.id) return p;
             if (p.processedUrl && p.processedUrl !== updated.processedUrl) {
               URL.revokeObjectURL(p.processedUrl);
+            }
+            if (p.rawRectifiedUrl && p.rawRectifiedUrl !== updated.rawRectifiedUrl) {
+              URL.revokeObjectURL(p.rawRectifiedUrl);
             }
             return updated;
           }),
@@ -222,7 +310,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
       } finally {
         if (!cancelled) setProcessingActive(false);
       }
-    }, 120);
+    }, 110);
 
     return () => {
       cancelled = true;
@@ -235,7 +323,50 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     activePage?.filter,
     activePage?.contrast,
     activePage?.sharpen,
+    compareSplit,
   ]);
+
+  // Draw live 2.5x zoom loupe when dragging a corner
+  useEffect(() => {
+    if (!loupeState.active || stageView !== 'corners') return;
+    const canvas = loupeCanvasRef.current;
+    const img = sourceImgRef.current;
+    if (!canvas || !img || !img.naturalWidth) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const size = canvas.width;
+    const zoom = 2.6;
+    const sampleSpan = Math.max(40, Math.min(img.naturalWidth, img.naturalHeight) / zoom / 2.2);
+    const cx = loupeState.normX * img.naturalWidth;
+    const cy = loupeState.normY * img.naturalHeight;
+
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = '#090B10';
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(
+      img,
+      cx - sampleSpan / 2,
+      cy - sampleSpan / 2,
+      sampleSpan,
+      sampleSpan,
+      0,
+      0,
+      size,
+      size,
+    );
+
+    // Crosshair target
+    const mid = size / 2;
+    ctx.strokeStyle = '#6366F1';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(mid - 14, mid);
+    ctx.lineTo(mid + 14, mid);
+    ctx.moveTo(mid, mid - 14);
+    ctx.lineTo(mid, mid + 14);
+    ctx.stroke();
+  }, [loupeState, stageView]);
 
   const addIncomingFiles = async (fileList: FileList | File[]) => {
     const incoming = Array.from(fileList);
@@ -272,6 +403,8 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
           processedBlob: null,
           processedUrl: null,
           processedSig: null,
+          rawRectifiedUrl: null,
+          rawRectifiedSig: null,
         });
       } catch (err) {
         errors.push(
@@ -290,12 +423,9 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
         errors.length
           ? {
               type: 'warning',
-              message: `Added ${added.length} page(s) with automatic corner detection. Skipped: ${errors.join(' ')}`,
+              message: `Added ${added.length} page(s). Skipped: ${errors.join(' ')}`,
             }
-          : {
-              type: 'success',
-              message: `Detected edges on ${added.length} page(s). Refine corners or filters anytime.`,
-            },
+          : null,
       );
     } else if (errors.length) {
       setStatus({ type: 'error', message: errors.join(' ') });
@@ -365,7 +495,6 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
       { type: 'image/jpeg' },
     );
     await addIncomingFiles([capturedFile]);
-    setStageView('corners');
   };
 
   const updateActivePage = (
@@ -444,25 +573,54 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     });
   };
 
-  const handleCornerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const idx = dragCornerIdxRef.current;
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragHandleRef.current;
     const box = stageRef.current;
-    if (idx === null || !box || !activePage) return;
+    if (!drag || !box || !activePage) return;
     const rect = box.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    const nx = Math.max(0.01, Math.min(0.99, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0.01, Math.min(0.99, (e.clientY - rect.top) / rect.height));
-    updateActivePage((p) => {
-      const nextQuad = p.quad.map((pt, i) =>
-        i === idx ? { x: nx, y: ny } : pt,
-      ) as DocQuad;
-      return { ...p, quad: nextQuad };
-    });
+    const nx = Math.max(0.005, Math.min(0.995, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0.005, Math.min(0.995, (e.clientY - rect.top) / rect.height));
+
+    if (drag.kind === 'corner') {
+      const idx = drag.index;
+      setLoupeState({
+        active: true,
+        normX: nx,
+        normY: ny,
+        side: nx < 0.45 ? 'right' : 'left',
+      });
+      updateActivePage((p) => ({
+        ...p,
+        quad: p.quad.map((pt, i) => (i === idx ? { x: nx, y: ny } : pt)) as DocQuad,
+      }));
+      return;
+    }
+
+    // Edge midpoint shift: moves both endpoints of that edge together
+    const dx = nx - drag.lastX;
+    const dy = ny - drag.lastY;
+    drag.lastX = nx;
+    drag.lastY = ny;
+    const a = drag.side;
+    const b = (drag.side + 1) % 4;
+    updateActivePage((p) => ({
+      ...p,
+      quad: p.quad.map((pt, i) =>
+        i === a || i === b
+          ? {
+              x: Math.max(0.005, Math.min(0.995, pt.x + dx)),
+              y: Math.max(0.005, Math.min(0.995, pt.y + dy)),
+            }
+          : pt,
+      ) as DocQuad,
+    }));
   };
 
-  const handleCornerPointerUp = () => {
-    dragCornerIdxRef.current = null;
+  const handleStagePointerUp = () => {
+    dragHandleRef.current = null;
+    setLoupeState((prev) => ({ ...prev, active: false }));
   };
 
   const processAllPages = async (): Promise<ScannedPageItem[]> => {
@@ -491,7 +649,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     setProgress(5);
     setStatus({
       type: 'info',
-      message: 'Rectifying & enhancing all scanned pages locally into PDF...',
+      message: 'Generating clean multi-page scanned PDF locally...',
     });
 
     try {
@@ -514,7 +672,6 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
         } else {
           const [stdW, stdH] =
             pdfLayout === 'a4' ? PageSizes.A4 : PageSizes.Letter;
-          // Auto-match page orientation to the scanned page's aspect ratio
           if (imgW > imgH) {
             pageW = stdH;
             pageH = stdW;
@@ -580,7 +737,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
     setProgress(5);
     setStatus({
       type: 'info',
-      message: 'Processing all scanned pages into a ZIP archive...',
+      message: 'Packaging scanned pages into ZIP...',
     });
 
     try {
@@ -627,48 +784,100 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
         categoryLabel="PDF Tools"
         breadcrumbLabel="Document Scanner"
         title="Document Scanner (Perspective & Enhance)"
-        description="Auto-detect document edges, fix skewed camera angles with 4-corner perspective warp, remove shadows, and export multi-page PDFs locally."
+        description="Auto-detect document boundaries, drag corners with 2.5× magnifier precision, flatten lighting shadows, and export multi-page PDFs locally."
         onBack={onBack}
         onReset={resetWorkspace}
         hasContent={Boolean(pages.length || cameraOpen)}
       />
 
+      <input
+        ref={addFileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            void addIncomingFiles(e.target.files);
+          }
+          e.target.value = '';
+        }}
+      />
+
       <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
-        <div className="grid gap-4 md:grid-cols-[1fr_auto]">
-          <DropZone
-            accept="image/*"
-            multiple
-            onFiles={addIncomingFiles}
-            title={
-              pages.length
-                ? 'Drop more page photos to add'
-                : 'Drop photos of documents, notes, or receipts'
-            }
-            subtitle="JPG, PNG, WebP · Auto edge detection & shadow removal in your browser"
-            compact={pages.length > 0}
-          />
+        {/* Empty State */}
+        {pages.length === 0 ? (
+          <div className="space-y-5">
+            <div className="grid gap-4 md:grid-cols-[1.25fr_0.75fr]">
+              <DropZone
+                accept="image/*"
+                multiple
+                onFiles={addIncomingFiles}
+                title="Drop photos of documents, notes, IDs, or receipts"
+                subtitle="JPG, PNG, WebP · Auto edge detection & shadow removal in your browser"
+              />
 
-          <div className="flex flex-col justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 md:w-56 dark:border-[#23283B] dark:bg-[#090B10]">
-            <button
-              type="button"
-              onClick={cameraOpen ? stopCamera : handleOpenCamera}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-medium transition ${
-                cameraOpen
-                  ? 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50'
-                  : 'bg-[#5146E5] text-white hover:bg-[#4338CA]'
-              }`}
-            >
-              {cameraOpen ? <CameraOff size={15} /> : <Camera size={15} />}
-              {cameraOpen ? 'Close Camera' : 'Scan with Camera'}
-            </button>
-            <p className="text-center text-[11.5px] leading-snug text-[#667085] dark:text-[#A1AAC0]">
-              Capture live pages with rear camera directly in browser memory.
-            </p>
+              <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
+                <div>
+                  <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                    <Camera size={20} />
+                  </div>
+                  <h3 className="text-[15px] font-semibold text-[#172033] dark:text-white">
+                    Scan using Camera
+                  </h3>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
+                    Snap single or multi-page documents straight from your phone
+                    or laptop camera without saving raw photos first.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={cameraOpen ? stopCamera : handleOpenCamera}
+                  className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-medium transition ${
+                    cameraOpen
+                      ? 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50'
+                      : 'bg-[#5146E5] text-white hover:bg-[#4338CA]'
+                  }`}
+                >
+                  {cameraOpen ? <CameraOff size={15} /> : <Camera size={15} />}
+                  {cameraOpen ? 'Close Camera' : 'Open Camera Scanner'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-3 border-t border-[#E5E7EB] pt-4 text-[12.5px] sm:grid-cols-3 dark:border-[#23283B]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
+                <span className="font-semibold text-[#172033] dark:text-white">
+                  1. Auto Perspective Fix
+                </span>
+                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
+                  Detects document edges automatically and provides a 2.5× magnifier for exact corners.
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
+                <span className="font-semibold text-[#172033] dark:text-white">
+                  2. Shadow-Free Paper
+                </span>
+                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
+                  Flattens uneven phone lighting into clean white pages with Magic Color or B&amp;W.
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
+                <span className="font-semibold text-[#172033] dark:text-white">
+                  3. Multi-Page A4 PDF
+                </span>
+                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
+                  Reorder pages, preview the full PDF, and compress or sign directly in BitsFlow.
+                </p>
+              </div>
+            </div>
           </div>
-        </div>
+        ) : null}
 
+        {/* Live Camera Panel */}
         {cameraOpen && (
-          <div className="mt-4 overflow-hidden rounded-xl border border-[#E5E7EB] bg-black dark:border-[#23283B]">
+          <div className="mb-5 overflow-hidden rounded-xl border border-[#E5E7EB] bg-black dark:border-[#23283B]">
             <div className="relative">
               <video
                 ref={videoRef}
@@ -676,44 +885,102 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                 playsInline
                 className="max-h-96 w-full object-contain"
               />
-              <div className="pointer-events-none absolute inset-6 rounded-lg border-2 border-dashed border-indigo-400/70" />
+              <div className="pointer-events-none absolute inset-6 rounded-lg border-2 border-dashed border-indigo-400/75" />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 bg-[#131620] px-4 py-3 text-white">
               <span className="text-[12px] text-[#A1AAC0]">
-                Align document inside frame and tap Capture Page
+                Place sheet inside guide · Captured pages join your scan queue automatically
               </span>
-              <button
-                type="button"
-                onClick={handleCaptureCameraPage}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#4338CA]"
-              >
-                <Camera size={15} />
-                Capture Page
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="rounded-lg border border-[#23283B] bg-[#090B10] px-3 py-2 text-[12.5px] font-medium text-[#E5E7EB] transition hover:bg-[#1B2030]"
+                >
+                  Done
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCaptureCameraPage}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#4338CA]"
+                >
+                  <Camera size={15} />
+                  Capture Page
+                </button>
+              </div>
             </div>
           </div>
         )}
 
+        {/* Active Scanner Studio */}
         {pages.length > 0 && activePage && (
           <>
-            {/* Multi-page thumbnail strip */}
-            <div className="mt-5">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-[#172033] dark:text-white">
-                  Scanned pages ({pages.length})
-                </span>
-                <span className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
-                  Click a page to refine perspective corners or filter
+            {/* Compact Top Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => addFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
+                >
+                  <Plus size={14} /> Add Photos
+                </button>
+                <button
+                  type="button"
+                  onClick={cameraOpen ? stopCamera : handleOpenCamera}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[12.5px] font-medium transition ${
+                    cameraOpen
+                      ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50'
+                      : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]'
+                  }`}
+                >
+                  {cameraOpen ? <CameraOff size={14} /> : <Camera size={14} />}
+                  {cameraOpen ? 'Close Camera' : 'Camera'}
+                </button>
+                <span className="tabular-meta px-1.5 text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
+                  {pages.length} page{pages.length === 1 ? '' : 's'}
                 </span>
               </div>
 
-              <div className="flex gap-2.5 overflow-x-auto pb-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="PDF page size"
+                  value={pdfLayout}
+                  onChange={(e) => setPdfLayout(e.target.value as PdfLayoutSize)}
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[12.5px] font-medium text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
+                >
+                  <option value="a4">A4 Page</option>
+                  <option value="letter">US Letter</option>
+                  <option value="fit">Exact Scan Fit</option>
+                </select>
+                <input
+                  type="text"
+                  aria-label="Scanned PDF filename"
+                  value={pdfName}
+                  onChange={(e) => setPdfName(e.target.value)}
+                  className="w-40 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
+                />
+                <button
+                  type="button"
+                  disabled={busyExport}
+                  onClick={handleExportPdf}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#5146E5] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#4338CA] disabled:opacity-45"
+                >
+                  <FileText size={14} />
+                  {busyExport ? 'Exporting...' : 'Export PDF'}
+                </button>
+              </div>
+            </div>
+
+            {/* Compact Page Filmstrip (only when 2+ pages or scrollable) */}
+            {pages.length > 1 && (
+              <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1.5">
                 {pages.map((p, idx) => {
                   const isActive = p.id === activePage.id;
                   return (
                     <div
                       key={p.id}
-                      className={`w-32 shrink-0 rounded-lg border p-2 transition ${
+                      className={`flex w-36 shrink-0 items-center gap-2 rounded-lg border p-1.5 transition ${
                         isActive
                           ? 'border-[#5146E5] bg-[#EEF2FF]/70 dark:border-[#6366F1] dark:bg-[#6366F1]/15'
                           : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#5146E5]/50 dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#6366F1]/50'
@@ -722,47 +989,51 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                       <button
                         type="button"
                         onClick={() => setActiveId(p.id)}
-                        className="block w-full text-left"
+                        className="flex min-w-0 flex-1 items-center gap-2 text-left"
                       >
                         <img
                           src={p.processedUrl || p.origUrl}
                           alt={`Scanned page ${idx + 1}`}
-                          className="h-24 w-full rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B] dark:bg-[#131620]"
+                          className="h-12 w-10 shrink-0 rounded border border-[#E5E7EB] bg-white object-cover dark:border-[#23283B] dark:bg-[#131620]"
                         />
-                        <div className="mt-1.5 flex items-center justify-between text-[11px] font-semibold text-[#172033] dark:text-white">
-                          <span>Page {idx + 1}</span>
-                          <span className="uppercase text-[#667085] dark:text-[#A1AAC0]">
+                        <div className="min-w-0">
+                          <div className="text-[11.5px] font-semibold text-[#172033] dark:text-white">
+                            Page {idx + 1}
+                          </div>
+                          <div className="truncate text-[10.5px] uppercase text-[#667085] dark:text-[#A1AAC0]">
                             {p.filter}
-                          </span>
+                          </div>
                         </div>
                       </button>
-                      <div className="mt-1.5 flex items-center justify-between gap-1">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => movePage(idx, -1)}
-                          title="Move left"
-                          aria-label={`Move page ${idx + 1} left`}
-                          className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
-                        >
-                          <ArrowLeft size={11} />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === pages.length - 1}
-                          onClick={() => movePage(idx, 1)}
-                          title="Move right"
-                          aria-label={`Move page ${idx + 1} right`}
-                          className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
-                        >
-                          <ArrowRight size={11} />
-                        </button>
+                      <div className="flex flex-col gap-0.5">
+                        <div className="flex gap-0.5">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => movePage(idx, -1)}
+                            title="Move left"
+                            aria-label={`Move page ${idx + 1} left`}
+                            className="rounded p-0.5 text-[#667085] hover:bg-white hover:text-[#172033] disabled:opacity-30 dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+                          >
+                            <ArrowLeft size={11} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === pages.length - 1}
+                            onClick={() => movePage(idx, 1)}
+                            title="Move right"
+                            aria-label={`Move page ${idx + 1} right`}
+                            className="rounded p-0.5 text-[#667085] hover:bg-white hover:text-[#172033] disabled:opacity-30 dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+                          >
+                            <ArrowRight size={11} />
+                          </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => removePage(p.id)}
-                          title="Remove page"
+                          title="Delete page"
                           aria-label={`Remove page ${idx + 1}`}
-                          className="rounded border border-rose-200 bg-rose-50 p-1 text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/60"
+                          className="self-end rounded p-0.5 text-rose-600 hover:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-950/50"
                         >
                           <Trash2 size={11} />
                         </button>
@@ -771,13 +1042,14 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                   );
                 })}
               </div>
-            </div>
+            )}
 
-            {/* Active Page Editor */}
-            <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_0.85fr]">
+            {/* Main 2-Pane Scanner Stage + Inspector */}
+            <div className="mt-4 grid gap-5 lg:grid-cols-[1.3fr_0.8fr]">
+              {/* Left Interactive Canvas Stage */}
               <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       onClick={() => setStageView('preview')}
@@ -788,7 +1060,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                       }`}
                     >
                       <Eye size={13} />
-                      Scanned Output
+                      Scanned Result
                     </button>
                     <button
                       type="button"
@@ -799,8 +1071,8 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                           : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                       }`}
                     >
-                      <Scan size={13} />
-                      Adjust 4 Corners
+                      <Crop size={13} />
+                      Crop &amp; Edges
                     </button>
                   </div>
 
@@ -811,7 +1083,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                         onClick={handleAutoDetectCorners}
                         className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#172033] transition hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                       >
-                        <Wand2 size={12} /> Auto Detect
+                        <Wand2 size={12} /> Auto Edges
                       </button>
                       <button
                         type="button"
@@ -820,48 +1092,129 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                       >
                         <Maximize2 size={12} /> Full Frame
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setStageView('preview')}
+                        className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11.5px] font-medium text-white transition hover:bg-emerald-700"
+                      >
+                        <Check size={12} /> Done Cropping
+                      </button>
                     </div>
                   ) : (
-                    activePage.outWidth && (
-                      <span className="tabular-meta text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
-                        {activePage.outWidth}×{activePage.outHeight}px
-                        {activePage.processedBlob
-                          ? ` · ${formatBytes(activePage.processedBlob.size)}`
-                          : ''}
-                      </span>
-                    )
+                    <div className="flex items-center gap-2">
+                      {activePage.filter !== 'original' && (
+                        <button
+                          type="button"
+                          onClick={() => setCompareSplit((v) => !v)}
+                          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition ${
+                            compareSplit
+                              ? 'border-[#5146E5] bg-[#EEF2FF] text-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/20 dark:text-[#A5B4FC]'
+                              : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
+                          }`}
+                        >
+                          <SplitSquareHorizontal size={12} />
+                          {compareSplit ? 'Comparing Split' : 'Before / After'}
+                        </button>
+                      )}
+                      {activePage.outWidth && (
+                        <span className="tabular-meta text-[11px] text-[#667085] dark:text-[#A1AAC0]">
+                          {activePage.outWidth}×{activePage.outHeight}px
+                          {activePage.processedBlob
+                            ? ` · ${formatBytes(activePage.processedBlob.size)}`
+                            : ''}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
 
                 {stageView === 'corners' ? (
-                  <div className="flex justify-center">
+                  <div className="flex flex-col items-center">
                     <div
                       ref={stageRef}
-                      onPointerMove={handleCornerPointerMove}
-                      onPointerUp={handleCornerPointerUp}
-                      onPointerLeave={handleCornerPointerUp}
-                      className="relative inline-block touch-none select-none overflow-hidden rounded-lg border border-[#E5E7EB] bg-white dark:border-[#23283B] dark:bg-[#131620]"
+                      onPointerMove={handleStagePointerMove}
+                      onPointerUp={handleStagePointerUp}
+                      onPointerLeave={handleStagePointerUp}
+                      className="relative inline-block touch-none select-none overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#090B10] dark:border-[#23283B]"
                     >
                       <img
+                        ref={sourceImgRef}
                         src={activePage.origUrl}
                         alt="Original photo for corner alignment"
                         draggable={false}
-                        className="block max-h-[430px] w-auto object-contain"
+                        className="block max-h-[460px] w-auto object-contain"
                       />
+
+                      {/* Dimmed outside mask + crisp quad polygon */}
                       <svg
                         viewBox="0 0 100 100"
                         preserveAspectRatio="none"
                         className="pointer-events-none absolute inset-0 h-full w-full"
                       >
+                        <defs>
+                          <mask id="doc-quad-hole">
+                            <rect x="0" y="0" width="100" height="100" fill="white" />
+                            <polygon
+                              points={activePage.quad
+                                .map((pt) => `${pt.x * 100},${pt.y * 100}`)
+                                .join(' ')}
+                              fill="black"
+                            />
+                          </mask>
+                        </defs>
+                        <rect
+                          x="0"
+                          y="0"
+                          width="100"
+                          height="100"
+                          fill="rgba(9, 11, 16, 0.52)"
+                          mask="url(#doc-quad-hole)"
+                        />
                         <polygon
                           points={activePage.quad
                             .map((pt) => `${pt.x * 100},${pt.y * 100}`)
                             .join(' ')}
-                          fill="rgba(81, 70, 229, 0.14)"
+                          fill="none"
                           stroke="#6366F1"
-                          strokeWidth="0.9"
+                          strokeWidth="0.7"
                         />
                       </svg>
+
+                      {/* 4 Edge Midpoint Handles */}
+                      {[0, 1, 2, 3].map((side) => {
+                        const p0 = activePage.quad[side];
+                        const p1 = activePage.quad[(side + 1) % 4];
+                        const mx = ((p0.x + p1.x) / 2) * 100;
+                        const my = ((p0.y + p1.y) / 2) * 100;
+                        const horizontal = side === 0 || side === 2;
+                        return (
+                          <button
+                            key={`edge-${side}`}
+                            type="button"
+                            aria-label={`Adjust edge ${side + 1}`}
+                            onPointerDown={(e) => {
+                              e.stopPropagation();
+                              const rect = stageRef.current?.getBoundingClientRect();
+                              if (!rect) return;
+                              dragHandleRef.current = {
+                                kind: 'edge',
+                                side: side as 0 | 1 | 2 | 3,
+                                lastX: (e.clientX - rect.left) / rect.width,
+                                lastY: (e.clientY - rect.top) / rect.height,
+                              };
+                              stageRef.current?.setPointerCapture(e.pointerId);
+                            }}
+                            style={{ left: `${mx}%`, top: `${my}%` }}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#6366F1] bg-white/90 shadow ${
+                              horizontal
+                                ? 'h-2.5 w-6 cursor-ns-resize'
+                                : 'h-6 w-2.5 cursor-ew-resize'
+                            }`}
+                          />
+                        );
+                      })}
+
+                      {/* 4 Transparent-Center Crosshair Corner Handles */}
                       {activePage.quad.map((pt, cornerIdx) => {
                         const labels = ['TL', 'TR', 'BR', 'BL'];
                         return (
@@ -871,50 +1224,118 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                             aria-label={`Drag ${labels[cornerIdx]} corner`}
                             onPointerDown={(e) => {
                               e.stopPropagation();
-                              dragCornerIdxRef.current = cornerIdx;
+                              dragHandleRef.current = { kind: 'corner', index: cornerIdx };
+                              setLoupeState({
+                                active: true,
+                                normX: pt.x,
+                                normY: pt.y,
+                                side: pt.x < 0.45 ? 'right' : 'left',
+                              });
                               stageRef.current?.setPointerCapture(e.pointerId);
                             }}
                             style={{
                               left: `${pt.x * 100}%`,
                               top: `${pt.y * 100}%`,
                             }}
-                            className="absolute -translate-x-1/2 -translate-y-1/2 grid h-6 w-6 cursor-grab place-items-center rounded-full border-2 border-white bg-[#5146E5] text-[9px] font-bold text-white shadow-md active:cursor-grabbing dark:border-[#090B10] dark:bg-[#6366F1]"
+                            className="absolute -translate-x-1/2 -translate-y-1/2 grid h-8 w-8 cursor-grab place-items-center rounded-full border-[2.5px] border-[#6366F1] bg-[#6366F1]/15 shadow-md active:cursor-grabbing"
                           >
-                            {labels[cornerIdx]}
+                            <span className="h-1.5 w-1.5 rounded-full bg-white shadow" />
                           </button>
                         );
                       })}
+
+                      {/* Live 2.5x Magnifier Loupe during corner drag */}
+                      {loupeState.active && (
+                        <div
+                          className={`pointer-events-none absolute top-3 z-20 overflow-hidden rounded-full border-2 border-white shadow-xl dark:border-[#6366F1] ${
+                            loupeState.side === 'left' ? 'left-3' : 'right-3'
+                          }`}
+                        >
+                          <canvas
+                            ref={loupeCanvasRef}
+                            width={92}
+                            height={92}
+                            className="block h-[92px] w-[92px]"
+                          />
+                        </div>
+                      )}
                     </div>
+                    <p className="mt-2 text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
+                      Drag any corner circle for 2.5× zoom precision or drag side pills to shift an entire margin.
+                    </p>
                   </div>
                 ) : (
-                  <div className="relative flex min-h-[300px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
-                    {activePage.processedUrl ? (
-                      <img
-                        src={activePage.processedUrl}
-                        alt="Enhanced scanned document preview"
-                        className="max-h-[430px] w-full rounded object-contain"
-                      />
-                    ) : (
-                      <span className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
-                        Processing perspective &amp; lighting locally...
-                      </span>
-                    )}
-                    {processingActive && (
-                      <span className="absolute right-3 top-3 rounded-md bg-[#172033]/85 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-[#6366F1]">
-                        Refining scan...
-                      </span>
+                  <div className="space-y-3">
+                    <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                      {compareSplit && activePage.rawRectifiedUrl && activePage.processedUrl ? (
+                        <div className="relative flex max-h-[460px] w-full items-center justify-center overflow-hidden">
+                          <img
+                            src={activePage.processedUrl}
+                            alt="Enhanced scanned document preview"
+                            className="max-h-[450px] w-full object-contain"
+                          />
+                          <div
+                            className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-[#5146E5] dark:border-[#6366F1]"
+                            style={{ width: `${splitPos}%` }}
+                          >
+                            <img
+                              src={activePage.rawRectifiedUrl}
+                              alt="Uncleaned rectified scan"
+                              className="h-full max-w-none object-contain"
+                              style={{ width: `${10000 / Math.max(5, splitPos)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : activePage.processedUrl ? (
+                        <img
+                          src={activePage.processedUrl}
+                          alt="Enhanced scanned document preview"
+                          className="max-h-[460px] w-full rounded object-contain"
+                        />
+                      ) : (
+                        <span className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
+                          Applying perspective &amp; lighting enhancement locally...
+                        </span>
+                      )}
+
+                      {processingActive && (
+                        <span className="absolute right-3 top-3 rounded-md bg-[#172033]/85 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-[#6366F1]">
+                          Refining scan...
+                        </span>
+                      )}
+                    </div>
+
+                    {compareSplit && (
+                      <div className="flex items-center gap-3 px-1 text-[11.5px]">
+                        <span className="font-medium text-[#667085] dark:text-[#A1AAC0]">
+                          Raw Straightened
+                        </span>
+                        <input
+                          type="range"
+                          min={5}
+                          max={95}
+                          value={splitPos}
+                          onChange={(e) => setSplitPos(Number(e.target.value))}
+                          aria-label="Before and after split position"
+                          className="flex-1 accent-[#5146E5]"
+                        />
+                        <span className="font-semibold text-[#5146E5] dark:text-[#A5B4FC]">
+                          Enhanced Scan
+                        </span>
+                      </div>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* Filter & Export Controls */}
+              {/* Right Scan Inspector */}
               <div className="space-y-4">
                 <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <span className="text-[12.5px] font-semibold text-[#172033] dark:text-white">
-                      Scan Enhancement Preset
-                    </span>
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#172033] dark:text-white">
+                      <SlidersHorizontal size={14} />
+                      <span>Scan Quality &amp; Look</span>
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
@@ -929,11 +1350,11 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                       }
                       className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[#172033] transition hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                     >
-                      <RotateCw size={12} /> Rotate 90° ({activePage.rotationDeg}°)
+                      <RotateCw size={12} /> {activePage.rotationDeg}°
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-2">
                     {FILTER_PRESETS.map((preset) => (
                       <button
                         key={preset.id}
@@ -941,26 +1362,31 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                         onClick={() =>
                           updateActivePage((p) => ({ ...p, filter: preset.id }))
                         }
-                        className={`rounded-lg border p-2.5 text-left transition ${
+                        className={`flex w-full items-start justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
                           activePage.filter === preset.id
-                            ? 'border-[#5146E5] bg-[#EEF2FF] text-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/20 dark:text-[#A5B4FC]'
+                            ? 'border-[#5146E5] bg-[#EEF2FF] text-[#172033] dark:border-[#6366F1] dark:bg-[#6366F1]/18 dark:text-white'
                             : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                         }`}
                       >
-                        <div className="text-[12.5px] font-semibold">
-                          {preset.label}
-                        </div>
-                        <div className="mt-0.5 text-[11px] leading-snug opacity-80">
-                          {preset.desc}
+                        <div>
+                          <div className="flex items-center gap-2 text-[12.5px] font-semibold">
+                            <span>{preset.label}</span>
+                            <span className="rounded bg-[#E5E7EB]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#475467] dark:bg-[#23283B] dark:text-[#A1AAC0]">
+                              {preset.badge}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-[11px] leading-snug text-[#667085] dark:text-[#A1AAC0]">
+                            {preset.desc}
+                          </p>
                         </div>
                       </button>
                     ))}
                   </div>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-4 space-y-3 border-t border-[#E5E7EB] pt-3.5 dark:border-[#23283B]">
                     <label className="block">
                       <div className="flex justify-between text-[12px] font-medium text-[#172033] dark:text-[#E5E7EB]">
-                        <span>Contrast &amp; Paper Whiteness</span>
+                        <span>Paper Cleanliness &amp; Contrast</span>
                         <span className="tabular-meta">{activePage.contrast}%</span>
                       </div>
                       <input
@@ -980,7 +1406,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
 
                     <label className="block">
                       <div className="flex justify-between text-[12px] font-medium text-[#172033] dark:text-[#E5E7EB]">
-                        <span>Text Sharpness</span>
+                        <span>Text Edge Sharpness</span>
                         <span className="tabular-meta">{activePage.sharpen}%</span>
                       </div>
                       <input
@@ -1006,85 +1432,38 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                       className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#EEF2FF] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                     >
                       <Sparkles size={13} />
-                      Apply preset to all {pages.length} pages
+                      Apply look to all {pages.length} pages
                     </button>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
-                        PDF Page Size
-                      </span>
-                      <select
-                        value={pdfLayout}
-                        onChange={(e) =>
-                          setPdfLayout(e.target.value as PdfLayoutSize)
-                        }
-                        className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
-                      >
-                        <option value="a4">A4 (Auto Portrait/Landscape)</option>
-                        <option value="letter">US Letter</option>
-                        <option value="fit">Exact Scan Fit</option>
-                      </select>
-                    </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={!activePage.processedBlob}
+                    onClick={() => {
+                      if (!activePage.processedBlob) return;
+                      downloadBlob(
+                        activePage.processedBlob,
+                        sanitizeOutputFilename(
+                          `${sanitizeBaseName(activePage.file.name)}-scanned`,
+                          'jpg',
+                        ),
+                      );
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
+                  >
+                    <Download size={13} /> Save Page JPG
+                  </button>
 
-                    <label className="block">
-                      <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
-                        Filename
-                      </span>
-                      <input
-                        type="text"
-                        value={pdfName}
-                        onChange={(e) => setPdfName(e.target.value)}
-                        className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="mt-3.5 space-y-2">
-                    <button
-                      type="button"
-                      disabled={busyExport}
-                      onClick={handleExportPdf}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5146E5] px-4 py-2.5 text-[13.5px] font-medium text-white transition hover:bg-[#4338CA] disabled:opacity-45"
-                    >
-                      <FileText size={15} />
-                      {busyExport
-                        ? 'Building Scanned PDF...'
-                        : `Export ${pages.length}-Page Scanned PDF`}
-                    </button>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        disabled={!activePage.processedBlob}
-                        onClick={() => {
-                          if (!activePage.processedBlob) return;
-                          downloadBlob(
-                            activePage.processedBlob,
-                            sanitizeOutputFilename(
-                              `${sanitizeBaseName(activePage.file.name)}-scanned`,
-                              'jpg',
-                            ),
-                          );
-                        }}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
-                      >
-                        <Download size={13} /> Save Page JPG
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={busyExport}
-                        onClick={handleDownloadAllZip}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
-                      >
-                        <Archive size={13} /> All Pages ZIP
-                      </button>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    disabled={busyExport}
+                    onClick={handleDownloadAllZip}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
+                  >
+                    <Archive size={13} /> All Pages ZIP
+                  </button>
                 </div>
               </div>
             </div>
@@ -1096,7 +1475,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
         {builtPdf && (
           <>
             <div className="mt-4 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/60 dark:bg-emerald-950/30">
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
                   <CheckCircle2 size={18} />
                 </div>
