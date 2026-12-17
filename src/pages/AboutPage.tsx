@@ -58,7 +58,7 @@ const WorkspaceHeroIllustration: React.FC = () => (
       width="304"
       height="180"
       rx="12"
-      className="fill-white stroke-[#E5E7EB] dark:fill-[#0B1120] dark:stroke-[#253045]"
+      className="fill-white stroke-[#E5E7EB] dark:fill-[#090b10] dark:stroke-[#253045]"
       strokeWidth="1.5"
     />
     <circle cx="46" cy="46" r="4" fill="#F87171" />
@@ -422,17 +422,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       <a
         href="/"
         onClick={(e) => go(e, { kind: 'home' })}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
       >
         <ArrowLeft size={15} />
         Back to workspace
       </a>
 
       {/* 1. Hero Section */}
-      <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1 text-[12px] font-semibold text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1 text-[12px] font-semibold text-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#818CF8]">
               <img
                 src="/logo.png"
                 alt="BitsFlow"
@@ -448,7 +448,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               One Platform. Tools for Everyday Digital Tasks.
             </h2>
 
-            <div className="mt-4 space-y-3 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <div className="mt-4 space-y-3 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               <p>
                 BitsFlow is a free online utility platform that brings together
                 PDF tools, image tools, developer utilities, text tools, file
@@ -475,12 +475,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       </section>
 
       {/* 2. Tool Categories — 7 Category Cards */}
-      <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+      <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="max-w-2xl">
           <h2 className="font-heading text-[22px] font-bold tracking-tight text-[#172033] sm:text-[24px] dark:text-white">
             What Can You Do with BitsFlow?
           </h2>
-          <p className="mt-1.5 text-[14px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1.5 text-[14px] text-[#667085] dark:text-[#A1AAC0]">
             BitsFlow brings different categories of online tools together in one
             workspace.
           </p>
@@ -492,16 +492,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               key={cat.title}
               href={routeToPath(cat.route)}
               onClick={(e) => go(e, cat.route)}
-              className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 transition hover:border-[#5146E5]/70 hover:bg-white dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+              className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#5146E5]/70 hover:bg-white active:translate-y-0 active:scale-[0.99] dark:border-[#272D42] dark:bg-[#181B27] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#1F2435]"
             >
               <div>
-                <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#5146E5] dark:border-[#253045] dark:bg-[#111827] dark:text-[#818CF8]">
+                <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
                   {cat.icon}
                 </div>
                 <h3 className="font-heading mt-3.5 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
                   {cat.title}
                 </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                   {cat.description}
                 </p>
               </div>
@@ -520,7 +520,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       {/* 3. Our Purpose & 4. Privacy Side-by-Side */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* 3. Our Purpose */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-5 dark:border-[#253045] dark:bg-[#111827]">
+        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-5 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
             <Sparkles size={14} />
             Our Purpose
@@ -528,7 +528,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <h2 className="font-heading mt-2 text-[21px] font-bold text-[#172033] dark:text-white">
             Free Tools, Without Unnecessary Barriers
           </h2>
-          <p className="mt-2 text-[13.5px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-2 text-[13.5px] text-[#667085] dark:text-[#A1AAC0]">
             BitsFlow is designed to make everyday digital tasks accessible.
           </p>
           <ul className="mt-4 space-y-2.5 text-[13.5px] text-[#172033] dark:text-[#E5E7EB]">
@@ -551,7 +551,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </section>
 
         {/* 4. Privacy */}
-        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7 dark:border-[#253045] dark:bg-[#111827]">
+        <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 lg:col-span-7 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="grid items-center gap-5 sm:grid-cols-12">
             <div className="sm:col-span-7">
               <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[#15966A]">
@@ -561,7 +561,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <h2 className="font-heading mt-2 text-[21px] font-bold text-[#172033] dark:text-white">
                 Privacy-Conscious by Design
               </h2>
-              <div className="mt-2.5 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+              <div className="mt-2.5 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                 <p>
                   Your files and personal information deserve careful handling.
                 </p>
@@ -607,7 +607,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
       {/* 5. Built by Grawity & 6. Created by Saifullah Siddiqui */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 dark:border-[#253045] dark:bg-[#111827]">
+        <section className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 dark:border-[#23283B] dark:bg-[#131620]">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
               <Building2 size={14} />
@@ -616,7 +616,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <h2 className="font-heading mt-2 text-[21px] font-bold text-[#172033] dark:text-white">
               Built by Grawity
             </h2>
-            <div className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <div className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               <p>BitsFlow is part of the Grawity product ecosystem.</p>
               <p>
                 Grawity is a software company that develops and manages its own
@@ -627,11 +627,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <p>BitsFlow is one of the products developed under Grawity.</p>
             </div>
           </div>
-          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E5E7EB] pt-4 dark:border-[#253045]">
+          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E5E7EB] pt-4 dark:border-[#23283B]">
             <a
               href="/about/grawity"
               onClick={(e) => go(e, { kind: 'about-grawity' })}
-              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
             >
               About Grawity
             </a>
@@ -639,7 +639,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               href={`${GRAWITY_ORIGIN}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
             >
               Visit grawity.in
               <ExternalLink size={12} />
@@ -647,7 +647,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </div>
         </section>
 
-        <section className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 dark:border-[#253045] dark:bg-[#111827]">
+        <section className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7 dark:border-[#23283B] dark:bg-[#131620]">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
               <User size={14} />
@@ -656,7 +656,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <h2 className="font-heading mt-2 text-[21px] font-bold text-[#172033] dark:text-white">
               Created by Saifullah Siddiqui
             </h2>
-            <div className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <div className="mt-3 space-y-2.5 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               <p>
                 BitsFlow was created by Saifullah Siddiqui as part of Grawity.
               </p>
@@ -668,11 +668,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </p>
             </div>
           </div>
-          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E5E7EB] pt-4 dark:border-[#253045]">
+          <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#E5E7EB] pt-4 dark:border-[#23283B]">
             <a
               href="/about/founder"
               onClick={(e) => go(e, { kind: 'founder' })}
-              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
             >
               Founder Profile
             </a>
@@ -680,7 +680,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               href={`${FOUNDER_ORIGIN}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
             >
               saifullahsiddiqui.com
               <ExternalLink size={12} />
@@ -689,7 +689,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               href={REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
             >
               GitHub Repository
               <ExternalLink size={12} />
@@ -705,7 +705,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <h2 className="font-heading text-[21px] font-bold text-[#172033] dark:text-white">
               Our Vision
             </h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               We aim to continuously improve BitsFlow by expanding its
               collection of useful tools, refining existing workflows and
               making everyday digital tasks simpler for individuals, students,
@@ -720,7 +720,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <a
               href="/tools"
               onClick={(e) => go(e, { kind: 'directory', filter: 'all' })}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-5 py-3 text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-5 py-3 text-[13.5px] font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#4338CA] hover:shadow-md active:translate-y-0 active:scale-[0.98]"
             >
               Explore All Tools
               <ArrowRight size={15} />

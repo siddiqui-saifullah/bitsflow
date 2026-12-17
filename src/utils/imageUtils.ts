@@ -1,3 +1,10 @@
+import {
+  WorkCanvas,
+  canvasToBlobAny,
+  createWorkCanvas,
+  decodeBlobToSource,
+  getWorkContext2d,
+} from './canvasRuntime';
 import { WORKSPACE_LIMITS } from './limits';
 
 export interface LoadedImage {
@@ -28,23 +35,11 @@ export function loadImageFromFile(file: File): Promise<LoadedImage> {
 }
 
 export function canvasToBlob(
-  canvas: HTMLCanvasElement,
+  canvas: WorkCanvas,
   mimeType: string,
   quality?: number,
 ): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new Error('Failed to encode image from canvas.'));
-          return;
-        }
-        resolve(blob);
-      },
-      mimeType,
-      quality,
-    );
-  });
+  return canvasToBlobAny(canvas, mimeType, quality);
 }
 
 export interface TargetCompressResult {
@@ -67,7 +62,7 @@ export function drawImageCrisp(
   targetW: number,
   targetH: number,
   fillWhite = false,
-): HTMLCanvasElement {
+): WorkCanvas {
   const dstW = Math.max(1, Math.min(WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION, Math.round(targetW)));
   const dstH = Math.max(1, Math.min(WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION, Math.round(targetH)));
 
@@ -79,11 +74,8 @@ export function drawImageCrisp(
   while (curW * 0.5 > dstW * 1.15 && curH * 0.5 > dstH * 1.15) {
     const nextW = Math.max(dstW, Math.round(curW * 0.5));
     const nextH = Math.max(dstH, Math.round(curH * 0.5));
-    const step = document.createElement('canvas');
-    step.width = nextW;
-    step.height = nextH;
-    const sctx = step.getContext('2d');
-    if (!sctx) break;
+    const step = createWorkCanvas(nextW, nextH);
+    const sctx = getWorkContext2d(step);
     sctx.imageSmoothingEnabled = true;
     sctx.imageSmoothingQuality = 'high';
     sctx.drawImage(current, 0, 0, nextW, nextH);
@@ -92,11 +84,8 @@ export function drawImageCrisp(
     curH = nextH;
   }
 
-  const out = document.createElement('canvas');
-  out.width = dstW;
-  out.height = dstH;
-  const ctx = out.getContext('2d');
-  if (!ctx) throw new Error('Canvas 2D context is unavailable.');
+  const out = createWorkCanvas(dstW, dstH);
+  const ctx = getWorkContext2d(out);
   if (fillWhite) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, dstW, dstH);
@@ -108,7 +97,7 @@ export function drawImageCrisp(
 }
 
 async function binarySearchQuality(
-  canvas: HTMLCanvasElement,
+  canvas: WorkCanvas,
   mimeType: 'image/jpeg' | 'image/webp',
   targetBytes: number,
   scaleUsed: number,
@@ -150,12 +139,14 @@ async function binarySearchQuality(
  * across clean progressive downscales before relaxing quality below 62%.
  */
 export async function compressToTargetBytes(
-  img: HTMLImageElement,
+  source: HTMLImageElement | { source: CanvasImageSource; width: number; height: number },
   targetBytes: number,
   mimeType: 'image/jpeg' | 'image/webp' = 'image/jpeg',
 ): Promise<TargetCompressResult> {
-  const origW = img.naturalWidth || img.width;
-  const origH = img.naturalHeight || img.height;
+  const isWrapped = 'source' in source;
+  const raster = isWrapped ? source.source : source;
+  const origW = isWrapped ? source.width : source.naturalWidth || source.width;
+  const origH = isWrapped ? source.height : source.naturalHeight || source.height;
   const scales = [1, 0.85, 0.72, 0.6, 0.48, 0.38, 0.28, 0.2];
   let bestOverall: TargetCompressResult | null = null;
 
@@ -163,7 +154,7 @@ export async function compressToTargetBytes(
   for (const scale of scales) {
     const w = Math.max(24, Math.round(origW * scale));
     const h = Math.max(24, Math.round(origH * scale));
-    const canvas = drawImageCrisp(img, origW, origH, w, h, mimeType === 'image/jpeg');
+    const canvas = drawImageCrisp(raster, origW, origH, w, h, mimeType === 'image/jpeg');
     const { bestUnder, smallest } = await binarySearchQuality(
       canvas,
       mimeType,
@@ -182,7 +173,7 @@ export async function compressToTargetBytes(
   for (const scale of [0.48, 0.32, 0.2, 0.14]) {
     const w = Math.max(20, Math.round(origW * scale));
     const h = Math.max(20, Math.round(origH * scale));
-    const canvas = drawImageCrisp(img, origW, origH, w, h, mimeType === 'image/jpeg');
+    const canvas = drawImageCrisp(raster, origW, origH, w, h, mimeType === 'image/jpeg');
     const { bestUnder, smallest } = await binarySearchQuality(
       canvas,
       mimeType,
@@ -201,6 +192,76 @@ export async function compressToTargetBytes(
     throw new Error('Could not compress image.');
   }
   return bestOverall;
+}
+
+export async function compressImageBytesToTarget(
+  bytes: ArrayBuffer,
+  srcMime: string,
+  targetBytes: number,
+  mimeType: 'image/jpeg' | 'image/webp' = 'image/jpeg',
+): Promise<TargetCompressResult> {
+  const decoded = await decodeBlobToSource(new Blob([bytes], { type: srcMime || 'image/jpeg' }));
+  try {
+    return await compressToTargetBytes(decoded, targetBytes, mimeType);
+  } finally {
+    decoded.release();
+  }
+}
+
+export interface StudioTransformOptions {
+  format: 'image/webp' | 'image/jpeg' | 'image/png';
+  quality: number;
+  maxWidth: number;
+  pngQuantize: boolean;
+}
+
+export async function transformImageBytesForStudio(
+  bytes: ArrayBuffer,
+  srcMime: string,
+  opts: StudioTransformOptions,
+): Promise<{ blob: Blob; width: number; height: number }> {
+  const srcBlob = new Blob([bytes], { type: srcMime || 'image/png' });
+  const decoded = await decodeBlobToSource(srcBlob);
+  try {
+    const ratio =
+      opts.maxWidth > 0 && decoded.width > opts.maxWidth
+        ? opts.maxWidth / decoded.width
+        : 1;
+    const targetW = Math.min(
+      WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION,
+      Math.max(1, Math.round(decoded.width * ratio)),
+    );
+    const targetH = Math.min(
+      WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION,
+      Math.max(1, Math.round(decoded.height * ratio)),
+    );
+
+    const canvas = drawImageCrisp(
+      decoded.source,
+      decoded.width,
+      decoded.height,
+      targetW,
+      targetH,
+      opts.format === 'image/jpeg',
+    );
+
+    let outBlob =
+      opts.format === 'image/png' && opts.pngQuantize
+        ? await encodeCanvasToCompactPng(canvas)
+        : await canvasToBlob(canvas, opts.format, opts.quality);
+
+    if (
+      srcMime === opts.format &&
+      targetW === decoded.width &&
+      outBlob.size > bytes.byteLength
+    ) {
+      outBlob = srcBlob;
+    }
+
+    return { blob: outBlob, width: targetW, height: targetH };
+  } finally {
+    decoded.release();
+  }
 }
 
 const CRC32_TABLE = (() => {
@@ -247,12 +308,15 @@ async function deflateZlib(raw: Uint8Array): Promise<Uint8Array> {
  * for drastically smaller PNG sizes while staying 100% standard PNG.
  */
 export async function encodeCanvasToCompactPng(
-  canvas: HTMLCanvasElement,
+  canvas: WorkCanvas,
 ): Promise<Blob> {
   const rawBlob = await canvasToBlob(canvas, 'image/png');
   if (typeof CompressionStream === 'undefined') return rawBlob;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d') as
+    | CanvasRenderingContext2D
+    | OffscreenCanvasRenderingContext2D
+    | null;
   if (!ctx) return rawBlob;
 
   const { width, height } = canvas;

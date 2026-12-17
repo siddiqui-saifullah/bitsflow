@@ -25,7 +25,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="mt-16 border-t border-[#E5E7EB] bg-white dark:border-[#253045] dark:bg-[#0B1120]">
+    <footer className="mt-16 border-t border-[#E5E7EB] bg-white dark:border-[#1E2232] dark:bg-[#0C0E15]">
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -43,12 +43,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <div className="font-heading text-[16px] font-bold text-[#172033] dark:text-white">
                   BitsFlow
                 </div>
-                <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   Free browser-based utility platform by Grawity
                 </div>
               </div>
             </a>
-            <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               A free online utility platform built by{' '}
               <a
                 href={`${GRAWITY_ORIGIN}/`}
@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h3 className="text-[13px] font-semibold text-[#172033] dark:text-white">
               PDF &amp; Image
             </h3>
-            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
               <li>
                 <a
                   href={routeToPath({ kind: 'tool', toolId: 'merge' })}
@@ -123,7 +123,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h3 className="text-[13px] font-semibold text-[#172033] dark:text-white">
               Dev, Security &amp; Calc
             </h3>
-            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
               <li>
                 <a
                   href={routeToPath({ kind: 'tool', toolId: 'json-toolkit' })}
@@ -178,7 +178,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <h3 className="text-[13px] font-semibold text-[#172033] dark:text-white">
               Company &amp; Trust
             </h3>
-            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <ul className="mt-3 space-y-2 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
               <li>
                 <a
                   href={routeToPath({ kind: 'directory', filter: 'all' })}
@@ -240,7 +240,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
       {/* Centered Legal Bar + Tagline + Oversized Cropped Brand Wordmark */}
       <div className="border-t border-[#E5E7EB] dark:border-[#1E293B]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 pt-5 pb-2 text-[13px] text-[#667085] sm:px-6 dark:text-[#9CA3AF]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 pt-5 pb-2 text-[13px] text-[#667085] sm:px-6 dark:text-[#A1AAC0]">
           <a
             href={routeToPath({ kind: 'privacy' })}
             onClick={(e) => go(e, { kind: 'privacy' })}

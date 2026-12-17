@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Eye, Minimize2 } from 'lucide-react';
 import { DropZone } from '../components/DropZone';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
@@ -12,11 +13,12 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import {
-  compressPdfDocument,
   PdfCompressionMode,
   PdfCompressionPreset,
 } from '../utils/pdfCompression';
 import { friendlyPdfError, getPdfJsDoc } from '../utils/pdfUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
+import { runCompressPdfDocument } from '../utils/workerClient';
 
 const PRESETS: Record<
   PdfCompressionPreset,
@@ -103,6 +105,10 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     }
   };
 
+  useStagedToolFiles('compress', (incoming) => {
+    void loadFile(incoming);
+  });
+
   const handleCompress = async () => {
     if (!bytes || !file || busy) return;
     setBusy(true);
@@ -118,7 +124,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     });
 
     try {
-      const res = await compressPdfDocument(bytes, {
+      const res = await runCompressPdfDocument(bytes, {
         mode,
         preset,
         grayscale,
@@ -176,7 +182,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="application/pdf,.pdf"
           compact={Boolean(file)}
@@ -214,13 +220,13 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                   className={`rounded-lg border p-4 text-left transition ${
                     mode === m.id
                       ? 'border-[#5146E5] bg-[#5146E5]/6 ring-1 ring-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15'
-                      : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#9CA3AF] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#475569] dark:hover:bg-[#131C31]'
+                      : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#9CA3AF] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#475569] dark:hover:bg-[#131C31]'
                   }`}
                 >
                   <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
                     {m.title}
                   </div>
-                  <p className="mt-1 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <p className="mt-1 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     {m.desc}
                   </p>
                 </button>
@@ -239,13 +245,13 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                     className={`rounded-lg border p-3.5 text-left transition ${
                       active
                         ? 'border-[#5146E5] bg-[#5146E5]/6 ring-1 ring-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15'
-                        : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#9CA3AF] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#475569] dark:hover:bg-[#131C31]'
+                        : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#9CA3AF] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#475569] dark:hover:bg-[#131C31]'
                     }`}
                   >
                     <div className="text-[13.5px] font-semibold text-[#172033] dark:text-white">
                       {item.label}
                     </div>
-                    <p className="mt-1 text-[11.5px] text-[#667085] dark:text-[#9CA3AF]">
+                    <p className="mt-1 text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
                       {item.desc}
                     </p>
                   </button>
@@ -264,9 +270,9 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
             </label>
 
             {stats && (
-              <div className="tabular-meta mt-4 grid grid-cols-3 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 text-center dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="tabular-meta mt-4 grid grid-cols-3 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 text-center dark:border-[#23283B] dark:bg-[#090B10]">
                 <div>
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Original
                   </div>
                   <div className="text-[15px] font-semibold text-[#172033] dark:text-white">
@@ -274,7 +280,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Compressed
                   </div>
                   <div className="text-[15px] font-semibold text-[#15966A]">
@@ -282,7 +288,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Change
                   </div>
                   <div className="text-[15px] font-semibold text-[#172033] dark:text-white">
@@ -294,8 +300,8 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? mode === 'smart'
                 ? 'Smart mode preserves crisp vector text while optimizing embedded images.'
@@ -313,7 +319,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                     sizeBytes: file.size,
                   })
                 }
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 <Eye size={15} /> Preview source
               </button>
@@ -333,37 +339,53 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
         <StatusBanner status={status} progress={progress} />
 
         {compressedResult && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-            <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
-              {compressedResult.filename} ({formatBytes(compressedResult.blob.size)})
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewTarget({
-                    name: compressedResult.filename,
-                    bytes: compressedResult.bytes,
-                    sizeBytes: compressedResult.blob.size,
-                    onDownload: () =>
-                      downloadBlob(compressedResult.blob, compressedResult.filename),
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#111827] dark:text-emerald-200 dark:hover:bg-[#1A2234]"
-              >
-                <Eye size={14} /> Preview compressed
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBlob(compressedResult.blob, compressedResult.filename)
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
-              >
-                <Download size={14} /> Download again
-              </button>
+          <>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
+                {compressedResult.filename} ({formatBytes(compressedResult.blob.size)})
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewTarget({
+                      name: compressedResult.filename,
+                      bytes: compressedResult.bytes,
+                      sizeBytes: compressedResult.blob.size,
+                      onDownload: () =>
+                        downloadBlob(compressedResult.blob, compressedResult.filename),
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]"
+                >
+                  <Eye size={14} /> Preview compressed
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadBlob(compressedResult.blob, compressedResult.filename)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
+                >
+                  <Download size={14} /> Download again
+                </button>
+              </div>
             </div>
-          </div>
+            <ChainWorkflowBar
+              sourceLabel="Compress PDF"
+              buildFiles={() => [
+                new File([compressedResult.blob], compressedResult.filename, {
+                  type: 'application/pdf',
+                }),
+              ]}
+              actions={[
+                { targetToolId: 'watermark', label: 'Add Watermark' },
+                { targetToolId: 'sign', label: 'Sign PDF' },
+                { targetToolId: 'metadata', label: 'Edit Metadata' },
+                { targetToolId: 'organize', label: 'Organize Pages' },
+              ]}
+            />
+          </>
         )}
       </div>
 

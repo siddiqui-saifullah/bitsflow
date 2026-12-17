@@ -12,6 +12,7 @@ import {
 } from '../utils/format';
 import { WORKSPACE_LIMITS } from '../utils/limits';
 import { canvasToBlob, loadImageFromFile } from '../utils/imageUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface RedactBox {
   id: string;
@@ -162,6 +163,10 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
     }
   };
 
+  useStagedToolFiles('image-watermark-blur', (incoming) => {
+    void handleFiles(incoming);
+  });
+
   const canvasCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
@@ -226,7 +231,7 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/png,image/jpeg,image/webp,image/bmp"
           compact={Boolean(file)}
@@ -239,32 +244,32 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
         {file && (
           <div className="mt-5 grid gap-5 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <div className="mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                 <span>Click and drag over areas to redact ({boxes.length} region(s))</span>
                 {boxes.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setBoxes((prev) => prev.slice(0, -1))}
-                    className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+                    className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
                   >
                     <RotateCcw size={12} /> Undo last
                   </button>
                 )}
               </div>
-              <div className="flex max-h-[430px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="flex max-h-[430px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
                 <canvas
                   ref={canvasRef}
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
                   onPointerCancel={onPointerUp}
-                  className="max-h-[400px] max-w-full cursor-crosshair touch-none rounded border border-[#E5E7EB] bg-white dark:border-[#253045]"
+                  className="max-h-[400px] max-w-full cursor-crosshair touch-none rounded border border-[#E5E7EB] bg-white dark:border-[#23283B]"
                 />
               </div>
             </div>
 
             <div className="space-y-4 lg:col-span-4">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="text-[12px] font-semibold text-[#172033] dark:text-white">
                   Redaction brush mode
                 </div>
@@ -283,7 +288,7 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
                       className={`rounded-lg py-1.5 text-[12px] font-medium transition ${
                         effect === m.id
                           ? 'bg-[#5146E5] text-white'
-                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                       }`}
                     >
                       {m.label}
@@ -292,7 +297,7 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="space-y-2.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                   Optional text watermark
                   <input
@@ -300,10 +305,10 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
                     value={wmText}
                     onChange={(e) => setWmText(e.target.value)}
                     placeholder="e.g. FOR VERIFICATION ONLY"
-                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </label>
-                <label className="block text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="block text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Watermark opacity ({Math.round(wmOpacity * 100)}%)
                   <input
                     type="range"

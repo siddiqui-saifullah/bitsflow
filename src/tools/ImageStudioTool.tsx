@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Archive, Download, Eye, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
@@ -10,12 +11,9 @@ import {
   sanitizeBaseName,
   sanitizeOutputFilename,
 } from '../utils/format';
-import {
-  canvasToBlob,
-  drawImageCrisp,
-  encodeCanvasToCompactPng,
-} from '../utils/imageUtils';
 import { WORKSPACE_LIMITS } from '../utils/limits';
+import { useStagedToolFiles } from '../utils/toolChain';
+import { runStudioImageTransform } from '../utils/workerClient';
 import { createZipBlob, ZipEntryInput } from '../utils/zipUtils';
 
 interface ProcessedImage {
@@ -108,6 +106,10 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
     }
   };
 
+  useStagedToolFiles('image-studio', (incoming) => {
+    void handleFiles(incoming);
+  });
+
   const handleProcess = async () => {
     if (!files.length) return;
     setBusy(true);
@@ -120,65 +122,25 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
       const processed: ProcessedImage[] = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const objUrl = URL.createObjectURL(file);
-        try {
-          const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-            const el = new Image();
-            el.onload = () => resolve(el);
-            el.onerror = () => reject(new Error(`Failed to decode ${file.name}`));
-            el.src = objUrl;
+        const { blob, width: targetW, height: targetH } =
+          await runStudioImageTransform(file, {
+            format,
+            quality,
+            maxWidth,
+            pngQuantize,
           });
 
-          const ratio =
-            maxWidth > 0 && img.naturalWidth > maxWidth
-              ? maxWidth / img.naturalWidth
-              : 1;
-          const targetW = Math.min(
-            WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION,
-            Math.max(1, Math.round(img.naturalWidth * ratio)),
-          );
-          const targetH = Math.min(
-            WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION,
-            Math.max(1, Math.round(img.naturalHeight * ratio)),
-          );
-
-          const canvas = drawImageCrisp(
-            img,
-            img.naturalWidth,
-            img.naturalHeight,
-            targetW,
-            targetH,
-            format === 'image/jpeg',
-          );
-
-          let blob =
-            format === 'image/png' && pngQuantize
-              ? await encodeCanvasToCompactPng(canvas)
-              : await canvasToBlob(canvas, format, quality);
-
-          // Keep original bytes if output is same format and grew larger without resize
-          if (
-            blob.size >= file.size &&
-            ratio === 1 &&
-            file.type === format
-          ) {
-            blob = file;
-          }
-
-          processed.push({
-            id: `${file.name}-${Math.random().toString(36).slice(2, 6)}`,
-            originalName: file.name,
-            originalSize: file.size,
-            origUrl: URL.createObjectURL(file),
-            outBlob: blob,
-            outUrl: URL.createObjectURL(blob),
-            width: targetW,
-            height: targetH,
-          });
-          setProgress(Math.round(((i + 1) / files.length) * 100));
-        } finally {
-          URL.revokeObjectURL(objUrl);
-        }
+        processed.push({
+          id: `${file.name}-${Math.random().toString(36).slice(2, 6)}`,
+          originalName: file.name,
+          originalSize: file.size,
+          origUrl: URL.createObjectURL(file),
+          outBlob: blob,
+          outUrl: URL.createObjectURL(blob),
+          width: targetW,
+          height: targetH,
+        });
+        setProgress(Math.round(((i + 1) / files.length) * 100));
       }
 
       setResults(processed);
@@ -225,7 +187,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
         hasContent={files.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/*"
           multiple
@@ -252,7 +214,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
             </div>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Target format
                 </span>
@@ -263,7 +225,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                       e.target.value as 'image/webp' | 'image/jpeg' | 'image/png',
                     )
                   }
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="image/webp">WebP (Smallest)</option>
                   <option value="image/jpeg">JPG (Universal)</option>
@@ -271,7 +233,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                 </select>
               </label>
 
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Max width (px, 0 = original)
                 </span>
@@ -289,11 +251,11 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                       ),
                     )
                   }
-                  className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
 
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 {format === 'image/png' ? (
                   <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                     <input
@@ -325,8 +287,8 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
           </>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {files.length
               ? `Ready to optimize ${files.length} image(s).`
               : 'Select 1 or more images above to optimize or convert.'}
@@ -336,7 +298,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
               <button
                 type="button"
                 onClick={downloadZip}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[14px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[14px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030]"
               >
                 <Archive size={16} />
                 Download ZIP
@@ -369,19 +331,19 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
               return (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <img
                       src={r.outUrl}
                       alt={r.originalName}
-                      className="h-11 w-11 shrink-0 rounded border border-[#E5E7EB] bg-white object-cover dark:border-[#253045]"
+                      className="h-11 w-11 shrink-0 rounded border border-[#E5E7EB] bg-white object-cover dark:border-[#23283B]"
                     />
                     <div className="min-w-0">
                       <div className="truncate text-[13px] font-semibold text-[#172033] dark:text-white">
                         {outFilename}
                       </div>
-                      <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                      <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                         {r.width}×{r.height} · {formatBytes(r.originalSize)} →{' '}
                         <span className="font-medium text-[#15966A]">
                           {formatBytes(r.outBlob.size)}
@@ -396,14 +358,14 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                     <button
                       type="button"
                       onClick={() => setInspectItem(r)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030]"
                     >
                       <Eye size={14} /> Compare
                     </button>
                     <button
                       type="button"
                       onClick={() => downloadBlob(r.outBlob, outFilename)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030]"
                     >
                       <Download size={14} /> Download
                     </button>
@@ -411,6 +373,28 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                 </div>
               );
             })}
+
+            <ChainWorkflowBar
+              sourceLabel="Image Studio"
+              buildFiles={() =>
+                results.map((r) => {
+                  const outFilename = sanitizeOutputFilename(
+                    `${sanitizeBaseName(r.originalName)}-bitsflow`,
+                    ext,
+                  );
+                  return new File([r.outBlob], outFilename, {
+                    type: r.outBlob.type || format,
+                  });
+                })
+              }
+              actions={[
+                { targetToolId: 'img-to-pdf', label: 'Create PDF from Images' },
+                { targetToolId: 'document-scanner', label: 'Scan & Enhance' },
+                { targetToolId: 'exact-kb-image', label: 'Exact KB Limit' },
+                { targetToolId: 'image-exif-cleaner', label: 'Strip EXIF Metadata' },
+                { targetToolId: 'zip-toolkit', label: 'Bundle as ZIP' },
+              ]}
+            />
           </div>
         )}
       </div>
@@ -419,11 +403,11 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1120]/70 p-4 backdrop-blur-[2px]"
+          className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
           onClick={() => setInspectItem(null)}
         >
           <div
-            className="w-full max-w-4xl rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#253045] dark:bg-[#111827]"
+            className="bf-pop-in w-full max-w-4xl rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -433,20 +417,20 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
               <button
                 type="button"
                 onClick={() => setInspectItem(null)}
-                className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
               >
                 <X size={16} />
               </button>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="tabular-meta mb-2 text-[12px] font-semibold text-[#172033] dark:text-white">
                   Original ({formatBytes(inspectItem.originalSize)})
                 </div>
                 <img
                   src={inspectItem.origUrl}
                   alt="Original"
-                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#111827]"
+                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
                 />
               </div>
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
@@ -456,7 +440,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                 <img
                   src={inspectItem.outUrl}
                   alt="Optimized"
-                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#111827]"
+                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
                 />
               </div>
             </div>

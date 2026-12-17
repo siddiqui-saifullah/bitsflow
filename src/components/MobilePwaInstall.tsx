@@ -215,19 +215,19 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
         <div
           role="region"
           aria-label="Install BitsFlow mobile app"
-          className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-[#E5E7EB] bg-white/95 p-3 shadow-xl backdrop-blur-md md:hidden dark:border-[#253045] dark:bg-[#111827]/95"
+          className="bf-sheet-up fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-xl md:hidden dark:border-[#23283B] dark:bg-[#131620]"
         >
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt="BitsFlow"
-              className="h-10 w-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-1 object-contain dark:border-[#253045] dark:bg-[#0B1120]"
+              className="h-10 w-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-1 object-contain dark:border-[#23283B] dark:bg-[#090B10]"
             />
             <div className="min-w-0 flex-1">
               <div className="font-heading truncate text-[13.5px] font-bold text-[#172033] dark:text-white">
                 Get BitsFlow App
               </div>
-              <div className="truncate text-[11.5px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="truncate text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
                 Use PDF &amp; tools offline from your home screen
               </div>
             </div>
@@ -245,7 +245,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
               type="button"
               onClick={pwa.dismissBanner}
               aria-label="Dismiss install prompt"
-              className="rounded-lg p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+              className="rounded-lg p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
             >
               <X size={15} />
             </button>
@@ -259,24 +259,24 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
           aria-modal="true"
           aria-label="Install BitsFlow on your phone"
           onClick={pwa.closeGuide}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/60 p-3 backdrop-blur-[2px] md:hidden"
+          className="bf-fade-in fixed inset-0 z-50 flex items-end justify-center bg-[#090B10]/70 p-3 md:hidden"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#253045] dark:bg-[#111827]"
+            className="bf-sheet-up w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
                   src="/logo.png"
                   alt="BitsFlow"
-                  className="h-10 w-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-1 object-contain dark:border-[#253045] dark:bg-[#0B1120]"
+                  className="h-10 w-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-1 object-contain dark:border-[#23283B] dark:bg-[#090B10]"
                 />
                 <div>
                   <h2 className="font-heading text-[16px] font-bold text-[#172033] dark:text-white">
                     Install BitsFlow App
                   </h2>
-                  <p className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <p className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Add BitsFlow to your phone&apos;s home screen
                   </p>
                 </div>
@@ -285,7 +285,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
                 type="button"
                 onClick={pwa.closeGuide}
                 aria-label="Close install instructions"
-                className="rounded-lg p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                className="rounded-lg p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -293,13 +293,13 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
 
             {pwa.isIosPhone ? (
               <ol className="mt-4 space-y-2.5 text-[13px] text-[#172033] dark:text-[#E5E7EB]">
-                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
                   <Share size={17} className="shrink-0 text-[#5146E5] dark:text-[#818CF8]" />
                   <span>
                     1. Tap the <strong>Share</strong> icon in your browser toolbar.
                   </span>
                 </li>
-                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
                   <PlusSquare
                     size={17}
                     className="shrink-0 text-[#5146E5] dark:text-[#818CF8]"
@@ -311,7 +311,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
               </ol>
             ) : (
               <ol className="mt-4 space-y-2.5 text-[13px] text-[#172033] dark:text-[#E5E7EB]">
-                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
                   <MoreVertical
                     size={17}
                     className="shrink-0 text-[#5146E5] dark:text-[#818CF8]"
@@ -320,7 +320,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
                     1. Tap your browser menu icon in the top-right corner.
                   </span>
                 </li>
-                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                <li className="flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
                   <Smartphone
                     size={17}
                     className="shrink-0 text-[#5146E5] dark:text-[#818CF8]"
@@ -344,7 +344,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
               <button
                 type="button"
                 onClick={pwa.markAlreadyInstalled}
-                className="w-full rounded-lg border border-[#E5E7EB] py-2 text-[12.5px] font-medium text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                className="w-full rounded-lg border border-[#E5E7EB] py-2 text-[12.5px] font-medium text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
               >
                 Already downloaded — don&apos;t show again
               </button>

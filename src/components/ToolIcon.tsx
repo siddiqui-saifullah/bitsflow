@@ -25,10 +25,12 @@ import {
   Minimize2,
   PenLine,
   Pipette,
+  QrCode,
   Receipt,
   Regex,
   RotateCw,
   Ruler,
+  Scan,
   Scissors,
   ShieldAlert,
   ShieldCheck,
@@ -105,6 +107,8 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
       return <Stamp {...props} />;
     case 'metadata':
       return <ShieldCheck {...props} />;
+    case 'document-scanner':
+      return <Scan {...props} />;
     case 'image-studio':
       return <SlidersHorizontal {...props} />;
     case 'exact-kb-image':
@@ -153,6 +157,8 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
       return <EyeOff {...props} />;
     case 'aes-file-vault':
       return <ShieldAlert {...props} />;
+    case 'qr-toolkit':
+      return <QrCode {...props} />;
     case 'finance-calc':
       return <Calculator {...props} />;
     case 'utility-calc':

@@ -100,7 +100,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={input.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {(
@@ -117,7 +117,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                   mode === tab.id
                     ? 'bg-[#5146E5] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                 }`}
               >
                 {tab.label}
@@ -131,7 +131,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               setMode('csv-table');
               setInput(SAMPLE_CSV);
             }}
-            className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+            className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
           >
             Load sample CSV
           </button>
@@ -156,7 +156,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               onChange={(e) => setInput(e.target.value)}
               rows={12}
               spellCheck={false}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
 
@@ -177,20 +177,20 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       value={tableFilter}
                       onChange={(e) => setTableFilter(e.target.value)}
                       placeholder="Filter rows..."
-                      className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-1 pl-8 pr-2.5 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-1 pl-8 pr-2.5 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                     />
                   </div>
                 </div>
 
-                <div className="max-h-[290px] overflow-auto rounded-lg border border-[#E5E7EB] dark:border-[#253045]">
+                <div className="max-h-[290px] overflow-auto rounded-lg border border-[#E5E7EB] dark:border-[#23283B]">
                   {tableRows.length > 0 ? (
                     <table className="w-full border-collapse text-left text-[12px]">
-                      <thead className="sticky top-0 bg-[#F7F8FA] text-[#172033] dark:bg-[#0B1120] dark:text-white">
+                      <thead className="sticky top-0 bg-[#F7F8FA] text-[#172033] dark:bg-[#090B10] dark:text-white">
                         <tr>
                           {tableRows[0].map((h, i) => (
                             <th
                               key={i}
-                              className="border-b border-[#E5E7EB] px-3 py-2 font-semibold dark:border-[#253045]"
+                              className="border-b border-[#E5E7EB] px-3 py-2 font-semibold dark:border-[#23283B]"
                             >
                               {h || `Col ${i + 1}`}
                             </th>
@@ -201,7 +201,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         {filteredBodyRows.slice(0, 200).map((row, rIdx) => (
                           <tr
                             key={rIdx}
-                            className="border-b border-[#E5E7EB]/60 last:border-b-0 hover:bg-[#F7F8FA] dark:border-[#253045]/60 dark:hover:bg-[#161F33]"
+                            className="border-b border-[#E5E7EB]/60 last:border-b-0 hover:bg-[#F7F8FA] dark:border-[#23283B]/60 dark:hover:bg-[#1F2538]"
                           >
                             {tableRows[0].map((_, cIdx) => (
                               <td
@@ -216,7 +216,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       </tbody>
                     </table>
                   ) : (
-                    <div className="p-6 text-center text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+                    <div className="p-6 text-center text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
                       Paste or drop a CSV file to preview rows.
                     </div>
                   )}
@@ -233,7 +233,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       type="button"
                       disabled={!converted.ok || !converted.text}
                       onClick={() => void handleCopy()}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                     >
                       {copied ? <Check size={12} /> : <Copy size={12} />}
                       {copied ? 'Copied' : 'Copy'}
@@ -253,7 +253,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           isJson ? 'converted.json' : 'converted.csv',
                         );
                       }}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                     >
                       <Download size={12} /> Download
                     </button>
@@ -263,7 +263,7 @@ export const CsvJsonTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   readOnly
                   rows={12}
                   value={converted.ok ? converted.text : ''}
-                  className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+                  className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
                 />
                 {!converted.ok && (
                   <p className="mt-1.5 text-[12px] text-rose-600 dark:text-rose-400">

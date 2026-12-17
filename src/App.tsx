@@ -35,6 +35,9 @@ import {
 import { PrivacyPage } from './pages/PrivacyPage';
 import { Seo } from './seo/Seo';
 import {
+  CHAIN_OPEN_EVENT,
+} from './utils/toolChain';
+import {
   onSpaAnchorClick,
   parsePathToRoute,
   routeToPath,
@@ -74,6 +77,11 @@ const WatermarkTool = lazy(() =>
 );
 const MetadataTool = lazy(() =>
   import('./tools/MetadataTool').then((m) => ({ default: m.MetadataTool })),
+);
+const DocumentScannerTool = lazy(() =>
+  import('./tools/DocumentScannerTool').then((m) => ({
+    default: m.DocumentScannerTool,
+  })),
 );
 const ImageStudioTool = lazy(() =>
   import('./tools/ImageStudioTool').then((m) => ({ default: m.ImageStudioTool })),
@@ -175,6 +183,11 @@ const FileInspectorRenameTool = lazy(() =>
 const AesFileVaultTool = lazy(() =>
   import('./tools/AesFileVaultTool').then((m) => ({
     default: m.AesFileVaultTool,
+  })),
+);
+const QrToolkitTool = lazy(() =>
+  import('./tools/QrToolkitTool').then((m) => ({
+    default: m.QrToolkitTool,
   })),
 );
 const InvoiceGeneratorTool = lazy(() =>
@@ -294,9 +307,17 @@ export function App() {
         setCategoriesOpen(false);
       }
     };
+    const onChainOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ targetToolId: ToolId }>).detail;
+      if (detail?.targetToolId) {
+        openTool(detail.targetToolId);
+      }
+    };
+    window.addEventListener(CHAIN_OPEN_EVENT, onChainOpen);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('mousedown', onPointerDown);
     return () => {
+      window.removeEventListener(CHAIN_OPEN_EVENT, onChainOpen);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mousedown', onPointerDown);
     };
@@ -403,15 +424,15 @@ export function App() {
     return (
       <article
         key={tool.id}
-        className="group relative flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition hover:border-[#5146E5]/70 hover:shadow-sm dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+        className="group relative flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#5146E5]/70 active:translate-y-0 active:scale-[0.99] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+            <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
               <ToolIcon toolId={tool.id} size={20} />
             </div>
             <div className="relative z-10 flex items-center gap-1.5">
-              <span className="text-[11.5px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+              <span className="text-[11.5px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                 {tool.metaTag}
               </span>
               <button
@@ -425,7 +446,7 @@ export function App() {
                 className={`rounded-md p-1 transition ${
                   isFav
                     ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
-                    : 'text-[#9CA3AF] opacity-70 hover:bg-[#F7F8FA] hover:text-[#172033] group-hover:opacity-100 dark:hover:bg-[#1A2234] dark:hover:text-white'
+                    : 'text-[#9CA3AF] opacity-70 hover:bg-[#F7F8FA] hover:text-[#172033] group-hover:opacity-100 dark:hover:bg-[#1B2030] dark:hover:text-white'
                 }`}
               >
                 <Star size={14} className={isFav ? 'fill-current' : ''} />
@@ -442,12 +463,12 @@ export function App() {
               {tool.name}
             </a>
           </h3>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
             {tool.shortDesc}
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[13px] font-medium text-[#5146E5] dark:border-[#253045] dark:text-[#818CF8]">
+        <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[13px] font-medium text-[#5146E5] dark:border-[#23283B] dark:text-[#818CF8]">
           <span>Open tool</span>
           <ArrowRight
             size={15}
@@ -484,6 +505,8 @@ export function App() {
           return <WatermarkTool onBack={goBackToCategory} />;
         case 'metadata':
           return <MetadataTool onBack={goBackToCategory} />;
+        case 'document-scanner':
+          return <DocumentScannerTool onBack={goBackToCategory} />;
         case 'image-studio':
           return <ImageStudioTool onBack={goBackToCategory} />;
         case 'exact-kb-image':
@@ -536,6 +559,8 @@ export function App() {
           return <FileInspectorRenameTool onBack={goBackToCategory} />;
         case 'aes-file-vault':
           return <AesFileVaultTool onBack={goBackToCategory} />;
+        case 'qr-toolkit':
+          return <QrToolkitTool onBack={goBackToCategory} />;
         case 'invoice-generator':
           return <InvoiceGeneratorTool onBack={goBackToCategory} />;
         case 'pomodoro-notes':
@@ -556,7 +581,7 @@ export function App() {
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[12px] font-medium transition ${
               isFav
                 ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50'
-                : 'border-[#E5E7EB] bg-white text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                : 'border-[#E5E7EB] bg-white text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
             }`}
           >
             <Star size={13} className={isFav ? 'fill-current' : ''} />
@@ -569,7 +594,7 @@ export function App() {
         >
           <Suspense
             fallback={
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center text-[13px] text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center text-[13px] text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
                 Loading workspace...
               </div>
             }
@@ -591,7 +616,7 @@ export function App() {
     <div className="flex min-h-screen flex-col">
       <Seo pageKey={routeToSeoKey(route)} />
       {/* Clean Single-Row SaaS Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm dark:border-[#253045] dark:bg-[#111827]/95">
+      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/98 dark:border-[#1E2232] dark:bg-[#090B10]/98">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <a
@@ -608,7 +633,7 @@ export function App() {
                 <span className="font-heading text-[18px] font-bold tracking-tight text-[#172033] dark:text-white">
                   BitsFlow
                 </span>
-                <span className="hidden text-[12px] font-medium text-[#667085] xl:inline dark:text-[#9CA3AF]">
+                <span className="hidden text-[12px] font-medium text-[#667085] xl:inline dark:text-[#A1AAC0]">
                   by Grawity
                 </span>
               </div>
@@ -629,8 +654,8 @@ export function App() {
                 }
                 className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
                   route.kind === 'directory' && dirFilter === 'all'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                 }`}
               >
                 All Tools
@@ -645,8 +670,8 @@ export function App() {
                   className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
                     (route.kind === 'directory' && dirFilter !== 'all') ||
                     categoriesOpen
-                      ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
-                      : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                      ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                      : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                   }`}
                 >
                   <span>
@@ -663,7 +688,7 @@ export function App() {
                 {categoriesOpen && (
                   <div
                     role="menu"
-                    className="absolute left-0 mt-2 w-72 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-xl dark:border-[#253045] dark:bg-[#111827]"
+                    className="bf-pop-in absolute left-0 mt-2 w-72 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-xl dark:border-[#23283B] dark:bg-[#131620]"
                   >
                     {CATEGORY_SECTIONS.map((sec) => {
                       const active =
@@ -683,11 +708,11 @@ export function App() {
                           className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition ${
                             active
                               ? 'bg-[#5146E5]/10 font-semibold text-[#5146E5] dark:bg-[#6366F1]/20 dark:text-[#818CF8]'
-                              : 'font-medium text-[#172033] hover:bg-[#F7F8FA] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                              : 'font-medium text-[#172033] hover:bg-[#F7F8FA] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                           }`}
                         >
                           <span>{sec.label}</span>
-                          <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-1.5 py-0.5 text-[11px] text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+                          <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-1.5 py-0.5 text-[11px] text-[#667085] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0]">
                             {categoryCounts[sec.id]}
                           </span>
                         </a>
@@ -704,8 +729,8 @@ export function App() {
                 }
                 className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
                   route.kind === 'guides'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                 }`}
               >
                 Guides
@@ -718,8 +743,8 @@ export function App() {
                 }
                 className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
                   route.kind === 'privacy'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                 }`}
               >
                 Privacy
@@ -732,8 +757,8 @@ export function App() {
                 }
                 className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
                   route.kind === 'about'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                 }`}
               >
                 About
@@ -746,7 +771,7 @@ export function App() {
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search tools (Ctrl+K)"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:hidden dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:hidden dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
             >
               <Search size={16} />
             </button>
@@ -755,11 +780,11 @@ export function App() {
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Open tool search (Ctrl+K)"
-              className="hidden h-9 shrink-0 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 text-[13px] whitespace-nowrap text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:inline-flex dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+              className="hidden h-9 shrink-0 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 text-[13px] whitespace-nowrap text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:inline-flex dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
             >
               <Search size={14} className="shrink-0" />
               <span>Search</span>
-              <kbd className="rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+              <kbd className="rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
                 Ctrl K
               </kbd>
             </button>
@@ -768,12 +793,14 @@ export function App() {
               type="button"
               onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition-all duration-150 hover:text-[#172033] active:scale-90 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
             >
-              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              <span className="transition-transform duration-200">
+                {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              </span>
             </button>
 
-            <div className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-[12px] font-medium whitespace-nowrap text-[#15966A] lg:inline-flex dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#34D399]">
+            <div className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-[12px] font-medium whitespace-nowrap text-[#15966A] lg:inline-flex dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               <Lock size={13} className="shrink-0" />
               <span>100% Local</span>
             </div>
@@ -783,7 +810,7 @@ export function App() {
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] md:hidden dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] md:hidden dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
             >
               <Menu size={18} />
             </button>
@@ -792,7 +819,8 @@ export function App() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6">
-        {route.kind === 'tool' ? (
+        <div key={routeToPath(route)} className="bf-slide-up-fade">
+          {route.kind === 'tool' ? (
           renderToolWorkspace(route.toolId)
         ) : route.kind === 'privacy' ? (
           <PrivacyPage onBack={() => navigate({ kind: 'home' })} />
@@ -819,7 +847,7 @@ export function App() {
           <>
             <nav
               aria-label="Breadcrumb"
-              className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#9CA3AF]"
+              className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#A1AAC0]"
             >
               <a
                 href="/"
@@ -834,7 +862,7 @@ export function App() {
               </span>
             </nav>
 
-            <section className="mb-7 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#253045] dark:bg-[#111827]">
+            <section className="mb-7 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#23283B] dark:bg-[#131620]">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <h1 className="font-heading text-[26px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
@@ -842,7 +870,7 @@ export function App() {
                       ? activeCategoryMeta.title
                       : `All Tools (${TOOL_CATALOG.length})`}
                   </h1>
-                  <p className="mt-1.5 max-w-2xl text-[14px] text-[#667085] dark:text-[#9CA3AF]">
+                  <p className="mt-1.5 max-w-2xl text-[14px] text-[#667085] dark:text-[#A1AAC0]">
                     {activeCategoryMeta
                       ? activeCategoryMeta.subtitle
                       : 'Browse every local-processing PDF, image, developer, text, file, security, calculator, and productivity tool.'}
@@ -852,7 +880,7 @@ export function App() {
                 <div className="relative w-full lg:max-w-sm">
                   <Search
                     size={16}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#9CA3AF]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#A1AAC0]"
                   />
                   <input
                     type="text"
@@ -864,13 +892,13 @@ export function App() {
                         : 'Search all tools...'
                     }
                     aria-label="Filter tools in directory"
-                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-4 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-[#818CF8] dark:focus:bg-[#0B1120] dark:focus:ring-[#818CF8]/25"
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-4 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:placeholder:text-[#A1AAC0] dark:focus:border-[#818CF8] dark:focus:bg-[#090B10] dark:focus:ring-[#818CF8]/25"
                   />
                 </div>
               </div>
 
               {/* Filter pills work in-place on /tools without forcing navigation */}
-              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E5E7EB] pt-4 dark:border-[#253045]">
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E5E7EB] pt-4 dark:border-[#23283B]">
                 <button
                   type="button"
                   onClick={() =>
@@ -879,7 +907,7 @@ export function App() {
                   className={`tabular-meta rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
                     dirFilter === 'all'
                       ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
-                      : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white'
+                      : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white'
                   }`}
                 >
                   All ({categoryCounts.all})
@@ -894,7 +922,7 @@ export function App() {
                     className={`tabular-meta rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
                       dirFilter === sec.id
                         ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
-                        : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white'
+                        : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white'
                     }`}
                   >
                     {sec.label} ({categoryCounts[sec.id]})
@@ -904,14 +932,14 @@ export function App() {
             </section>
 
             {dirTools.length === 0 ? (
-              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center dark:border-[#253045] dark:bg-[#111827]">
+              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center dark:border-[#23283B] dark:bg-[#131620]">
                 <p className="text-[14px] font-medium text-[#172033] dark:text-white">
                   No tools match &ldquo;{dirQuery}&rdquo;.
                 </p>
                 <button
                   type="button"
                   onClick={() => setDirQuery('')}
-                  className="mt-3 rounded-lg border border-[#E5E7EB] px-3.5 py-1.5 text-[13px] font-medium text-[#5146E5] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:text-[#818CF8] dark:hover:bg-[#1A2234]"
+                  className="mt-3 rounded-lg border border-[#E5E7EB] px-3.5 py-1.5 text-[13px] font-medium text-[#5146E5] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:text-[#818CF8] dark:hover:bg-[#1B2030]"
                 >
                   Clear search
                 </button>
@@ -934,11 +962,11 @@ export function App() {
                           <h2 className="font-heading text-[18px] font-semibold text-[#172033] dark:text-white">
                             {section.title}
                           </h2>
-                          <p className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                          <p className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                             {section.subtitle}
                           </p>
                         </div>
-                        <span className="tabular-meta hidden text-[12px] font-medium text-[#667085] sm:inline dark:text-[#9CA3AF]">
+                        <span className="tabular-meta hidden text-[12px] font-medium text-[#667085] sm:inline dark:text-[#A1AAC0]">
                           {sectionTools.length} tools
                         </span>
                       </div>
@@ -955,39 +983,39 @@ export function App() {
           /* Clean, Short Category-First Discovery Homepage (/) */
           <>
             {/* 1. Compact Hero with Universal Search */}
-            <section className="mb-8 rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+            <section className="mb-8 rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#282E45] dark:bg-gradient-to-b dark:from-[#171B2A] dark:to-[#12151F] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_16px_38px_-14px_rgba(0,0,0,0.65)]">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
-                  <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
+                  <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#A5B4FC]">
                     BitsFlow · Free Browser Utilities
                   </div>
                   <h1 className="font-heading mt-2 text-[28px] font-bold leading-tight tracking-tight text-[#172033] sm:text-[36px] dark:text-white">
                     What do you want to do today?
                   </h1>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+                  <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                     Find the right tool for your task. Free, fast, and private
                     — your files stay on your device.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2 text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
-                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                <div className="flex flex-wrap gap-2 text-[12px] font-medium text-[#667085] dark:text-[#C7D0E4]">
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#2B324A] dark:bg-[#1B2030]">
                     {TOOL_CATALOG.length} tools
                   </span>
-                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#2B324A] dark:bg-[#1B2030]">
                     100% client-side
                   </span>
-                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#2B324A] dark:bg-[#1B2030]">
                     No sign-up
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#253045]">
+              <div className="mt-6 flex flex-col gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#23283B]">
                 <div className="relative flex-1 sm:max-w-lg">
                   <Search
                     size={16}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#9CA3AF]"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#A1AAC0]"
                   />
                   <input
                     type="text"
@@ -995,14 +1023,14 @@ export function App() {
                     onChange={(e) => setHomeQuery(e.target.value)}
                     placeholder="Search for a tool (Merge PDF, JSON, Exact KB, GST)..."
                     aria-label="Search for a tool"
-                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-16 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-[#818CF8] dark:focus:bg-[#0B1120] dark:focus:ring-[#818CF8]/25"
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-16 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:placeholder:text-[#A1AAC0] dark:focus:border-[#818CF8] dark:focus:bg-[#090B10] dark:focus:ring-[#818CF8]/25"
                   />
                   {homeQuery ? (
                     <button
                       type="button"
                       onClick={() => setHomeQuery('')}
                       aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#667085] transition hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#667085] transition hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white"
                     >
                       <X size={14} />
                     </button>
@@ -1010,7 +1038,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setPaletteOpen(true)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#667085] transition hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#667085] transition hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:text-white"
                     >
                       Ctrl K
                     </button>
@@ -1026,7 +1054,7 @@ export function App() {
                       navigate,
                     )
                   }
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2.5 text-[13px] font-semibold text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:border-[#818CF8] dark:hover:bg-[#161F33] dark:hover:text-[#818CF8]"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2.5 text-[13px] font-semibold text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] active:scale-[0.98] dark:border-[#2F364E] dark:bg-[#1B2030] dark:text-white dark:hover:border-[#818CF8] dark:hover:bg-[#23293D] dark:hover:text-[#A5B4FC]"
                 >
                   Browse all {TOOL_CATALOG.length} tools
                   <ArrowRight size={14} />
@@ -1050,7 +1078,7 @@ export function App() {
                   </button>
                 </div>
                 {homeMatches.length === 0 ? (
-                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-[13px] text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-[13px] text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
                     No tools match &ldquo;{homeQuery}&rdquo;. Try searching by
                     task like &ldquo;merge&rdquo;, &ldquo;compress&rdquo;, or
                     &ldquo;json&rdquo;.
@@ -1070,7 +1098,7 @@ export function App() {
                       <h2 className="font-heading text-[18px] font-semibold text-[#172033] dark:text-white">
                         Explore by category
                       </h2>
-                      <p className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                      <p className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                         Choose a category to view focused tools for your task.
                       </p>
                     </div>
@@ -1089,26 +1117,26 @@ export function App() {
                           onClick={(e) =>
                             onSpaAnchorClick(e, catRoute, navigate)
                           }
-                          className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition hover:border-[#5146E5]/70 hover:shadow-sm dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+                          className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#5146E5]/70 active:translate-y-0 active:scale-[0.99] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+                              <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
                                 <CategoryBadgeIcon categoryId={cat.id} />
                               </div>
-                              <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+                              <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#667085] dark:border-[#2B324A] dark:bg-[#1B2030] dark:text-[#B4BCD0]">
                                 {categoryCounts[cat.id]} tools
                               </span>
                             </div>
-                            <h3 className="font-heading mt-3.5 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+                            <h3 className="font-heading mt-3.5 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#A5B4FC]">
                               {cat.label}
                             </h3>
-                            <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                            <p className="mt-1 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                               {cat.shortSummary}
                             </p>
                           </div>
 
-                          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[12.5px] font-medium text-[#5146E5] dark:border-[#253045] dark:text-[#818CF8]">
+                          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[12.5px] font-medium text-[#5146E5] dark:border-[#23283B] dark:text-[#A5B4FC]">
                             <span>Explore tools</span>
                             <ArrowRight
                               size={14}
@@ -1146,16 +1174,16 @@ export function App() {
                           onClick={(e) =>
                             onSpaAnchorClick(e, toolRoute, navigate)
                           }
-                          className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 hover:shadow-xs dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+                          className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#5146E5]/70 active:translate-y-0 active:scale-[0.99] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
                         >
-                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
                             <ToolIcon toolId={tool.id} size={18} />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[13.5px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
                               {tool.name}
                             </div>
-                            <div className="truncate text-[11.5px] text-[#667085] dark:text-[#9CA3AF]">
+                            <div className="truncate text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
                               {tool.categoryLabel}
                             </div>
                           </div>
@@ -1171,7 +1199,7 @@ export function App() {
 
                 {/* 4. Favorites & Recently Used (only when available) */}
                 {(favoriteTools.length > 0 || recentTools.length > 0) && (
-                  <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 dark:border-[#253045] dark:bg-[#111827]">
+                  <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 dark:border-[#23283B] dark:bg-[#131620]">
                     <div className="space-y-3">
                       {favoriteTools.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
@@ -1197,7 +1225,7 @@ export function App() {
 
                       {recentTools.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#667085] dark:text-[#A1AAC0]">
                             <Clock size={13} />
                             Recently used:
                           </span>
@@ -1206,7 +1234,7 @@ export function App() {
                               key={t.id}
                               type="button"
                               onClick={() => openTool(t.id)}
-                              className="rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-medium text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33] dark:hover:text-[#818CF8]"
+                              className="rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-medium text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538] dark:hover:text-[#818CF8]"
                             >
                               {t.name}
                             </button>
@@ -1220,6 +1248,7 @@ export function App() {
             )}
           </>
         )}
+        </div>
       </main>
 
       <Footer onNavigate={(nextRoute) => navigate(nextRoute)} />

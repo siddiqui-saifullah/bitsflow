@@ -52,7 +52,7 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
         onBack={onBack}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-5 flex flex-wrap gap-1.5">
           {(
             [
@@ -68,7 +68,7 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
               className={`rounded-lg px-3.5 py-2 text-[12.5px] font-medium transition ${
                 tab === t.id
                   ? 'bg-[#5146E5] text-white'
-                  : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                  : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
               }`}
             >
               {t.label}
@@ -78,32 +78,32 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'student' && (
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="text-[13px] font-semibold text-[#172033] dark:text-white">
                 Attendance Planner
               </div>
               <div className="grid grid-cols-3 gap-2.5">
-                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                   Attended
                   <input
                     type="number"
                     min={0}
                     value={attended}
                     onChange={(e) => setAttended(Number(e.target.value))}
-                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </label>
-                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                   Total held
                   <input
                     type="number"
                     min={0}
                     value={totalClasses}
                     onChange={(e) => setTotalClasses(Number(e.target.value))}
-                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </label>
-                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                   Target %
                   <input
                     type="number"
@@ -111,11 +111,11 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                     max={99}
                     value={targetPct}
                     onChange={(e) => setTargetPct(Number(e.target.value))}
-                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </label>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#253045] dark:bg-[#111827]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#23283B] dark:bg-[#131620]">
                 <div className="tabular-meta text-[18px] font-bold text-[#5146E5] dark:text-[#818CF8]">
                   Current: {attendance.currentPct.toFixed(2)}%
                 </div>
@@ -127,11 +127,11 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
               </div>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="text-[13px] font-semibold text-[#172033] dark:text-white">
                 CGPA to Percentage (10-Point Scale)
               </div>
-              <label className="block text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+              <label className="block text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                 CGPA (0 – 10)
                 <input
                   type="number"
@@ -140,20 +140,20 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   step={0.05}
                   value={cgpa}
                   onChange={(e) => setCgpa(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                  <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                  <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                     CBSE / Standard (× 9.5)
                   </div>
                   <div className="tabular-meta mt-1 text-[17px] font-bold text-[#172033] dark:text-white">
                     {Math.min(100, Math.max(0, cgpa * 9.5)).toFixed(2)}%
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                  <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                  <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                     AICTE / Direct (× 10 − 7.5)
                   </div>
                   <div className="tabular-meta mt-1 text-[17px] font-bold text-[#172033] dark:text-white">
@@ -167,14 +167,14 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'date' && (
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                 Start / Birth Date
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -183,30 +183,30 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
             {dateDiff && (
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
-                <div className="col-span-2 rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#253045] dark:bg-[#111827]">
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
+                <div className="col-span-2 rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#23283B] dark:bg-[#131620]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Exact span
                   </div>
                   <div className="tabular-meta mt-1 text-[18px] font-bold text-[#5146E5] dark:text-[#818CF8]">
                     {dateDiff.years} yrs · {dateDiff.months} mos · {dateDiff.days} days
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                  <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                  <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                     Total Days
                   </div>
                   <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">
                     {dateDiff.totalDays.toLocaleString()}
                   </div>
                 </div>
-                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                  <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                  <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                     Total Weeks
                   </div>
                   <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">
@@ -236,7 +236,7 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                     unitCat === c.id
                       ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
-                      : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                      : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                   }`}
                 >
                   {c.label}
@@ -247,7 +247,7 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                 value={unitVal}
                 onChange={(e) => setUnitVal(Number(e.target.value))}
                 aria-label="Unit input value"
-                className="tabular-meta w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] text-[#172033] sm:ml-auto dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="tabular-meta w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] text-[#172033] sm:ml-auto dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               />
             </div>
 
@@ -259,8 +259,8 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   { label: 'Feet (from m)', val: `${(unitVal * 3.28084).toFixed(3)} ft` },
                   { label: 'Inches (from cm)', val: `${(unitVal / 2.54).toFixed(3)} in` },
                 ].map((x) => (
-                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                    <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">{x.label}</div>
+                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                    <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">{x.label}</div>
                     <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">{x.val}</div>
                   </div>
                 ))}
@@ -271,8 +271,8 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   { label: 'Kilograms (from lb)', val: `${(unitVal * 0.453592).toFixed(4)} kg` },
                   { label: 'Ounces (from kg)', val: `${(unitVal * 35.274).toFixed(3)} oz` },
                 ].map((x) => (
-                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                    <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">{x.label}</div>
+                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                    <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">{x.label}</div>
                     <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">{x.val}</div>
                   </div>
                 ))}
@@ -283,8 +283,8 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   { label: '°C → Kelvin', val: `${(unitVal + 273.15).toFixed(2)} K` },
                   { label: 'Kelvin → °C', val: `${(unitVal - 273.15).toFixed(2)} °C` },
                 ].map((x) => (
-                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                    <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">{x.label}</div>
+                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                    <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">{x.label}</div>
                     <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">{x.val}</div>
                   </div>
                 ))}
@@ -295,8 +295,8 @@ export const UtilityCalcTool: React.FC<{ onBack: () => void }> = ({
                   { label: 'MB → Bytes', val: `${(unitVal * 1024 * 1024).toLocaleString()} B` },
                   { label: 'GB → TB', val: `${(unitVal / 1024).toFixed(5)} TB` },
                 ].map((x) => (
-                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                    <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">{x.label}</div>
+                  <div key={x.label} className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                    <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">{x.label}</div>
                     <div className="tabular-meta mt-1 text-[16px] font-bold text-[#172033] dark:text-white">{x.val}</div>
                   </div>
                 ))}

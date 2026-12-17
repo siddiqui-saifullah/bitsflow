@@ -27,7 +27,7 @@ const BackToHomeLink: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <a
     href="/"
     onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, onNavigate)}
-    className="mb-5 inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+    className="mb-5 inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
   >
     <ArrowLeft size={15} />
     Back to BitsFlow workspace
@@ -38,7 +38,7 @@ export const GrawityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-4xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
         <Building2 size={15} />
         Parent Brand &amp; Publisher
@@ -46,7 +46,7 @@ export const GrawityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Built by Grawity
       </h1>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <p className="mt-2 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         Grawity is a software and education technology brand founded by{' '}
         <a
           href="/about/founder"
@@ -64,11 +64,11 @@ export const GrawityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
           <h2 className="font-heading text-[16px] font-semibold text-[#172033] dark:text-white">
             Products &amp; Custom Software
           </h2>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
             Grawity develops education technology products covering institute
             operations, classrooms, and student tools, and builds custom
             software solutions on client demand tailored to real business and
@@ -85,11 +85,11 @@ export const GrawityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           </a>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
           <h2 className="font-heading text-[16px] font-semibold text-[#172033] dark:text-white">
             BitsFlow by Grawity
           </h2>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
             BitsFlow packages {TOOL_CATALOG.length} essential browser tools—from
             Exact KB photo compression for Indian forms to PDF organization, JSON
             formatting, and GST/CGPA calculators—into one clean workspace.
@@ -111,18 +111,18 @@ export const GrawityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
+      <div className="mt-6 flex flex-wrap gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#23283B]">
         <a
           href="/about"
           onClick={(e) => onSpaAnchorClick(e, { kind: 'about' }, onNavigate)}
-          className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-[13px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+          className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-[13px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
         >
           About BitsFlow
         </a>
         <a
           href="/about/founder"
           onClick={(e) => onSpaAnchorClick(e, { kind: 'founder' }, onNavigate)}
-          className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-[13px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+          className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-[13px] font-medium text-[#172033] transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
         >
           About the Founder
         </a>
@@ -135,7 +135,7 @@ export const FounderPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-4xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
         <User size={15} />
         Founder &amp; Creator
@@ -143,7 +143,7 @@ export const FounderPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Saifullah Siddiqui
       </h1>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <p className="mt-2 text-[14.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         Saifullah Siddiqui is a software developer, the founder of{' '}
         <a
           href="/about/grawity"
@@ -167,14 +167,14 @@ export const FounderPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
           <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
             Personal Website
           </div>
           <h2 className="mt-1 text-[15px] font-semibold text-[#172033] dark:text-white">
             Portfolio &amp; Projects
           </h2>
-          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             Read engineering work, background, and case studies on Saifullah
             Siddiqui&apos;s personal site.
           </p>
@@ -189,14 +189,14 @@ export const FounderPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           </a>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
           <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
             Parent Brand
           </div>
           <h2 className="mt-1 text-[15px] font-semibold text-[#172033] dark:text-white">
             Grawity
           </h2>
-          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             Builds education technology products alongside custom software
             solutions for customers on demand.
           </p>
@@ -211,14 +211,14 @@ export const FounderPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           </a>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
           <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
             Source Repository
           </div>
           <h2 className="mt-1 text-[15px] font-semibold text-[#172033] dark:text-white">
             BitsFlow on GitHub
           </h2>
-          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             Public codebase and issue tracker for the BitsFlow React +
             TypeScript + Vite platform.
           </p>
@@ -241,7 +241,7 @@ export const SecurityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-4xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#15966A]">
         <ShieldCheck size={15} />
         Architecture &amp; Responsible Processing
@@ -249,7 +249,7 @@ export const SecurityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Security at BitsFlow
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         BitsFlow executes supported PDF, image, developer, text, archive, and
         encryption workflows strictly on your device inside your browser. Local
         execution protects your privacy in transit, though honest security
@@ -257,12 +257,12 @@ export const SecurityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#172033] dark:text-white">
             <Lock size={16} className="text-[#15966A]" />
             Browser Security Controls
           </h2>
-          <ul className="mt-2.5 space-y-2 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+          <ul className="mt-2.5 space-y-2 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             <li>
               Strict Content-Security-Policy restricting script, worker, and
               network connections to self-origin.
@@ -277,11 +277,11 @@ export const SecurityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
           <h2 className="text-[15px] font-semibold text-[#172033] dark:text-white">
             Important Tool Limitations
           </h2>
-          <ul className="mt-2.5 space-y-2 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+          <ul className="mt-2.5 space-y-2 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             <li>
               <strong>JWT Decoder:</strong> Decodes header and payload locally
               only—it does not verify cryptographic signatures.
@@ -309,7 +309,7 @@ export const SecurityPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
         <a
           href="/contact"
           onClick={(e) => onSpaAnchorClick(e, { kind: 'contact' }, onNavigate)}
-          className="rounded-lg border border-[#E5E7EB] px-4 py-2 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+          className="rounded-lg border border-[#E5E7EB] px-4 py-2 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
         >
           Report a Security Issue
         </a>
@@ -322,7 +322,7 @@ export const TermsPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-4xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
         <FileText size={15} />
         BitsFlow by Grawity
@@ -330,7 +330,7 @@ export const TermsPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Terms of Use
       </h1>
-      <div className="mt-4 space-y-4 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <div className="mt-4 space-y-4 text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         <p>
           BitsFlow is provided free of charge by Grawity for lawful everyday
           document, image, developer, text, calculation, and productivity tasks.
@@ -361,7 +361,7 @@ export const ContactPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-4xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <article className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
         <Mail size={15} />
         Support &amp; Feedback
@@ -369,7 +369,7 @@ export const ContactPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Contact BitsFlow
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         BitsFlow is maintained by Grawity and created by Saifullah Siddiqui. You
         can reach the team, report bugs, or suggest new client-side utilities
         through our official channels below.
@@ -380,12 +380,12 @@ export const ContactPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           href={`${REPO_URL}/issues`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
         >
           <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
             GitHub Issues
           </div>
-          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
             Report bugs, file format issues, or request features publicly.
           </p>
         </a>
@@ -394,12 +394,12 @@ export const ContactPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           href={`${GRAWITY_ORIGIN}/`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
         >
           <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
             Grawity Official Site
           </div>
-          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
             Learn more about Grawity products and institutional support.
           </p>
         </a>
@@ -408,12 +408,12 @@ export const ContactPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           href={`${FOUNDER_ORIGIN}/`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+          className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
         >
           <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
             Saifullah Siddiqui
           </div>
-          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
             Connect directly with the creator of BitsFlow and founder of
             Grawity.
           </p>
@@ -476,7 +476,7 @@ export const GuidesPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
   <div className="mx-auto max-w-5xl">
     <BackToHomeLink onNavigate={onNavigate} />
 
-    <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+    <section className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#23283B] dark:bg-[#131620]">
       <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
         <BookOpen size={15} />
         Workflows &amp; Tutorials
@@ -484,7 +484,7 @@ export const GuidesPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
       <h1 className="font-heading mt-2 text-[28px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
         Guides &amp; Tutorials
       </h1>
-      <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+      <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
         Practical walkthroughs for using BitsFlow tools effectively on your
         device, with real tool workflows and format notes.
       </p>
@@ -495,16 +495,16 @@ export const GuidesPage: React.FC<EntityPageProps> = ({ onNavigate }) => (
           return (
             <article
               key={card.title}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#253045] dark:bg-[#0B1120]"
+              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]"
             >
               <div>
                 <h2 className="font-heading text-[17px] font-bold text-[#172033] dark:text-white">
                   {card.title}
                 </h2>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                   {card.summary}
                 </p>
-                <ul className="mt-3 space-y-1.5 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+                <ul className="mt-3 space-y-1.5 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
                   {card.highlights.map((item) => (
                     <li key={item}>• {item}</li>
                   ))}

@@ -175,20 +175,20 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={`Preview ${target.name}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1120]/70 p-3 sm:p-5 backdrop-blur-[2px]"
+      className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-3 sm:p-5"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5 shadow-2xl dark:border-[#253045] dark:bg-[#111827]"
+        className="bf-pop-in flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-5 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3 dark:border-[#253045]">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3 dark:border-[#23283B]">
           <div className="min-w-0">
             <h3 className="truncate text-[15px] font-semibold text-[#172033] dark:text-white">
               {target.name}
             </h3>
-            <p className="tabular-meta text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+            <p className="tabular-meta text-[12px] text-[#667085] dark:text-[#A1AAC0]">
               {totalPages > 0 ? `${totalPages} page${totalPages === 1 ? '' : 's'}` : 'Loading PDF...'}
               {target.sizeBytes ? ` · ${formatBytes(target.sizeBytes)}` : ''}
               {activePage !== null
@@ -210,19 +210,19 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   onChange={(e) => setPageJump(e.target.value)}
                   placeholder="Go to #"
                   aria-label="Jump to page number"
-                  className="tabular-meta w-20 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                  className="tabular-meta w-20 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                 />
               </form>
             )}
 
-            <div className="flex rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-0.5 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="flex rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-0.5 dark:border-[#23283B] dark:bg-[#090B10]">
               <button
                 type="button"
                 onClick={() => setActivePage(null)}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
                   activePage === null
-                    ? 'bg-white text-[#172033] shadow-2xs dark:bg-[#1A2234] dark:text-white'
-                    : 'text-[#667085] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white'
+                    ? 'bg-white text-[#172033] shadow-2xs dark:bg-[#1B2030] dark:text-white'
+                    : 'text-[#667085] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white'
                 }`}
               >
                 <LayoutGrid size={13} /> Grid
@@ -232,8 +232,8 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                 onClick={() => setActivePage((p) => p ?? 1)}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
                   activePage !== null
-                    ? 'bg-white text-[#172033] shadow-2xs dark:bg-[#1A2234] dark:text-white'
-                    : 'text-[#667085] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white'
+                    ? 'bg-white text-[#172033] shadow-2xs dark:bg-[#1B2030] dark:text-white'
+                    : 'text-[#667085] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white'
                 }`}
               >
                 <Maximize2 size={13} /> Reader
@@ -254,7 +254,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+              className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
             >
               <X size={16} />
             </button>
@@ -269,18 +269,18 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
 
         {/* Body */}
         {activePage !== null ? (
-          <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-3 py-2 dark:border-[#253045] dark:bg-[#111827]">
+          <div className="flex flex-1 flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-3 py-2 dark:border-[#23283B] dark:bg-[#131620]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={activePage <= 1}
                   onClick={() => setActivePage((p) => Math.max(1, (p ?? 1) - 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
                 >
                   <ArrowLeft size={13} /> Prev
                 </button>
-                <span className="tabular-meta text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <span className="tabular-meta text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   {activePage} / {totalPages || '?'}
                 </span>
                 <button
@@ -289,14 +289,14 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   onClick={() =>
                     setActivePage((p) => Math.min(totalPages || 1, (p ?? 1) + 1))
                   }
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
                 >
                   Next <ArrowRight size={13} />
                 </button>
               </div>
 
               <div className="flex items-center gap-1">
-                <ZoomIn size={14} className="mr-1 text-[#667085] dark:text-[#9CA3AF]" />
+                <ZoomIn size={14} className="mr-1 text-[#667085] dark:text-[#A1AAC0]" />
                 {[
                   { label: 'Fit', scale: 1.0 },
                   { label: '125%', scale: 1.25 },
@@ -309,7 +309,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                     className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
                       zoomScale === z.scale
                         ? 'bg-[#5146E5] text-white'
-                        : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                        : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                     }`}
                   >
                     {z.label}
@@ -326,7 +326,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   className="rounded bg-white shadow-md"
                 />
               ) : (
-                <div className="grid h-64 place-items-center text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="grid h-64 place-items-center text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                   Rendering page {activePage}...
                 </div>
               )}
@@ -340,14 +340,14 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   key={i}
                   type="button"
                   onClick={() => setActivePage(i + 1)}
-                  className="group rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2 text-center transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8]"
+                  className="group rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2 text-center transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#818CF8]"
                 >
                   <img
                     src={src}
                     alt={`Page ${i + 1}`}
                     className="mx-auto h-36 w-full rounded bg-white object-contain"
                   />
-                  <span className="tabular-meta mt-1.5 block text-[12px] text-[#667085] group-hover:text-[#5146E5] dark:text-[#9CA3AF] dark:group-hover:text-[#818CF8]">
+                  <span className="tabular-meta mt-1.5 block text-[12px] text-[#667085] group-hover:text-[#5146E5] dark:text-[#A1AAC0] dark:group-hover:text-[#818CF8]">
                     Page {i + 1}
                   </span>
                 </button>
@@ -365,7 +365,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                 }).map((_, idx) => (
                   <div
                     key={`skel-${idx}`}
-                    className="grid h-44 animate-pulse place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[11px] text-[#9CA3AF] dark:border-[#253045] dark:bg-[#0B1120]"
+                    className="grid h-44 animate-pulse place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[11px] text-[#9CA3AF] dark:border-[#23283B] dark:bg-[#090B10]"
                   >
                     Rendering...
                   </div>
@@ -378,7 +378,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   type="button"
                   disabled={renderingThumbs}
                   onClick={() => setLoadedLimit((n) => n + BATCH_SIZE)}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-50 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-50 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
                 >
                   {renderingThumbs
                     ? 'Rendering...'

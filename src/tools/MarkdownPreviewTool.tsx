@@ -70,7 +70,7 @@ function renderMarkdownBlocks(markdown: string): React.ReactNode[] {
       nodes.push(
         <pre
           key={`code-${i}`}
-          className="my-3 overflow-x-auto rounded-lg border border-[#E5E7EB] bg-[#111827] p-3 font-mono text-[12px] text-[#F3F4F6] dark:border-[#253045] dark:bg-[#020617]"
+          className="my-3 overflow-x-auto rounded-lg border border-[#E5E7EB] bg-[#111827] p-3 font-mono text-[12px] text-[#F3F4F6] dark:border-[#23283B] dark:bg-[#020617]"
         >
           <code>{codeLines.join('\n')}</code>
         </pre>,
@@ -110,7 +110,7 @@ function renderMarkdownBlocks(markdown: string): React.ReactNode[] {
       nodes.push(
         <blockquote
           key={`bq-${i}`}
-          className="my-2 border-l-3 border-[#5146E5] pl-3 text-[13.5px] italic text-[#667085] dark:border-[#818CF8] dark:text-[#9CA3AF]"
+          className="my-2 border-l-3 border-[#5146E5] pl-3 text-[13.5px] italic text-[#667085] dark:border-[#818CF8] dark:text-[#A1AAC0]"
         >
           {renderInline(line.slice(2))}
         </blockquote>,
@@ -178,12 +178,12 @@ export const MarkdownPreviewTool: React.FC<{ onBack: () => void }> = ({
         hasContent={markdown.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setMarkdown(SAMPLE_MD)}
-            className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+            className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
           >
             Load sample
           </button>
@@ -192,7 +192,7 @@ export const MarkdownPreviewTool: React.FC<{ onBack: () => void }> = ({
               type="button"
               disabled={!markdown}
               onClick={() => void handleCopy()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
             >
               {copied ? <Check size={13} /> : <Copy size={13} />}
               {copied ? 'Copied .md' : 'Copy Markdown'}
@@ -224,7 +224,7 @@ export const MarkdownPreviewTool: React.FC<{ onBack: () => void }> = ({
               rows={15}
               spellCheck={false}
               placeholder="# Write Markdown here..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
 
@@ -232,11 +232,11 @@ export const MarkdownPreviewTool: React.FC<{ onBack: () => void }> = ({
             <div className="mb-1.5 text-[12px] font-semibold text-[#172033] dark:text-white">
               Live preview
             </div>
-            <div className="h-[374px] overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="h-[374px] overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               {markdown.trim() ? (
                 renderMarkdownBlocks(markdown)
               ) : (
-                <p className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                <p className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                   Start typing Markdown on the left to preview...
                 </p>
               )}

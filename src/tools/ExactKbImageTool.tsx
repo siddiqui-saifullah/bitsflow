@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Eye, Gauge } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
@@ -11,10 +12,11 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import {
-  compressToTargetBytes,
   loadImageFromFile,
   TargetCompressResult,
 } from '../utils/imageUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
+import { runCompressImageToTarget } from '../utils/workerClient';
 
 const TARGET_PRESETS_KB = [20, 50, 100, 200];
 
@@ -74,6 +76,10 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
     }
   };
 
+  useStagedToolFiles('exact-kb-image', (incoming) => {
+    void handleFiles(incoming);
+  });
+
   const handleCompress = async () => {
     if (!file || busy) return;
     const clampedKb = Math.max(5, Math.min(20_000, Number(targetKb) || 50));
@@ -83,13 +89,10 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
       message: `Calibrating compression to fit under ${clampedKb} KB...`,
     });
 
-    let loadedUrl: string | null = null;
     try {
-      const loaded = await loadImageFromFile(file);
-      loadedUrl = loaded.url;
       const targetBytes = Math.round(clampedKb * 1024 * 0.97); // 3% safety margin under exact KB
-      const compressed = await compressToTargetBytes(
-        loaded.img,
+      const compressed = await runCompressImageToTarget(
+        file,
         targetBytes,
         format,
       );
@@ -114,7 +117,6 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         message: err instanceof Error ? err.message : 'Compression failed.',
       });
     } finally {
-      if (loadedUrl) URL.revokeObjectURL(loadedUrl);
       setBusy(false);
     }
   };
@@ -132,7 +134,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/svg+xml"
           compact={Boolean(file)}
@@ -144,7 +146,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
 
         {file && (
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                 Target maximum size (KB)
               </div>
@@ -157,7 +159,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                     className={`tabular-meta rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                       targetKb === kb
                         ? 'bg-[#5146E5] text-white'
-                        : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                        : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                     }`}
                   >
                     {kb} KB
@@ -171,11 +173,11 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                 value={targetKb}
                 onChange={(e) => setTargetKb(Number(e.target.value))}
                 aria-label="Custom target size in KB"
-                className="tabular-meta mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="tabular-meta mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
             </div>
 
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block">
                 <span className="text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Output format
@@ -185,13 +187,13 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   onChange={(e) =>
                     setFormat(e.target.value as 'image/jpeg' | 'image/webp')
                   }
-                  className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="image/jpeg">JPG (Recommended for forms)</option>
                   <option value="image/webp">WebP (Higher detail per KB)</option>
                 </select>
               </label>
-              <div className="tabular-meta mt-3 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="tabular-meta mt-3 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                 Source: <strong className="text-[#172033] dark:text-white">{file.name}</strong>{' '}
                 ({formatBytes(file.size)}
                 {origDims ? ` · ${origDims.w}×${origDims.h}px` : ''})
@@ -200,8 +202,8 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
           </div>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? `Target limit: ${targetKb || 50} KB`
               : 'Upload an image to calibrate its output file size.'}
@@ -239,7 +241,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition ${
                       compareMode === m.id
                         ? 'bg-[#5146E5] text-white'
-                        : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                        : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                     }`}
                   >
                     {m.label}
@@ -249,8 +251,8 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
             </div>
 
             {compareMode === 'split' ? (
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                <div className="relative mx-auto h-64 max-w-xl overflow-hidden rounded bg-white dark:bg-[#111827]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                <div className="relative mx-auto h-64 max-w-xl overflow-hidden rounded bg-white dark:bg-[#131620]">
                   <img
                     src={result.outUrl}
                     alt="Compressed"
@@ -269,7 +271,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   </div>
                 </div>
                 <div className="mt-2.5 flex items-center gap-3 text-[12px]">
-                  <span className="font-medium text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="font-medium text-[#667085] dark:text-[#A1AAC0]">
                     Original ({formatBytes(file?.size ?? 0)})
                   </span>
                   <input
@@ -288,8 +290,8 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-                  <div className="tabular-meta mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                  <div className="tabular-meta mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     <span className="font-semibold text-[#172033] dark:text-white">
                       Original
                     </span>
@@ -300,7 +302,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   <img
                     src={previewUrl}
                     alt="Original"
-                    className="h-48 w-full rounded bg-white object-contain dark:bg-[#111827]"
+                    className="h-48 w-full rounded bg-white object-contain dark:bg-[#131620]"
                   />
                 </div>
 
@@ -316,7 +318,7 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   <img
                     src={result.outUrl}
                     alt="Compressed"
-                    className="h-48 w-full rounded bg-white object-contain dark:bg-[#111827]"
+                    className="h-48 w-full rounded bg-white object-contain dark:bg-[#131620]"
                   />
                 </div>
               </div>
@@ -330,6 +332,20 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
               <Download size={15} />
               Download {result.filename} ({formatBytes(result.blob.size)})
             </button>
+
+            <ChainWorkflowBar
+              sourceLabel="Exact KB Compressor"
+              buildFiles={() => [
+                new File([result.blob], result.filename, {
+                  type: result.blob.type || format,
+                }),
+              ]}
+              actions={[
+                { targetToolId: 'img-to-pdf', label: 'Convert to PDF' },
+                { targetToolId: 'image-exif-cleaner', label: 'Strip EXIF Metadata' },
+                { targetToolId: 'image-watermark-blur', label: 'Watermark / Redact' },
+              ]}
+            />
           </div>
         )}
       </div>

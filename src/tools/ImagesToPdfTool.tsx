@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 import { ArrowDown, ArrowUp, Download, Eye, FileImage, Trash2, X } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
@@ -12,6 +13,7 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import { WORKSPACE_LIMITS } from '../utils/limits';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface ImageItem {
   id: string;
@@ -140,6 +142,10 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
     }
   };
 
+  useStagedToolFiles('img-to-pdf', (incoming) => {
+    void addImages(incoming);
+  });
+
   const removeItem = (id: string) => {
     setItems((prev) => {
       const target = prev.find((x) => x.id === id);
@@ -253,7 +259,7 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
         hasContent={items.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/*"
           multiple
@@ -283,19 +289,19 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
               {items.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 dark:border-[#253045] dark:bg-[#0B1120]"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 dark:border-[#23283B] dark:bg-[#090B10]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <img
                       src={item.previewUrl}
                       alt={item.file.name}
-                      className="h-11 w-11 shrink-0 rounded border border-[#E5E7EB] bg-white object-cover dark:border-[#253045]"
+                      className="h-11 w-11 shrink-0 rounded border border-[#E5E7EB] bg-white object-cover dark:border-[#23283B]"
                     />
                     <div className="min-w-0">
                       <div className="truncate text-[13px] font-medium text-[#172033] dark:text-white">
                         {item.file.name}
                       </div>
-                      <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                      <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                         {formatBytes(item.file.size)}
                       </div>
                     </div>
@@ -306,7 +312,7 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
                       disabled={idx === 0}
                       onClick={() => move(idx, idx - 1)}
                       aria-label="Move image up"
-                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <ArrowUp size={14} />
                     </button>
@@ -315,7 +321,7 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
                       disabled={idx === items.length - 1}
                       onClick={() => move(idx, idx + 1)}
                       aria-label="Move image down"
-                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <ArrowDown size={14} />
                     </button>
@@ -333,14 +339,14 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Page size
                 </span>
                 <select
                   value={pageSize}
                   onChange={(e) => setPageSize(e.target.value as PageSizeOption)}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="a4">A4 (Auto orientation)</option>
                   <option value="letter">US Letter (Auto orientation)</option>
@@ -348,14 +354,14 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
                 </select>
               </label>
 
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Page margin
                 </span>
                 <select
                   value={margin}
                   onChange={(e) => setMargin(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value={0}>No margin (0 pt)</option>
                   <option value={24}>Small (24 pt)</option>
@@ -363,7 +369,7 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
                 </select>
               </label>
 
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Output filename
                 </span>
@@ -371,15 +377,15 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
                   type="text"
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {items.length
               ? `Ready to generate PDF from ${items.length} image(s).`
               : 'Select at least 1 image above to create a PDF.'}
@@ -398,38 +404,55 @@ export const ImagesToPdfTool: React.FC<{ onBack: () => void }> = ({
         <StatusBanner status={status} progress={progress} />
 
         {builtResult && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-            <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
-              {builtResult.filename} ({builtResult.pageCount} pages ·{' '}
-              {formatBytes(builtResult.blob.size)})
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewTarget({
-                    name: builtResult.filename,
-                    bytes: builtResult.bytes,
-                    sizeBytes: builtResult.blob.size,
-                    onDownload: () =>
-                      downloadBlob(builtResult.blob, builtResult.filename),
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#111827] dark:text-emerald-200 dark:hover:bg-[#1A2234]"
-              >
-                <Eye size={14} /> Preview PDF
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBlob(builtResult.blob, builtResult.filename)
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
-              >
-                <Download size={14} /> Download again
-              </button>
+          <>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
+                {builtResult.filename} ({builtResult.pageCount} pages ·{' '}
+                {formatBytes(builtResult.blob.size)})
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewTarget({
+                      name: builtResult.filename,
+                      bytes: builtResult.bytes,
+                      sizeBytes: builtResult.blob.size,
+                      onDownload: () =>
+                        downloadBlob(builtResult.blob, builtResult.filename),
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]"
+                >
+                  <Eye size={14} /> Preview PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadBlob(builtResult.blob, builtResult.filename)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
+                >
+                  <Download size={14} /> Download again
+                </button>
+              </div>
             </div>
-          </div>
+            <ChainWorkflowBar
+              sourceLabel="Images to PDF"
+              buildFiles={() => [
+                new File([builtResult.blob], builtResult.filename, {
+                  type: 'application/pdf',
+                }),
+              ]}
+              actions={[
+                { targetToolId: 'compress', label: 'Compress PDF' },
+                { targetToolId: 'watermark', label: 'Add Watermark' },
+                { targetToolId: 'sign', label: 'Sign PDF' },
+                { targetToolId: 'metadata', label: 'Edit Metadata' },
+                { targetToolId: 'organize', label: 'Organize Pages' },
+              ]}
+            />
+          </>
         )}
       </div>
 

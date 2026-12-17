@@ -98,7 +98,7 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
       />
 
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-7 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="space-y-4 rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-7 dark:border-[#23283B] dark:bg-[#131620]">
           <form onSubmit={addPerson} className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#172033] dark:text-white">
               <Users size={14} /> People:
@@ -106,7 +106,7 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
             {participants.map((p) => (
               <span
                 key={p}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               >
                 {p}
               </span>
@@ -116,11 +116,11 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
               value={newPerson}
               onChange={(e) => setNewPerson(e.target.value)}
               placeholder="Add person..."
-              className="w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
             <button
               type="submit"
-              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
             >
               Add
             </button>
@@ -128,20 +128,20 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
 
           <form
             onSubmit={addExpense}
-            className="grid grid-cols-12 gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]"
+            className="grid grid-cols-12 gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]"
           >
             <input
               type="text"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder="Expense description..."
-              className="col-span-12 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] sm:col-span-5 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="col-span-12 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] sm:col-span-5 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             />
             <select
               value={paidBy}
               onChange={(e) => setPaidBy(e.target.value)}
               aria-label="Paid by"
-              className="col-span-6 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-[13px] sm:col-span-3 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="col-span-6 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-[13px] sm:col-span-3 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             >
               {participants.map((p) => (
                 <option key={p} value={p}>
@@ -156,7 +156,7 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="Amount"
-              className="tabular-meta col-span-6 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] sm:col-span-2 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="tabular-meta col-span-6 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] sm:col-span-2 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             />
             <button
               type="submit"
@@ -170,13 +170,13 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
             {expenses.map((exp) => (
               <div
                 key={exp.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10]"
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium text-[#172033] dark:text-white">
                     {exp.description}
                   </div>
-                  <div className="text-[11.5px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
                     Paid by <strong>{exp.paidBy}</strong> · Split equally ({exp.splitAmong.length})
                   </div>
                 </div>
@@ -200,10 +200,10 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                 Total Group Spend
               </div>
               <div className="tabular-meta text-[22px] font-bold text-[#172033] dark:text-white">
@@ -214,7 +214,7 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
               type="button"
               disabled={!summary.transfers.length}
               onClick={() => void copySummary()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
             >
               {copied ? <Check size={13} /> : <Copy size={13} />}
               {copied ? 'Copied' : 'Copy summary'}
@@ -226,7 +226,7 @@ export const ExpenseSplitterTool: React.FC<{ onBack: () => void }> = ({
               Suggested Settlements
             </div>
             {summary.transfers.length === 0 ? (
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[12.5px] text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[12.5px] text-[#667085] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0]">
                 All settled! No transfers needed.
               </div>
             ) : (

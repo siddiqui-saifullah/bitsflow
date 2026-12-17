@@ -26,6 +26,7 @@ export type SeoPageKey =
   | 'sign-pdf'
   | 'watermark-pdf'
   | 'metadata-flatten-pdf'
+  | 'document-scanner'
   | 'image-compressor'
   | 'image-studio'
   | 'image-cropper'
@@ -50,6 +51,7 @@ export type SeoPageKey =
   | 'password-entropy-checker'
   | 'privacy-text-redactor'
   | 'aes-256-gcm-file-vault'
+  | 'qr-code-generator-scanner'
   | 'gst-emi-sip-calculator'
   | 'attendance-cgpa-date-units'
   | 'pdf-invoice-generator'
@@ -314,6 +316,15 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
     h1: 'Metadata & Flatten',
     type: 'WebPage',
   },
+  'document-scanner': {
+    key: 'document-scanner',
+    path: '/tools/document-scanner',
+    title: 'Free Online Document Scanner – Auto Crop & Clean PDF | BitsFlow',
+    description:
+      'Scan documents, receipts, and notes locally in your browser with automatic corner detection, 4-point perspective correction, shadow removal, and PDF export.',
+    h1: 'Document Scanner',
+    type: 'WebPage',
+  },
   'image-compressor': {
     key: 'image-compressor',
     path: '/tools/image-compressor',
@@ -528,6 +539,15 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
     description:
       'Encrypt and decrypt compatible files locally using PBKDF2 + AES-256-GCM via Web Crypto API. Lost passphrases cannot be recovered.',
     h1: 'AES-256-GCM File Vault',
+    type: 'WebPage',
+  },
+  'qr-code-generator-scanner': {
+    key: 'qr-code-generator-scanner',
+    path: '/tools/qr-code-generator-scanner',
+    title: 'QR Code Generator & Scanner Online – Wi-Fi, UPI, vCard | BitsFlow',
+    description:
+      'Generate crisp PNG/SVG QR codes for URLs, Wi-Fi networks, UPI payments, and vCards, or scan QR codes from images and camera locally.',
+    h1: 'QR Code Generator & Scanner',
     type: 'WebPage',
   },
   'gst-emi-sip-calculator': {

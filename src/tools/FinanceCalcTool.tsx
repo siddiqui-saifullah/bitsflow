@@ -53,7 +53,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
         onBack={onBack}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-5 flex flex-wrap gap-1.5">
           {(
             [
@@ -70,7 +70,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
               className={`rounded-lg px-3.5 py-2 text-[12.5px] font-medium transition ${
                 tab === t.id
                   ? 'bg-[#5146E5] text-white'
-                  : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                  : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
               }`}
             >
               {t.label}
@@ -80,7 +80,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'gst' && (
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                 Amount (₹)
                 <input
@@ -88,7 +88,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   min={0}
                   value={gstAmount}
                   onChange={(e) => setGstAmount(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
 
@@ -105,7 +105,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                       className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                         gstRate === r
                           ? 'bg-[#5146E5] text-white'
-                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                       }`}
                     >
                       {r}%
@@ -119,7 +119,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                     value={gstRate}
                     onChange={(e) => setGstRate(Number(e.target.value))}
                     aria-label="Custom GST rate"
-                    className="tabular-meta w-20 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="tabular-meta w-20 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </div>
               </div>
@@ -138,7 +138,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                     className={`flex-1 rounded-lg py-2 text-[12px] font-medium transition ${
                       gstMode === m.id
                         ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
-                        : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                        : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                     }`}
                   >
                     {m.label}
@@ -147,7 +147,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               {[
                 { label: 'Net / Base Amount', val: `₹${fmt(gst.baseAmount)}` },
                 { label: `Total GST (${gstRate}%)`, val: `₹${fmt(gst.gstAmount)}` },
@@ -158,9 +158,9 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
               ].map((card) => (
                 <div
                   key={card.label}
-                  className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]"
+                  className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]"
                 >
-                  <div className="text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                     {card.label}
                   </div>
                   <div
@@ -180,7 +180,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'emi' && (
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                 Loan Principal (₹)
                 <input
@@ -188,7 +188,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   min={0}
                   value={principal}
                   onChange={(e) => setPrincipal(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -199,7 +199,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   step={0.1}
                   value={emiRate}
                   onChange={(e) => setEmiRate(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -209,12 +209,12 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   min={1}
                   value={emiMonths}
                   onChange={(e) => setEmiMonths(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
 
-            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               {[
                 { label: 'Monthly EMI', val: `₹${fmt(emi.emi)}`, accent: true },
                 { label: 'Total Interest Payable', val: `₹${fmt(emi.totalInterest)}` },
@@ -222,9 +222,9 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
               ].map((c) => (
                 <div
                   key={c.label}
-                  className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#253045] dark:bg-[#111827]"
+                  className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#23283B] dark:bg-[#131620]"
                 >
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     {c.label}
                   </div>
                   <div
@@ -244,7 +244,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'sip' && (
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                 Monthly SIP Investment (₹)
                 <input
@@ -252,7 +252,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   min={0}
                   value={sipMonthly}
                   onChange={(e) => setSipMonthly(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -263,7 +263,7 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   step={0.5}
                   value={sipRate}
                   onChange={(e) => setSipRate(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -274,12 +274,12 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   max={50}
                   value={sipYears}
                   onChange={(e) => setSipYears(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
 
-            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               {[
                 { label: 'Total Invested', val: `₹${fmt(sip.invested)}` },
                 { label: 'Estimated Wealth Gains', val: `₹${fmt(sip.gains)}` },
@@ -287,9 +287,9 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
               ].map((c) => (
                 <div
                   key={c.label}
-                  className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#253045] dark:bg-[#111827]"
+                  className="rounded-lg border border-[#E5E7EB] bg-white p-3.5 dark:border-[#23283B] dark:bg-[#131620]"
                 >
-                  <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     {c.label}
                   </div>
                   <div
@@ -309,14 +309,14 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
 
         {tab === 'percent' && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
                 Percentage (%)
                 <input
                   type="number"
                   value={pctX}
                   onChange={(e) => setPctX(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
               <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -325,21 +325,21 @@ export const FinanceCalcTool: React.FC<{ onBack: () => void }> = ({
                   type="number"
                   value={pctY}
                   onChange={(e) => setPctY(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[14px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
-            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
-              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+            <div className="grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   {pctX}% of {pctY}
                 </div>
                 <div className="tabular-meta mt-1 text-[18px] font-bold text-[#172033] dark:text-white">
                   {fmt((pctX / 100) * pctY)}
                 </div>
               </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#253045] dark:bg-[#111827]">
-                <div className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   After {pctX}% discount
                 </div>
                 <div className="tabular-meta mt-1 text-[18px] font-bold text-[#15966A] dark:text-[#34D399]">

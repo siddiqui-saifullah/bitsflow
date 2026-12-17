@@ -16,6 +16,7 @@ import {
   loadPdfLibDoc,
   renderPageToDataUrl,
 } from '../utils/pdfUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [file, setFile] = useState<File | null>(null);
@@ -87,6 +88,10 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setStatus({ type: 'error', message: friendlyPdfError(err) });
     }
   };
+
+  useStagedToolFiles('sign', (incoming) => {
+    void loadFile(incoming);
+  });
 
   useEffect(() => {
     if (sigMode !== 'type') return;
@@ -229,7 +234,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={Boolean(file)}
       />
 
-      <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-[13px] text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+      <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-3 text-[13px] text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
         <Info size={16} className="mt-0.5 shrink-0 text-[#5146E5] dark:text-[#818CF8]" />
         <span>
           <strong className="font-semibold text-[#172033] dark:text-white">
@@ -241,7 +246,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         </span>
       </div>
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="application/pdf,.pdf"
           compact={Boolean(file)}
@@ -258,19 +263,19 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         {file && (
           <div className="mt-6 grid gap-5 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[#172033] dark:text-white">
                     1. Create signature
                   </span>
-                  <div className="flex rounded-lg border border-[#E5E7EB] bg-white p-0.5 text-[12px] dark:border-[#253045] dark:bg-[#111827]">
+                  <div className="flex rounded-lg border border-[#E5E7EB] bg-white p-0.5 text-[12px] dark:border-[#23283B] dark:bg-[#131620]">
                     <button
                       type="button"
                       onClick={() => setSigMode('draw')}
                       className={`rounded-md px-2.5 py-1 font-medium ${
                         sigMode === 'draw'
                           ? 'bg-[#5146E5] text-white'
-                          : 'text-[#667085] dark:text-[#9CA3AF]'
+                          : 'text-[#667085] dark:text-[#A1AAC0]'
                       }`}
                     >
                       Draw
@@ -281,7 +286,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       className={`rounded-md px-2.5 py-1 font-medium ${
                         sigMode === 'type'
                           ? 'bg-[#5146E5] text-white'
-                          : 'text-[#667085] dark:text-[#9CA3AF]'
+                          : 'text-[#667085] dark:text-[#A1AAC0]'
                       }`}
                     >
                       Type
@@ -305,11 +310,11 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       <button
                         type="button"
                         onClick={clearPad}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#667085] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#667085] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white"
                       >
                         <Eraser size={13} /> Clear pad
                       </button>
-                      <span className="text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                      <span className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                         Draw with mouse or touch
                       </span>
                     </div>
@@ -321,10 +326,10 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       value={typedName}
                       onChange={(e) => setTypedName(e.target.value)}
                       placeholder="Type signature text..."
-                      className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                      className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                     />
                     {sigDataUrl && (
-                      <div className="rounded-lg border border-[#E5E7EB] bg-white p-2 text-center dark:border-[#253045]">
+                      <div className="rounded-lg border border-[#E5E7EB] bg-white p-2 text-center dark:border-[#23283B]">
                         <img
                           src={sigDataUrl}
                           alt="Typed signature preview"
@@ -336,7 +341,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 )}
 
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                     Ink color
                   </span>
                   <div className="flex gap-1.5">
@@ -358,11 +363,11 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[13px] font-semibold text-[#172033] dark:text-white">
                   2. Size &amp; placement
                 </span>
-                <label className="tabular-meta block text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <label className="tabular-meta block text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   Signature width ({sigWidthPct}% of page)
                   <input
                     type="range"
@@ -397,14 +402,14 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="mb-2.5 flex items-center justify-between text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="mb-2.5 flex items-center justify-between text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                 <span>Click anywhere on the page to position signature</span>
                 <div className="tabular-meta flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={activePage <= 1}
                     onClick={() => handlePageChange(activePage - 1)}
-                    className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#172033] disabled:opacity-35 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                    className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#172033] disabled:opacity-35 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                   >
                     Prev
                   </button>
@@ -415,7 +420,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     type="button"
                     disabled={activePage >= pageCount}
                     onClick={() => handlePageChange(activePage + 1)}
-                    className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#172033] disabled:opacity-35 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                    className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[#172033] disabled:opacity-35 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                   >
                     Next
                   </button>
@@ -428,7 +433,7 @@ export const SignPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   setPosX((e.clientX - rect.left) / rect.width);
                   setPosY((e.clientY - rect.top) / rect.height);
                 }}
-                className="relative cursor-crosshair overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-sm dark:border-[#253045]"
+                className="relative cursor-crosshair overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-sm dark:border-[#23283B]"
               >
                 {pageImage && (
                   <img

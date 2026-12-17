@@ -81,7 +81,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
         onBack={onBack}
       />
 
-      <div className="space-y-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="space-y-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-[12.5px] text-[#116E4F] dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200">
           <ShieldCheck size={16} className="mt-0.5 shrink-0" />
           <span>
@@ -91,7 +91,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
           </span>
         </div>
 
-        <div className="flex flex-col gap-2.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 sm:flex-row sm:items-center dark:border-[#253045] dark:bg-[#0B1120]">
+        <div className="flex flex-col gap-2.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 sm:flex-row sm:items-center dark:border-[#23283B] dark:bg-[#090B10]">
           <div className="flex-1 font-mono text-[16px] font-semibold break-all text-[#172033] dark:text-white">
             {generated}
           </div>
@@ -99,7 +99,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
             <button
               type="button"
               onClick={() => regenerate()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-white dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
             >
               <RefreshCw size={14} /> Regenerate
             </button>
@@ -115,7 +115,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <label className="block text-[12.5px] font-semibold text-[#172033] dark:text-white">
               Length: <span className="tabular-meta">{opts.length}</span> characters
               <input
@@ -157,7 +157,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
                 </label>
               ))}
             </div>
-            <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+            <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
               <input
                 type="checkbox"
                 checked={Boolean(opts.excludeSimilar)}
@@ -172,7 +172,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
             </label>
           </div>
 
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <div className="text-[12.5px] font-semibold text-[#172033] dark:text-white">
               Local Entropy Estimator
             </div>
@@ -181,7 +181,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
               value={checkInput}
               onChange={(e) => setCheckInput(e.target.value)}
               placeholder="Optional: test any password locally..."
-              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             />
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-[#253045]">
               <div
@@ -193,7 +193,7 @@ export const PasswordToolkitTool: React.FC<{ onBack: () => void }> = ({
               <span className="font-semibold text-[#172033] dark:text-white">
                 {strength.label}
               </span>
-              <span className="text-[#667085] dark:text-[#9CA3AF]">
+              <span className="text-[#667085] dark:text-[#A1AAC0]">
                 ~{strength.entropyBits} bits entropy (pool: {strength.poolSize})
               </span>
             </div>

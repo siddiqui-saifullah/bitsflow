@@ -259,14 +259,14 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
   return (
     <section
       aria-label={`About ${tool.name}`}
-      className="mt-8 space-y-6 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#253045] dark:bg-[#111827]"
+      className="mt-8 space-y-6 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#23283B] dark:bg-[#131620]"
     >
       <div className="grid gap-6 md:grid-cols-2">
         <div>
           <h2 className="font-heading text-[17px] font-bold text-[#172033] dark:text-white">
             How to use {tool.name}
           </h2>
-          <ol className="mt-3 space-y-2 text-[13.5px] text-[#667085] dark:text-[#9CA3AF]">
+          <ol className="mt-3 space-y-2 text-[13.5px] text-[#667085] dark:text-[#A1AAC0]">
             {guide.steps.map((step, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <span className="tabular-meta mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#5146E5]/10 text-[11px] font-bold text-[#5146E5] dark:bg-[#6366F1]/20 dark:text-[#818CF8]">
@@ -279,29 +279,29 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
               <Info size={15} className="text-[#5146E5] dark:text-[#818CF8]" />
               Supported Formats &amp; Limits
             </div>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               {guide.formatsAndLimits}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
               <ShieldCheck size={15} className="text-[#15966A]" />
               Local Processing &amp; Accuracy Note
             </div>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
               {guide.privacyNote}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
+      <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#23283B]">
         <h2 className="font-heading text-[16px] font-bold text-[#172033] dark:text-white">
           Frequently Asked Questions
         </h2>
@@ -309,7 +309,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
           {guide.faqs.map((faq) => (
             <div
               key={faq.q}
-              className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]"
+              className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]"
             >
               <h3 className="flex items-start gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
                 <CheckCircle2
@@ -318,7 +318,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
                 />
                 <span>{faq.q}</span>
               </h3>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                 {faq.a}
               </p>
             </div>
@@ -327,7 +327,7 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
       </div>
 
       {siblings.length > 0 && (
-        <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
+        <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#23283B]">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-[15px] font-bold text-[#172033] dark:text-white">
               Related {tool.categoryLabel}
@@ -358,12 +358,12 @@ export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
                   key={rel.id}
                   href={routeToPath(relRoute)}
                   onClick={(e) => onSpaAnchorClick(e, relRoute, onNavigate)}
-                  className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-left transition hover:border-[#5146E5] hover:bg-white dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+                  className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-left transition hover:border-[#5146E5] hover:bg-white dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#818CF8] dark:hover:bg-[#1F2538]"
                 >
                   <div className="text-[13.5px] font-semibold text-[#172033] dark:text-white">
                     {rel.name}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="mt-0.5 line-clamp-2 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     {rel.shortDesc}
                   </div>
                 </a>

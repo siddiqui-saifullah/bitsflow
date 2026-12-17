@@ -11,6 +11,7 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import { friendlyPdfError, loadPdfLibDoc } from '../utils/pdfUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [file, setFile] = useState<File | null>(null);
@@ -72,6 +73,10 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setStatus({ type: 'error', message: friendlyPdfError(err) });
     }
   };
+
+  useStagedToolFiles('metadata', (incoming) => {
+    void loadFile(incoming);
+  });
 
   const stripAll = () => {
     setTitle('');
@@ -159,7 +164,7 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="application/pdf,.pdf"
           compact={Boolean(file)}
@@ -204,7 +209,7 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               ].map((field) => (
                 <label
                   key={field.label}
-                  className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]"
+                  className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]"
                 >
                   <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                     {field.label}
@@ -214,13 +219,13 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     value={field.value}
                     onChange={(e) => field.set(e.target.value)}
                     placeholder="(empty)"
-                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   />
                 </label>
               ))}
             </div>
 
-            <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+            <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
               <input
                 type="checkbox"
                 checked={flattenForms}
@@ -231,7 +236,7 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 <span className="block text-[13px] font-semibold text-[#172033] dark:text-white">
                   Flatten interactive form fields
                 </span>
-                <span className="block text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <span className="block text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   Converts editable inputs, checkboxes, and dropdowns into static
                   page content
                 </span>
@@ -240,8 +245,8 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? 'Save changes to download the updated PDF.'
               : 'Select a PDF file above to inspect metadata.'}

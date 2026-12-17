@@ -67,17 +67,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-modal="true"
       aria-label="Search BitsFlow tools"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#111827]/50 px-4 pt-20 backdrop-blur-[2px]"
+      className="bf-fade-in fixed inset-0 z-50 flex items-start justify-center bg-[#090B10]/65 px-4 pt-20"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-2xl dark:border-[#253045] dark:bg-[#111827]"
+        className="bf-pop-in w-full max-w-xl overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
       >
-        <div className="flex items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 transition-colors focus-within:border-[#5146E5] dark:border-[#253045] dark:focus-within:border-[#818CF8]">
+        <div className="flex items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 transition-colors focus-within:border-[#5146E5] dark:border-[#23283B] dark:focus-within:border-[#818CF8]">
           <Search
             size={18}
-            className="shrink-0 text-[#667085] dark:text-[#9CA3AF]"
+            className="shrink-0 text-[#667085] dark:text-[#A1AAC0]"
           />
           <input
             ref={inputRef}
@@ -85,13 +85,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tools (PDF, Image, Developer, Text, Calc)..."
-            className="w-full border-0 bg-transparent text-[14px] text-[#172033] placeholder:text-[#667085] focus:outline-none focus:ring-0 focus-visible:outline-none dark:text-[#F3F4F6] dark:placeholder:text-[#9CA3AF]"
+            className="w-full border-0 bg-transparent text-[14px] text-[#172033] placeholder:text-[#667085] focus:outline-none focus:ring-0 focus-visible:outline-none dark:text-[#F3F4F6] dark:placeholder:text-[#A1AAC0]"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="rounded-md p-1 text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+            className="rounded-md p-1 text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
           >
             <X size={16} />
           </button>
@@ -99,7 +99,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="max-h-80 overflow-y-auto p-2">
           {matches.length === 0 ? (
-            <div className="px-4 py-8 text-center text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <div className="px-4 py-8 text-center text-[13px] text-[#667085] dark:text-[#A1AAC0]">
               No matching tools found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
@@ -117,27 +117,27 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition ${
                     active
                       ? 'bg-[#5146E5]/8 text-[#172033] dark:bg-[#6366F1]/15 dark:text-white'
-                      : 'text-[#172033] hover:bg-[#F7F8FA] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                      : 'text-[#172033] hover:bg-[#F7F8FA] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
                       <ToolIcon toolId={tool.id} size={17} />
                     </div>
                     <div className="min-w-0">
                       <div className="text-[14px] font-semibold">
                         {tool.name}
                       </div>
-                      <div className="truncate text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                      <div className="truncate text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                         {tool.metaTag} · {tool.shortDesc}
                       </div>
                     </div>
                   </div>
                   <ArrowRight
                     size={15}
-                    className={`shrink-0 ${
+                    className={`shrink-0 transition-transform duration-150 ${
                       active
-                        ? 'text-[#5146E5] dark:text-[#818CF8]'
+                        ? 'translate-x-0.5 text-[#5146E5] dark:text-[#818CF8]'
                         : 'text-[#9CA3AF]'
                     }`}
                   />
@@ -147,7 +147,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2 text-[12px] text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2 text-[12px] text-[#667085] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0]">
           <span>Use ↑ ↓ to navigate · Enter to open</span>
           <span>Esc to close</span>
         </div>

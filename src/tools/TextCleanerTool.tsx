@@ -76,10 +76,10 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
         hasContent={text.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="mb-2.5 text-[12px] font-semibold text-[#172033] dark:text-white">
                 Cleanup options
               </div>
@@ -120,7 +120,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
               </div>
 
               <label className="mt-3 block">
-                <span className="block text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                <span className="block text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                   Sort lines
                 </span>
                 <select
@@ -128,7 +128,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
                   onChange={(e) =>
                     setSortLines(e.target.value as 'none' | 'asc' | 'desc')
                   }
-                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="none">Keep original order</option>
                   <option value="asc">Sort A → Z</option>
@@ -145,7 +145,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
               </button>
             </div>
 
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="mb-2 text-[12px] font-semibold text-[#172033] dark:text-white">
                 Bulk Find &amp; Replace
               </div>
@@ -154,16 +154,16 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
                 value={findStr}
                 onChange={(e) => setFindStr(e.target.value)}
                 placeholder="Find..."
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
               <input
                 type="text"
                 value={replaceStr}
                 onChange={(e) => setReplaceStr(e.target.value)}
                 placeholder="Replace with..."
-                className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
-              <label className="mt-2 flex cursor-pointer items-center gap-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <label className="mt-2 flex cursor-pointer items-center gap-2 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                 <input
                   type="checkbox"
                   checked={useRegex}
@@ -181,7 +181,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
                 type="button"
                 disabled={!findStr}
                 onClick={applyReplace}
-                className="mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#111827] dark:text-white dark:hover:bg-[#1A2234]"
+                className="mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
               >
                 Replace All
               </button>
@@ -197,7 +197,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
                 type="button"
                 disabled={!text}
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 {copied ? 'Copied' : 'Copy'}
@@ -208,7 +208,7 @@ export const TextCleanerTool: React.FC<{ onBack: () => void }> = ({
               onChange={(e) => setText(e.target.value)}
               rows={17}
               placeholder="Paste lists, logs, or messy text here..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[13px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[13px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
         </div>

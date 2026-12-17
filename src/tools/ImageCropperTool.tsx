@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Crop, Download, Eye } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
@@ -205,8 +206,8 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
     dragStartRef.current = null;
   };
 
-  const handleExport = async () => {
-    if (!file || !dims) return;
+  const buildCroppedFile = async (): Promise<{ blob: Blob; filename: string } | null> => {
+    if (!file || !dims) return null;
     let loadedUrl: string | null = null;
     try {
       const loaded = await loadImageFromFile(file);
@@ -238,18 +239,26 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         `${sanitizeBaseName(file.name)}-cropped`,
         ext,
       );
-      downloadBlob(blob, outName);
+      return { blob, filename: outName };
+    } finally {
+      if (loadedUrl) URL.revokeObjectURL(loadedUrl);
+    }
+  };
+
+  const handleExport = async () => {
+    try {
+      const built = await buildCroppedFile();
+      if (!built) return;
+      downloadBlob(built.blob, built.filename);
       setStatus({
         type: 'success',
-        message: `Downloaded ${outName} (${crop.w}×${crop.h}px · ${formatBytes(blob.size)}).`,
+        message: `Downloaded ${built.filename} (${crop.w}×${crop.h}px · ${formatBytes(built.blob.size)}).`,
       });
     } catch (err) {
       setStatus({
         type: 'error',
         message: err instanceof Error ? err.message : 'Crop failed.',
       });
-    } finally {
-      if (loadedUrl) URL.revokeObjectURL(loadedUrl);
     }
   };
 
@@ -266,7 +275,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/svg+xml"
           compact={Boolean(file)}
@@ -279,13 +288,13 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         {file && dims && imgUrl && (
           <div className="mt-5 grid gap-5 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+              <div className="mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                 <span>Drag the highlighted frame to position</span>
                 <span className="tabular-meta">
                   Image: {dims.w}×{dims.h}px · Crop: {crop.w}×{crop.h}px
                 </span>
               </div>
-              <div className="relative flex items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="relative flex items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div ref={imgBoxRef} className="relative inline-block max-h-[400px]">
                   <img
                     src={imgUrl}
@@ -311,26 +320,26 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
               </div>
 
               {showLivePreview && livePreviewUrl && (
-                <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
+                <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
                   <div className="mb-2 flex items-center justify-between text-[12px]">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white">
                       <Eye size={13} /> Live cropped preview
                     </span>
-                    <span className="tabular-meta text-[#667085] dark:text-[#9CA3AF]">
+                    <span className="tabular-meta text-[#667085] dark:text-[#A1AAC0]">
                       {crop.w}×{crop.h}px
                     </span>
                   </div>
                   <img
                     src={livePreviewUrl}
                     alt="Cropped output preview"
-                    className="mx-auto max-h-44 rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#253045]"
+                    className="mx-auto max-h-44 rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
                   />
                 </div>
               )}
             </div>
 
             <div className="space-y-4 lg:col-span-5">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Aspect ratio presets
                 </div>
@@ -343,7 +352,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                       className={`rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition ${
                         presetId === p.id
                           ? 'bg-[#5146E5] text-white'
-                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                          : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                       }`}
                     >
                       {p.label}
@@ -352,7 +361,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 {(
                   [
                     { key: 'x', label: 'X offset (px)' },
@@ -362,7 +371,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                   ] as const
                 ).map((field) => (
                   <label key={field.key}>
-                    <span className="block text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                    <span className="block text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                       {field.label}
                     </span>
                     <input
@@ -375,13 +384,13 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                       onChange={(e) =>
                         updateCropField(field.key, Number(e.target.value))
                       }
-                      className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                      className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                     />
                   </label>
                 ))}
               </div>
 
-              <label className="block rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="block rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Output format
                 </span>
@@ -392,7 +401,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                       e.target.value as 'image/png' | 'image/jpeg' | 'image/webp',
                     )
                   }
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="image/png">PNG (Lossless)</option>
                   <option value="image/jpeg">JPG</option>
@@ -421,6 +430,29 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
               </button>
             </div>
           </div>
+        )}
+
+        {file && dims && (
+          <ChainWorkflowBar
+            sourceLabel="Image Cropper"
+            buildFiles={async () => {
+              const built = await buildCroppedFile();
+              return built
+                ? [
+                    new File([built.blob], built.filename, {
+                      type: built.blob.type || format,
+                    }),
+                  ]
+                : [];
+            }}
+            actions={[
+              { targetToolId: 'exact-kb-image', label: 'Compress to Exact KB' },
+              { targetToolId: 'document-scanner', label: 'Scan & Enhance' },
+              { targetToolId: 'image-studio', label: 'Convert / Resize' },
+              { targetToolId: 'img-to-pdf', label: 'Create PDF' },
+              { targetToolId: 'image-exif-cleaner', label: 'Strip EXIF Metadata' },
+            ]}
+          />
         )}
 
         <StatusBanner status={status} />

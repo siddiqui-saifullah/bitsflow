@@ -19,6 +19,7 @@ export type ToolId =
   | 'sign'
   | 'watermark'
   | 'metadata'
+  | 'document-scanner'
   | 'image-studio'
   | 'exact-kb-image'
   | 'image-cropper'
@@ -43,6 +44,7 @@ export type ToolId =
   | 'password-toolkit'
   | 'text-redactor'
   | 'aes-file-vault'
+  | 'qr-toolkit'
   | 'finance-calc'
   | 'utility-calc'
   | 'invoice-generator'
@@ -254,6 +256,19 @@ export const TOOL_CATALOG: ToolDefinition[] = [
       'Inspect or edit PDF metadata fields, strip hidden document properties, and flatten form inputs.',
     category: 'pdf',
     keywords: ['strip', 'author', 'title', 'flatten', 'forms', 'privacy'],
+  },
+  {
+    id: 'document-scanner',
+    slug: 'document-scanner',
+    name: 'Document Scanner',
+    breadcrumbLabel: 'Document Scanner',
+    categoryLabel: 'PDF Tools',
+    metaTag: 'Scan · Auto-edge, Perspective, PDF',
+    shortDesc:
+      'Auto-detect page corners, fix skewed camera angles, remove shadows with Magic Color / B&W, and save multi-page PDFs.',
+    category: 'pdf',
+    keywords: ['scan', 'scanner', 'camscanner', 'camera', 'perspective', 'receipt', 'notes', 'pdf'],
+    popular: true,
   },
 
   // Image Tools (5)
@@ -555,6 +570,18 @@ export const TOOL_CATALOG: ToolDefinition[] = [
       'Encrypt any file locally with PBKDF2 + AES-256-GCM (.bfenc) and decrypt with your passphrase.',
     category: 'security',
     keywords: ['encrypt', 'decrypt', 'aes', 'gcm', 'vault', 'password', 'lock'],
+  },
+  {
+    id: 'qr-toolkit',
+    slug: 'qr-code-generator-scanner',
+    name: 'QR Code Generator & Scanner',
+    breadcrumbLabel: 'QR Generator & Scanner',
+    categoryLabel: 'Security Tools',
+    metaTag: 'QR · URL, Wi-Fi, UPI, Scan',
+    shortDesc:
+      'Generate customizable PNG/SVG QR codes (URL, Wi-Fi, UPI, vCard) and decode QR images or camera frames offline.',
+    category: 'security',
+    keywords: ['qr', 'qrcode', 'scanner', 'wifi', 'upi', 'vcard', 'barcode'],
   },
 
   // Calculators & Everyday Utilities (2)

@@ -56,7 +56,7 @@ export const TextDiffTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={Boolean(leftText || rightText)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -65,11 +65,11 @@ export const TextDiffTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 setLeftText(rightText);
                 setRightText(leftText);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
             >
               <ArrowLeftRight size={13} /> Swap sides
             </button>
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB]">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] font-medium text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB]">
               <input
                 type="checkbox"
                 checked={onlyChanges}
@@ -103,7 +103,7 @@ export const TextDiffTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               rows={8}
               spellCheck={false}
               placeholder="Paste original text or code..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
 
@@ -117,7 +117,7 @@ export const TextDiffTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               rows={8}
               spellCheck={false}
               placeholder="Paste modified text or code..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
         </div>
@@ -127,31 +127,31 @@ export const TextDiffTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {diffState.error}
           </div>
         ) : (
-          <div className="mt-5 overflow-hidden rounded-lg border border-[#E5E7EB] dark:border-[#253045]">
-            <div className="border-b border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[12px] font-semibold text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white">
+          <div className="mt-5 overflow-hidden rounded-lg border border-[#E5E7EB] dark:border-[#23283B]">
+            <div className="border-b border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[12px] font-semibold text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white">
               Unified line diff
             </div>
             <div className="max-h-96 overflow-auto font-mono text-[12px]">
               {visibleLines.length === 0 ? (
-                <div className="p-4 text-center text-[#667085] dark:text-[#9CA3AF]">
+                <div className="p-4 text-center text-[#667085] dark:text-[#A1AAC0]">
                   No differences found.
                 </div>
               ) : (
                 visibleLines.map((line, i) => (
                   <div
                     key={i}
-                    className={`flex items-start border-b border-[#E5E7EB]/60 last:border-b-0 dark:border-[#253045]/60 ${
+                    className={`flex items-start border-b border-[#E5E7EB]/60 last:border-b-0 dark:border-[#23283B]/60 ${
                       line.type === 'added'
                         ? 'bg-emerald-50 text-[#116E4F] dark:bg-emerald-950/30 dark:text-emerald-200'
                         : line.type === 'removed'
                           ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/30 dark:text-rose-200'
-                          : 'bg-white text-[#172033] dark:bg-[#111827] dark:text-[#E5E7EB]'
+                          : 'bg-white text-[#172033] dark:bg-[#131620] dark:text-[#E5E7EB]'
                     }`}
                   >
-                    <span className="tabular-meta w-10 shrink-0 select-none border-r border-[#E5E7EB]/70 px-2 py-1 text-right text-[11px] opacity-60 dark:border-[#253045]">
+                    <span className="tabular-meta w-10 shrink-0 select-none border-r border-[#E5E7EB]/70 px-2 py-1 text-right text-[11px] opacity-60 dark:border-[#23283B]">
                       {line.leftLine ?? ''}
                     </span>
-                    <span className="tabular-meta w-10 shrink-0 select-none border-r border-[#E5E7EB]/70 px-2 py-1 text-right text-[11px] opacity-60 dark:border-[#253045]">
+                    <span className="tabular-meta w-10 shrink-0 select-none border-r border-[#E5E7EB]/70 px-2 py-1 text-right text-[11px] opacity-60 dark:border-[#23283B]">
                       {line.rightLine ?? ''}
                     </span>
                     <span className="w-6 shrink-0 select-none py-1 text-center font-bold">

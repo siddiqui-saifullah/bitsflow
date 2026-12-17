@@ -32,7 +32,7 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
         hasContent={text.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
             { label: 'Words', val: stats.words },
@@ -44,12 +44,12 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
           ].map((card) => (
             <div
               key={card.label}
-              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-center dark:border-[#253045] dark:bg-[#0B1120]"
+              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-center dark:border-[#23283B] dark:bg-[#090B10]"
             >
               <div className="tabular-meta text-[20px] font-bold text-[#172033] dark:text-white">
                 {card.val}
               </div>
-              <div className="text-[11px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+              <div className="text-[11px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                 {card.label}
               </div>
             </div>
@@ -61,10 +61,10 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
           onChange={(e) => setText(e.target.value)}
           rows={10}
           placeholder="Type or paste your text here..."
-          className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-[14px] leading-relaxed text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+          className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-[14px] leading-relaxed text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
         />
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
           <span className="tabular-meta">
             Lines: {stats.lines} · Speaking time (~135 wpm):{' '}
             {formatDuration(stats.speakingTimeSec)}
@@ -77,7 +77,7 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
               {stats.topWords.map((w) => (
                 <span
                   key={w.word}
-                  className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11px] dark:border-[#253045] dark:bg-[#0B1120]"
+                  className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11px] dark:border-[#23283B] dark:bg-[#090B10]"
                 >
                   {w.word} ({w.count})
                 </span>

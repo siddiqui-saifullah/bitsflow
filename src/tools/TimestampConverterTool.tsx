@@ -81,10 +81,10 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
         onBack={onBack}
       />
 
-      <div className="space-y-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+      <div className="space-y-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#9CA3AF]">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A1AAC0]">
               Current Unix Epoch (seconds)
             </div>
             <div className="tabular-meta mt-0.5 font-mono text-[22px] font-bold text-[#5146E5] dark:text-[#818CF8]">
@@ -95,7 +95,7 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
             <button
               type="button"
               onClick={() => setUnixInput(String(Math.floor(nowMs / 1000)))}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-white dark:hover:bg-[#1A2234]"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
             >
               Use current timestamp
             </button>
@@ -111,14 +111,14 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
               Unix Timestamp (seconds or ms)
               <input
                 type="text"
                 value={unixInput}
                 onChange={(e) => setUnixInput(e.target.value)}
-                className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
             </label>
 
@@ -132,10 +132,10 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
                 ].map((r) => (
                   <div
                     key={r.label}
-                    className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#253045] dark:bg-[#111827]"
+                    className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#23283B] dark:bg-[#131620]"
                   >
                     <span className="truncate font-mono text-[#172033] dark:text-[#E5E7EB]">
-                      <strong className="mr-2 font-sans text-[#667085] dark:text-[#9CA3AF]">
+                      <strong className="mr-2 font-sans text-[#667085] dark:text-[#A1AAC0]">
                         {r.label}:
                       </strong>
                       {r.value}
@@ -143,7 +143,7 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
                     <button
                       type="button"
                       onClick={() => void copy(`u-${r.label}`, r.value)}
-                      className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       {copiedKey === `u-${r.label}` ? <Check size={12} /> : <Copy size={12} />}
                     </button>
@@ -157,7 +157,7 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
             )}
           </div>
 
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <label className="block text-[12px] font-semibold text-[#172033] dark:text-white">
               Date / ISO-8601 String
               <input
@@ -165,7 +165,7 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
                 value={isoInput}
                 onChange={(e) => setIsoInput(e.target.value)}
                 placeholder="2026-12-16T00:00:00Z"
-                className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="tabular-meta mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
             </label>
 
@@ -179,10 +179,10 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
                 ].map((r) => (
                   <div
                     key={r.label}
-                    className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#253045] dark:bg-[#111827]"
+                    className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#23283B] dark:bg-[#131620]"
                   >
                     <span className="truncate font-mono text-[#172033] dark:text-[#E5E7EB]">
-                      <strong className="mr-2 font-sans text-[#667085] dark:text-[#9CA3AF]">
+                      <strong className="mr-2 font-sans text-[#667085] dark:text-[#A1AAC0]">
                         {r.label}:
                       </strong>
                       {r.value}
@@ -190,7 +190,7 @@ export const TimestampConverterTool: React.FC<{ onBack: () => void }> = ({
                     <button
                       type="button"
                       onClick={() => void copy(`i-${r.label}`, r.value)}
-                      className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       {copiedKey === `i-${r.label}` ? <Check size={12} /> : <Copy size={12} />}
                     </button>

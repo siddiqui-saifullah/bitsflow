@@ -78,7 +78,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
         hasContent={input.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {(
@@ -95,7 +95,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
                 className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition ${
                   mode === tab.id
                     ? 'bg-[#5146E5] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                 }`}
               >
                 {tab.label}
@@ -115,7 +115,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
                   )
                 }
                 aria-label="Indentation"
-                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               >
                 <option value="2">2 spaces</option>
                 <option value="4">4 spaces</option>
@@ -130,14 +130,14 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
                 onChange={(e) => setRootTypeName(e.target.value)}
                 placeholder="Root interface"
                 aria-label="Root TypeScript interface name"
-                className="w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="w-32 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1.5 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               />
             )}
 
             <button
               type="button"
               onClick={() => setInput(SAMPLE_JSON)}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
             >
               Load sample
             </button>
@@ -172,10 +172,10 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
               rows={15}
               spellCheck={false}
               placeholder="Paste raw JSON here..."
-              className={`w-full rounded-lg border bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed text-[#172033] focus:outline-none dark:bg-[#0B1120] dark:text-[#F3F4F6] ${
+              className={`w-full rounded-lg border bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed text-[#172033] focus:outline-none dark:bg-[#090B10] dark:text-[#F3F4F6] ${
                 input.trim() && !parsed.ok
                   ? 'border-rose-400 dark:border-rose-500'
-                  : 'border-[#E5E7EB] focus:border-[#5146E5] dark:border-[#253045] dark:focus:border-[#6366F1]'
+                  : 'border-[#E5E7EB] focus:border-[#5146E5] dark:border-[#23283B] dark:focus:border-[#6366F1]'
               }`}
             />
             {input.trim() && !parsed.ok && (
@@ -200,7 +200,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
                   type="button"
                   disabled={!output}
                   onClick={() => void handleCopy()}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
                   {copied ? 'Copied' : 'Copy'}
@@ -209,7 +209,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
                   type="button"
                   disabled={!output}
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                 >
                   <Download size={12} />
                   Download
@@ -222,7 +222,7 @@ export const JsonToolkitTool: React.FC<{ onBack: () => void }> = ({
               rows={15}
               spellCheck={false}
               placeholder="Output appears here..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
         </div>

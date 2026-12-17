@@ -152,7 +152,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Pomodoro */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="flex gap-1.5">
             {(
               [
@@ -168,7 +168,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
                 className={`flex-1 rounded-lg py-1.5 text-[12px] font-medium transition ${
                   mode === t.id
                     ? 'bg-[#5146E5] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                 }`}
               >
                 {t.label}
@@ -192,7 +192,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
             <button
               type="button"
               onClick={() => switchTimer(mode)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
             >
               <RotateCcw size={14} /> Reset
             </button>
@@ -200,7 +200,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         {/* Checklist */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-[15px] font-semibold text-[#172033] dark:text-white">
               Tasks ({tasks.filter((t) => !t.done).length} open)
@@ -209,7 +209,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
               <button
                 type="button"
                 onClick={() => setTasks((prev) => prev.filter((t) => !t.done))}
-                className="text-[11.5px] font-medium text-[#667085] transition hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white"
+                className="text-[11.5px] font-medium text-[#667085] transition hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white"
               >
                 Clear done
               </button>
@@ -222,7 +222,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
               value={newTask}
               onChange={(e) => setNewTask(e.target.value)}
               placeholder="Add a task..."
-              className="flex-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="flex-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
             <button
               type="submit"
@@ -237,7 +237,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
             {tasks.map((t) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10]"
               >
                 <button
                   type="button"
@@ -281,7 +281,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         {/* Notes Pad */}
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-4 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-[15px] font-semibold text-[#172033] dark:text-white">
               Local Notes Pad
@@ -295,7 +295,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
                     'bitsflow-notes.md',
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 <Download size={12} /> .md
               </button>
@@ -309,7 +309,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
                     'bitsflow-workspace.json',
                   )
                 }
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 <Download size={12} /> .json
               </button>
@@ -321,7 +321,7 @@ export const PomodoroNotesTool: React.FC<{ onBack: () => void }> = ({
             onChange={(e) => setNotes(e.target.value)}
             rows={11}
             placeholder="Write meeting notes or quick snippets..."
-            className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[13px] leading-relaxed text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+            className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-[13px] leading-relaxed text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
           />
         </div>
       </div>

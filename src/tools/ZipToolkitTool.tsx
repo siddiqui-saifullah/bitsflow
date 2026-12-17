@@ -11,6 +11,7 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import { isSafeZipEntryPath, ZIP_SAFETY_LIMITS } from '../utils/phase2Utils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface ArchiveEntryView {
   name: string;
@@ -63,6 +64,15 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
     setQueuedFiles((prev) => [...prev, ...incoming]);
     setStatus(null);
   };
+
+  useStagedToolFiles('zip-toolkit', (incoming, sourceLabel) => {
+    setTab('create');
+    handleCreateFiles(incoming);
+    setStatus({
+      type: 'info',
+      message: `Staged ${incoming.length} file(s) from ${sourceLabel}. Ready to build ZIP.`,
+    });
+  });
 
   const handleBuildZip = async () => {
     if (!queuedFiles.length || busy) return;
@@ -224,7 +234,7 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
         hasContent={queuedFiles.length > 0 || archiveEntries.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-4 flex flex-wrap gap-2">
           {(
             [
@@ -244,7 +254,7 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition ${
                   tab === t.id
                     ? 'bg-[#5146E5] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                 }`}
               >
                 <Icon size={15} /> {t.label}
@@ -285,13 +295,13 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                   {queuedFiles.map((f, idx) => (
                     <div
                       key={`${f.name}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120]"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10]"
                     >
                       <span className="truncate font-medium text-[#172033] dark:text-white">
                         {f.name}
                       </span>
                       <div className="flex shrink-0 items-center gap-2">
-                        <span className="tabular-meta text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                        <span className="tabular-meta text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                           {formatBytes(f.size)}
                         </span>
                         <button
@@ -309,13 +319,13 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                   ))}
                 </div>
 
-                <div className="mt-4 flex flex-col gap-3 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#253045]">
+                <div className="mt-4 flex flex-col gap-3 border-t border-[#E5E7EB] pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#23283B]">
                   <input
                     type="text"
                     value={zipName}
                     onChange={(e) => setZipName(e.target.value)}
                     aria-label="Output ZIP filename"
-                    className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] sm:w-64 dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                    className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] sm:w-64 dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                   />
                   <button
                     type="button"
@@ -357,14 +367,14 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                   {archiveEntries.map((item) => (
                     <div
                       key={item.name}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[12.5px] dark:border-[#253045] dark:bg-[#0B1120]"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[12.5px] dark:border-[#23283B] dark:bg-[#090B10]"
                     >
                       <span className="truncate font-mono text-[#172033] dark:text-[#E5E7EB]">
                         {item.name}
                       </span>
                       <div className="flex items-center gap-2">
                         {item.size > 0 && (
-                          <span className="tabular-meta text-[#667085] dark:text-[#9CA3AF]">
+                          <span className="tabular-meta text-[#667085] dark:text-[#A1AAC0]">
                             {formatBytes(item.size)}
                           </span>
                         )}
@@ -372,7 +382,7 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                           <button
                             type="button"
                             onClick={() => void previewTextEntry(item)}
-                            className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                            className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                           >
                             <Eye size={12} /> Preview
                           </button>
@@ -392,7 +402,7 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
             )}
 
             {previewEntry && (
-              <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-mono text-[12px] font-semibold text-[#172033] dark:text-white">
                     Preview: {previewEntry.name}
@@ -400,12 +410,12 @@ export const ZipToolkitTool: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                   <button
                     type="button"
                     onClick={() => setPreviewEntry(null)}
-                    className="rounded p-1 text-[#667085] transition hover:bg-white hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                    className="rounded p-1 text-[#667085] transition hover:bg-white hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                   >
                     <X size={14} />
                   </button>
                 </div>
-                <pre className="max-h-60 overflow-auto rounded border border-[#E5E7EB] bg-white p-3 font-mono text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB]">
+                <pre className="max-h-60 overflow-auto rounded border border-[#E5E7EB] bg-white p-3 font-mono text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB]">
                   {previewEntry.content}
                 </pre>
               </div>

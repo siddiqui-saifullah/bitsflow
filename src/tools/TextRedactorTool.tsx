@@ -55,8 +55,8 @@ export const TextRedactorTool: React.FC<{ onBack: () => void }> = ({
         hasContent={input.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
           {[
             { label: 'Emails', checked: emails, set: setEmails },
             { label: 'Phone numbers', checked: phones, set: setPhones },
@@ -82,7 +82,7 @@ export const TextRedactorTool: React.FC<{ onBack: () => void }> = ({
             onChange={(e) => setCustomTerm(e.target.value)}
             placeholder="Custom word/secret..."
             aria-label="Custom term to redact"
-            className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] text-[#172033] sm:ml-auto dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+            className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] text-[#172033] sm:ml-auto dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
           />
         </div>
 
@@ -95,7 +95,7 @@ export const TextRedactorTool: React.FC<{ onBack: () => void }> = ({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               rows={10}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
 
@@ -108,7 +108,7 @@ export const TextRedactorTool: React.FC<{ onBack: () => void }> = ({
                 type="button"
                 disabled={!redacted.output}
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] disabled:opacity-40 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 {copied ? 'Copied' : 'Copy'}
@@ -118,7 +118,7 @@ export const TextRedactorTool: React.FC<{ onBack: () => void }> = ({
               readOnly
               value={redacted.output}
               rows={10}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
         </div>

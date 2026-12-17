@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
@@ -338,7 +339,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={items.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="application/pdf,.pdf"
           multiple
@@ -354,7 +355,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
                 Document queue{' '}
-                <span className="tabular-meta ml-1.5 text-[13px] font-normal text-[#667085] dark:text-[#9CA3AF]">
+                <span className="tabular-meta ml-1.5 text-[13px] font-normal text-[#667085] dark:text-[#A1AAC0]">
                   {items.length} file{items.length === 1 ? '' : 's'} ·{' '}
                   {rangeEvaluation.totalSelected !== totalPages
                     ? `${rangeEvaluation.totalSelected} of ${totalPages}`
@@ -373,7 +374,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       ),
                     );
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   <ArrowDownUp size={13} /> Sort A–Z
                 </button>
@@ -383,7 +384,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     clearMergedResult();
                     setItems((prev) => [...prev].reverse());
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   <ArrowUpDown size={13} /> Reverse
                 </button>
@@ -441,7 +442,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         ? 'border-[#5146E5]/50 bg-[#5146E5]/5 opacity-70 dark:bg-[#6366F1]/10'
                         : isDropTarget
                           ? 'border-[#5146E5] bg-[#5146E5]/5 ring-2 ring-[#5146E5]/20 dark:border-[#818CF8] dark:bg-[#6366F1]/10'
-                          : 'border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120]'
+                          : 'border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10]'
                     }`}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -452,7 +453,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         <GripVertical size={16} />
                       </span>
 
-                      <span className="tabular-meta grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+                      <span className="tabular-meta grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
                         {idx + 1}
                       </span>
 
@@ -468,7 +469,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                             )
                           }
                           title="Click to preview pages"
-                          className="shrink-0 rounded border border-[#E5E7EB] bg-white p-0.5 transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#818CF8]"
+                          className="shrink-0 rounded border border-[#E5E7EB] bg-white p-0.5 transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#818CF8]"
                         >
                           <img
                             src={item.thumbnailUrl}
@@ -478,7 +479,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           />
                         </button>
                       ) : (
-                        <div className="grid h-12 w-10 shrink-0 place-items-center rounded border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#667085] dark:border-[#253045] dark:bg-[#111827]">
+                        <div className="grid h-12 w-10 shrink-0 place-items-center rounded border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#667085] dark:border-[#23283B] dark:bg-[#131620]">
                           PDF
                         </div>
                       )}
@@ -487,7 +488,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         <div className="truncate text-[14px] font-medium text-[#172033] dark:text-[#F3F4F6]">
                           {item.file.name}
                         </div>
-                        <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                        <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                           {item.pageCount} page{item.pageCount === 1 ? '' : 's'} ·{' '}
                           {formatBytes(item.file.size)}
                           {item.pageRange.trim() && !rangeInfo?.error && (
@@ -524,10 +525,10 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         }}
                         placeholder={`All (1-${item.pageCount})`}
                         aria-label={`Page range for ${item.file.name}`}
-                        className={`tabular-meta w-28 rounded-lg border bg-white px-2.5 py-1.5 text-[12px] text-[#172033] placeholder:text-[#9CA3AF] dark:bg-[#111827] dark:text-[#F3F4F6] ${
+                        className={`tabular-meta w-28 rounded-lg border bg-white px-2.5 py-1.5 text-[12px] text-[#172033] placeholder:text-[#9CA3AF] dark:bg-[#131620] dark:text-[#F3F4F6] ${
                           rangeInfo?.error
                             ? 'border-rose-400 focus:border-rose-500 focus:outline-none dark:border-rose-500'
-                            : 'border-[#E5E7EB] dark:border-[#253045]'
+                            : 'border-[#E5E7EB] dark:border-[#23283B]'
                         }`}
                       />
                       <button
@@ -542,7 +543,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         }
                         title="Preview pages"
                         aria-label={`Preview ${item.file.name}`}
-                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                       >
                         <Eye size={15} />
                       </button>
@@ -567,7 +568,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         }}
                         title="Rotate 90°"
                         aria-label={`Rotate ${item.file.name} 90 degrees`}
-                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                       >
                         <RotateCw size={15} />
                       </button>
@@ -577,7 +578,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         onClick={() => moveItem(idx, idx - 1)}
                         title="Move up"
                         aria-label="Move file up"
-                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-35 dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-35 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                       >
                         <ArrowUp size={15} />
                       </button>
@@ -587,7 +588,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         onClick={() => moveItem(idx, idx + 1)}
                         title="Move down"
                         aria-label="Move file down"
-                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-35 dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                        className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-35 dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                       >
                         <ArrowDown size={15} />
                       </button>
@@ -610,7 +611,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Output filename
                 </span>
@@ -621,11 +622,11 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     clearMergedResult();
                     setOutputName(e.target.value);
                   }}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
 
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Page size normalization
                 </span>
@@ -635,7 +636,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     clearMergedResult();
                     setNormalizeSize(e.target.value as NormalizeMode);
                   }}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="original">Keep original page sizes</option>
                   <option value="a4">Fit all pages to A4</option>
@@ -643,7 +644,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 </select>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <input
                   type="checkbox"
                   checked={addPageNumbers}
@@ -657,7 +658,7 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <span className="block text-[13px] font-semibold text-[#172033] dark:text-white">
                     Stamp page numbers
                   </span>
-                  <span className="block text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="block text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Adds 1 / N footer to merged pages
                   </span>
                 </div>
@@ -666,8 +667,8 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {items.length < 2
               ? 'Add at least 2 valid PDF files to enable merging.'
               : rangeEvaluation.hasError
@@ -688,52 +689,69 @@ export const MergePdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <StatusBanner status={status} progress={progress} />
 
         {mergedResult && (
-          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/60 dark:bg-emerald-950/30">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
-                <CheckCircle2 size={18} />
-              </div>
-              <div className="min-w-0">
-                <div className="truncate text-[14px] font-semibold text-[#116E4F] dark:text-emerald-200">
-                  {mergedResult.filename}
+          <>
+            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-600 text-white">
+                  <CheckCircle2 size={18} />
                 </div>
-                <div className="tabular-meta text-[12px] text-[#116E4F]/85 dark:text-emerald-300/80">
-                  {mergedResult.pageCount} page
-                  {mergedResult.pageCount === 1 ? '' : 's'} ·{' '}
-                  {formatBytes(mergedResult.blob.size)} · Generated locally
+                <div className="min-w-0">
+                  <div className="truncate text-[14px] font-semibold text-[#116E4F] dark:text-emerald-200">
+                    {mergedResult.filename}
+                  </div>
+                  <div className="tabular-meta text-[12px] text-[#116E4F]/85 dark:text-emerald-300/80">
+                    {mergedResult.pageCount} page
+                    {mergedResult.pageCount === 1 ? '' : 's'} ·{' '}
+                    {formatBytes(mergedResult.blob.size)} · Generated locally
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  openPdfPreview(
-                    mergedResult.filename,
-                    mergedResult.bytes,
-                    mergedResult.blob.size,
-                    0,
-                    () => downloadBlob(mergedResult.blob, mergedResult.filename),
-                  )
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-[13px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#111827] dark:text-emerald-200 dark:hover:bg-[#1A2234]"
-              >
-                <Eye size={15} />
-                Preview merged PDF
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBlob(mergedResult.blob, mergedResult.filename)
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-[13px] font-medium text-white transition hover:bg-emerald-700"
-              >
-                <Download size={15} />
-                Download PDF
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPdfPreview(
+                      mergedResult.filename,
+                      mergedResult.bytes,
+                      mergedResult.blob.size,
+                      0,
+                      () => downloadBlob(mergedResult.blob, mergedResult.filename),
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-[13px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]"
+                >
+                  <Eye size={15} />
+                  Preview merged PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadBlob(mergedResult.blob, mergedResult.filename)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-[13px] font-medium text-white transition hover:bg-emerald-700"
+                >
+                  <Download size={15} />
+                  Download PDF
+                </button>
+              </div>
             </div>
-          </div>
+            <ChainWorkflowBar
+              sourceLabel="Merge PDF"
+              buildFiles={() => [
+                new File([mergedResult.blob], mergedResult.filename, {
+                  type: 'application/pdf',
+                }),
+              ]}
+              actions={[
+                { targetToolId: 'compress', label: 'Compress PDF' },
+                { targetToolId: 'watermark', label: 'Add Watermark' },
+                { targetToolId: 'sign', label: 'Sign PDF' },
+                { targetToolId: 'metadata', label: 'Edit Metadata' },
+                { targetToolId: 'organize', label: 'Organize Pages' },
+              ]}
+            />
+          </>
         )}
       </div>
 

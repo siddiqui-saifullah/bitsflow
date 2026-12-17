@@ -18,6 +18,7 @@ import {
   parseSingleRangeList,
   toPdfWinAnsiSafe,
 } from '../utils/pdfUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 function hexToRgbTuple(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
@@ -98,6 +99,10 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setStatus({ type: 'error', message: friendlyPdfError(err) });
     }
   };
+
+  useStagedToolFiles('watermark', (incoming) => {
+    void loadFile(incoming);
+  });
 
   const handleApply = async () => {
     if (!bytes || !file) return;
@@ -217,7 +222,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="application/pdf,.pdf"
           compact={Boolean(file)}
@@ -233,7 +238,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
         {file && (
           <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="flex items-center gap-2 text-[14px] font-semibold text-[#172033] dark:text-white">
                 <input
                   type="checkbox"
@@ -250,11 +255,11 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 value={wmText}
                 onChange={(e) => setWmText(e.target.value)}
                 placeholder="Watermark text..."
-                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] disabled:opacity-45 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Layout
                   <select
                     disabled={!enableWatermark}
@@ -264,27 +269,27 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         e.target.value as 'diagonal' | 'center' | 'tiled',
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   >
                     <option value="diagonal">Diagonal</option>
                     <option value="center">Horizontal center</option>
                     <option value="tiled">Tiled grid</option>
                   </select>
                 </label>
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Color
                   <input
                     type="color"
                     disabled={!enableWatermark}
                     value={wmColor}
                     onChange={(e) => setWmColor(e.target.value)}
-                    className="mt-1 h-[36px] w-full cursor-pointer rounded-lg border border-[#E5E7EB] bg-white p-1 dark:border-[#253045] dark:bg-[#111827]"
+                    className="mt-1 h-[36px] w-full cursor-pointer rounded-lg border border-[#E5E7EB] bg-white p-1 dark:border-[#23283B] dark:bg-[#131620]"
                   />
                 </label>
               </div>
 
               <div className="tabular-meta grid grid-cols-2 gap-2.5">
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Opacity ({Math.round(wmOpacity * 100)}%)
                   <input
                     type="range"
@@ -297,7 +302,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     className="mt-2 w-full accent-[#5146E5]"
                   />
                 </label>
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Font size ({wmSize}pt)
                   <input
                     type="range"
@@ -313,7 +318,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <label className="flex items-center gap-2 text-[14px] font-semibold text-[#172033] dark:text-white">
                 <input
                   type="checkbox"
@@ -325,7 +330,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Position
                   <select
                     disabled={!enableNumbers}
@@ -339,7 +344,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           | 'top-right',
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   >
                     <option value="bottom-center">Bottom center</option>
                     <option value="bottom-right">Bottom right</option>
@@ -348,7 +353,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   </select>
                 </label>
 
-                <label className="text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                <label className="text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                   Format
                   <select
                     disabled={!enableNumbers}
@@ -356,7 +361,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     onChange={(e) =>
                       setNumFormat(e.target.value as 'short' | 'full')
                     }
-                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                    className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                   >
                     <option value="full">Page 1 of N</option>
                     <option value="short">1 / N</option>
@@ -364,22 +369,22 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 </label>
               </div>
 
-              <label className="block text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+              <label className="block text-[12px] font-medium text-[#667085] dark:text-[#A1AAC0]">
                 Target pages (optional)
                 <input
                   type="text"
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
                   placeholder={`All pages (1-${pageCount})`}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
             </div>
           </div>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? 'Configure stamp options and export your updated PDF.'
               : 'Select a PDF file above to apply watermarks or numbering.'}
@@ -395,7 +400,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     sizeBytes: file.size,
                   })
                 }
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 <Eye size={15} /> Preview source
               </button>
@@ -431,7 +436,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       downloadBlob(stampedResult.blob, stampedResult.filename),
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#111827] dark:text-emerald-200 dark:hover:bg-[#1A2234]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]"
               >
                 <Eye size={14} /> Preview output
               </button>

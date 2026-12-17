@@ -99,9 +99,9 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
         hasContent={Boolean(pattern || sampleText)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-1 items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 font-mono text-[13px] dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="flex flex-1 items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 font-mono text-[13px] dark:border-[#23283B] dark:bg-[#090B10]">
             <span className="text-[#9CA3AF]">/</span>
             <input
               type="text"
@@ -125,7 +125,7 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
                   className={`h-9 w-9 rounded-lg font-mono text-[13px] font-semibold transition ${
                     active
                       ? 'bg-[#5146E5] text-white'
-                      : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                      : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
                   }`}
                 >
                   {f}
@@ -151,7 +151,7 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
               onChange={(e) => setSampleText(e.target.value)}
               rows={8}
               spellCheck={false}
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
             />
           </div>
 
@@ -167,7 +167,7 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
                 </span>
               )}
             </div>
-            <div className="min-h-[198px] rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap break-words text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]">
+            <div className="min-h-[198px] rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap break-words text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]">
               {evaluated.ok
                 ? evaluated.segments.map((seg, i) =>
                     seg.hit ? (
@@ -187,7 +187,7 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         {evaluated.ok && evaluated.matches.length > 0 && (
-          <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="mt-4 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
             <div className="mb-2 text-[12px] font-semibold text-[#172033] dark:text-white">
               Match &amp; capture groups
             </div>
@@ -195,9 +195,9 @@ export const RegexTesterTool: React.FC<{ onBack: () => void }> = ({
               {evaluated.matches.map((m, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#253045] dark:bg-[#111827]"
+                  className="flex flex-wrap items-center gap-2 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 dark:border-[#23283B] dark:bg-[#131620]"
                 >
-                  <span className="tabular-meta text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="tabular-meta text-[#667085] dark:text-[#A1AAC0]">
                     #{idx + 1} @{m.index}:
                   </span>
                   <span className="font-semibold text-[#172033] dark:text-white">

@@ -295,7 +295,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         {!file ? (
           <DropZone
             accept="application/pdf,.pdf"
@@ -306,12 +306,12 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           />
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
               <div className="min-w-0">
                 <div className="truncate text-[14px] font-semibold text-[#172033] dark:text-white">
                   {file.name}
                 </div>
-                <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <div className="tabular-meta text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   {pageCount} pages · {formatBytes(file.size)} ·{' '}
                   {selectedPages.size} selected
                 </div>
@@ -319,7 +319,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <button
                 type="button"
                 onClick={resetWorkspace}
-                className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
               >
                 Replace PDF
               </button>
@@ -341,14 +341,14 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           ),
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <CheckSquare size={13} /> Select all
                     </button>
                     <button
                       type="button"
                       onClick={() => applySelection(new Set())}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <Square size={13} /> Clear
                     </button>
@@ -361,7 +361,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         }
                         applySelection(inv);
                       }}
-                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       Invert
                     </button>
@@ -377,7 +377,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           ),
                         )
                       }
-                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       Odd
                     </button>
@@ -393,14 +393,14 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           ),
                         )
                       }
-                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       Even
                     </button>
                   </div>
                 </div>
 
-                <div className="grid max-h-[380px] grid-cols-3 gap-2.5 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-5 md:grid-cols-6 dark:border-[#253045] dark:bg-[#0B1120]">
+                <div className="grid max-h-[380px] grid-cols-3 gap-2.5 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-5 md:grid-cols-6 dark:border-[#23283B] dark:bg-[#090B10]">
                   {thumbs.map((t) => {
                     const selected = selectedPages.has(t.pageNumber);
                     return (
@@ -419,7 +419,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         className={`group relative cursor-pointer rounded-lg border p-2 text-center transition ${
                           selected
                             ? 'border-[#5146E5] bg-[#5146E5]/8 ring-1 ring-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15'
-                            : 'border-[#E5E7EB] bg-white hover:border-[#9CA3AF] dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#475569]'
+                            : 'border-[#E5E7EB] bg-white hover:border-[#9CA3AF] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#475569]'
                         }`}
                       >
                         <button
@@ -430,20 +430,20 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                           }}
                           title="Inspect page"
                           aria-label={`Inspect page ${t.pageNumber}`}
-                          className="absolute right-2 top-2 rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] opacity-0 transition group-hover:opacity-100 hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                          className="absolute right-2 top-2 rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] opacity-0 transition group-hover:opacity-100 hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                         >
                           <Maximize2 size={12} />
                         </button>
                         <img
                           src={t.url}
                           alt={`Page ${t.pageNumber}`}
-                          className="mb-1.5 h-28 w-full rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#253045]"
+                          className="mb-1.5 h-28 w-full rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
                         />
                         <span
                           className={`tabular-meta text-[12px] font-medium ${
                             selected
                               ? 'text-[#5146E5] dark:text-[#818CF8]'
-                              : 'text-[#667085] dark:text-[#9CA3AF]'
+                              : 'text-[#667085] dark:text-[#A1AAC0]'
                           }`}
                         >
                           Page {t.pageNumber}
@@ -456,14 +456,14 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             )}
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <label className="block text-[13px] font-semibold text-[#172033] dark:text-white">
                   Output settings
                 </label>
                 <select
                   value={mode}
                   onChange={(e) => setMode(e.target.value as SplitMode)}
-                  className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 >
                   <option value="ranges">Split into ranges (Multiple files via ;)</option>
                   <option value="everyN">Split every N pages</option>
@@ -471,7 +471,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <option value="extract">Extract selected pages into one PDF</option>
                   <option value="remove">Remove selected pages (keep rest)</option>
                 </select>
-                <p className="mt-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                <p className="mt-2 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                   {mode === 'ranges' &&
                     'Example: 1-7; 8-10; 11-15 creates 3 files. Commas group pages into one file.'}
                   {mode === 'everyN' &&
@@ -485,7 +485,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 {mode === 'everyN' ? (
                   <>
                     <label className="block text-[13px] font-semibold text-[#172033] dark:text-white">
@@ -497,9 +497,9 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       max={Math.max(1, pageCount)}
                       value={everyN}
                       onChange={(e) => setEveryN(Number(e.target.value) || 1)}
-                      className="tabular-meta mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                      className="tabular-meta mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                     />
-                    <p className="tabular-meta mt-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                    <p className="tabular-meta mt-2 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                       Will produce {Math.ceil(pageCount / Math.max(1, everyN))}{' '}
                       output PDF(s).
                     </p>
@@ -515,9 +515,9 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       value={rangeInput}
                       onChange={(e) => setRangeInput(e.target.value)}
                       placeholder="Example: 1-7; 8-10; 11-15"
-                      className="tabular-meta mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] disabled:opacity-45 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                      className="tabular-meta mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] placeholder:text-[#9CA3AF] disabled:opacity-45 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                     />
-                    <p className="tabular-meta mt-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                    <p className="tabular-meta mt-2 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                       {outputPlan.valid
                         ? `Output plan: ${outputPlan.groups.length} file(s) (${outputPlan.groups
                             .slice(0, 4)
@@ -531,7 +531,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <span className="block text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
                   Output filename prefix
                 </span>
@@ -539,11 +539,11 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   type="text"
                   value={prefix}
                   onChange={(e) => setPrefix(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
               </label>
 
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
                 <input
                   type="checkbox"
                   checked={bundleAsZip}
@@ -556,7 +556,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <span className="block text-[13px] font-semibold text-[#172033] dark:text-white">
                       Package multiple files as a ZIP archive
                     </span>
-                    <span className="block text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                    <span className="block text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                       Single compressed download for 2+ split PDFs
                     </span>
                   </div>
@@ -566,8 +566,8 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {!file
               ? 'Select a PDF file above to enable splitting.'
               : outputPlan.valid
@@ -597,11 +597,11 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           role="dialog"
           aria-modal="true"
           aria-label={`Inspect page ${zoomThumb.pageNumber}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/65 p-4 backdrop-blur-[2px]"
+          className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
           onClick={() => setZoomThumb(null)}
         >
           <div
-            className="max-h-[90vh] max-w-2xl rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-2xl dark:border-[#253045] dark:bg-[#111827]"
+            className="bf-pop-in max-h-[90vh] max-w-2xl rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
@@ -611,7 +611,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <button
                 type="button"
                 onClick={() => setZoomThumb(null)}
-                className="rounded-lg border border-[#E5E7EB] p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                className="rounded-lg border border-[#E5E7EB] p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
               >
                 <X size={16} />
               </button>
@@ -619,7 +619,7 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <img
               src={zoomThumb.url}
               alt={`Page ${zoomThumb.pageNumber}`}
-              className="max-h-[76vh] rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#253045]"
+              className="max-h-[76vh] rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
             />
           </div>
         </div>

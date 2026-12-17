@@ -152,7 +152,7 @@ export const FileInspectorRenameTool: React.FC<{ onBack: () => void }> = ({
         hasContent={items.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="*/*"
           multiple
@@ -165,34 +165,34 @@ export const FileInspectorRenameTool: React.FC<{ onBack: () => void }> = ({
 
         {items.length > 0 && (
           <>
-            <div className="mt-5 grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 sm:grid-cols-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="mt-5 grid gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 sm:grid-cols-4 dark:border-[#23283B] dark:bg-[#090B10]">
               <input
                 type="text"
                 value={prefix}
                 onChange={(e) => setPrefix(e.target.value)}
                 placeholder="Prefix (e.g. doc-)"
-                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
               <input
                 type="text"
                 value={suffix}
                 onChange={(e) => setSuffix(e.target.value)}
                 placeholder="Suffix (e.g. -final)"
-                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
               <input
                 type="text"
                 value={findText}
                 onChange={(e) => setFindText(e.target.value)}
                 placeholder="Find in name..."
-                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
               <input
                 type="text"
                 value={replaceText}
                 onChange={(e) => setReplaceText(e.target.value)}
                 placeholder="Replace with..."
-                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
               />
               <div className="flex flex-wrap items-center gap-4 sm:col-span-4">
                 <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#172033] dark:text-[#E5E7EB]">
@@ -234,12 +234,12 @@ export const FileInspectorRenameTool: React.FC<{ onBack: () => void }> = ({
                     className={`flex flex-col justify-between gap-2 rounded-lg border p-3 sm:flex-row sm:items-center ${
                       isDup
                         ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800/60 dark:bg-amber-950/20'
-                        : 'border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120]'
+                        : 'border-[#E5E7EB] bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10]'
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                        <span className="truncate font-medium text-[#667085] line-through dark:text-[#9CA3AF]">
+                        <span className="truncate font-medium text-[#667085] line-through dark:text-[#A1AAC0]">
                           {it.file.name}
                         </span>
                         <span className="font-semibold text-[#5146E5] dark:text-[#818CF8]">
@@ -251,7 +251,7 @@ export const FileInspectorRenameTool: React.FC<{ onBack: () => void }> = ({
                           </span>
                         )}
                       </div>
-                      <div className="tabular-meta mt-0.5 font-mono text-[11px] text-[#667085] dark:text-[#9CA3AF]">
+                      <div className="tabular-meta mt-0.5 font-mono text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                         {formatBytes(it.file.size)} · {it.file.type || 'unknown MIME'} ·{' '}
                         SHA-256: {it.sha256.slice(0, 16)}...
                       </div>
@@ -271,8 +271,8 @@ export const FileInspectorRenameTool: React.FC<{ onBack: () => void }> = ({
               })}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#253045]">
-              <span className="inline-flex items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#23283B]">
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                 <Files size={15} /> {items.length} file(s) ready
               </span>
               <button

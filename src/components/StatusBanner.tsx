@@ -36,7 +36,7 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
           : Info;
 
   return (
-    <div className="mt-4 space-y-2.5">
+    <div className="bf-slide-up-fade mt-4 space-y-2.5">
       {progress !== null && progress !== undefined && (
         <div
           role="progressbar"
@@ -46,7 +46,7 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
           className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB] dark:bg-[#253045]"
         >
           <div
-            className="h-full rounded-full bg-[#5146E5] transition-all duration-200 dark:bg-[#6366F1]"
+            className="h-full rounded-full bg-[#5146E5] transition-[width] duration-200 ease-out dark:bg-[#6366F1]"
             style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
           />
         </div>
@@ -55,7 +55,7 @@ export const StatusBanner: React.FC<StatusBannerProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[13px] font-medium ${styles}`}
+          className={`bf-slide-up-fade flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[13px] font-medium transition-colors duration-200 ${styles}`}
         >
           <Icon size={16} className="shrink-0" />
           <span>{status.message}</span>

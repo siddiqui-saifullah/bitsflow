@@ -278,7 +278,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
         onBack={onBack}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="grid gap-4 sm:grid-cols-4">
           <label className="text-[12px] font-semibold text-[#172033] dark:text-white">
             Invoice #
@@ -286,7 +286,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               type="text"
               value={invoiceNumber}
               onChange={(e) => setInvoiceNumber(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
           </label>
           <label className="text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -295,7 +295,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               type="date"
               value={issueDate}
               onChange={(e) => setIssueDate(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
           </label>
           <label className="text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -304,7 +304,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
           </label>
           <label className="text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -312,7 +312,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
             <select
               value={currencyCode}
               onChange={(e) => setCurrencyCode(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             >
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -324,8 +324,8 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#9CA3AF]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A1AAC0]">
               From (Seller)
             </span>
             <input
@@ -333,19 +333,19 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               value={fromName}
               onChange={(e) => setFromName(e.target.value)}
               placeholder="Business / Freelancer name"
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             />
             <textarea
               rows={2}
               value={fromDetails}
               onChange={(e) => setFromDetails(e.target.value)}
               placeholder="Email, Address, GSTIN..."
-              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white p-2 text-[12px] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB]"
+              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white p-2 text-[12px] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB]"
             />
           </div>
 
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#253045] dark:bg-[#0B1120]">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#9CA3AF]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A1AAC0]">
               Bill To (Client)
             </span>
             <input
@@ -353,14 +353,14 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               value={toName}
               onChange={(e) => setToName(e.target.value)}
               placeholder="Client name"
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-[13px] font-medium dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
             />
             <textarea
               rows={2}
               value={toDetails}
               onChange={(e) => setToDetails(e.target.value)}
               placeholder="Client email, address..."
-              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white p-2 text-[12px] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB]"
+              className="mt-2 w-full rounded-lg border border-[#E5E7EB] bg-white p-2 text-[12px] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB]"
             />
           </div>
         </div>
@@ -374,7 +374,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
             <button
               type="button"
               onClick={addItem}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
             >
               <Plus size={13} /> Add row
             </button>
@@ -383,7 +383,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
             {items.map((it) => (
               <div
                 key={it.id}
-                className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 dark:border-[#253045] dark:bg-[#0B1120]"
+                className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 dark:border-[#23283B] dark:bg-[#090B10]"
               >
                 <input
                   type="text"
@@ -396,7 +396,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
                     )
                   }
                   placeholder="Description"
-                  className="col-span-12 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-6 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="col-span-12 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-6 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
                 <input
                   type="number"
@@ -410,7 +410,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
                     )
                   }
                   aria-label="Quantity"
-                  className="tabular-meta col-span-4 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-2 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta col-span-4 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-2 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
                 <input
                   type="number"
@@ -424,7 +424,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
                     )
                   }
                   aria-label="Rate"
-                  className="tabular-meta col-span-6 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-3 dark:border-[#253045] dark:bg-[#111827] dark:text-white"
+                  className="tabular-meta col-span-6 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12.5px] sm:col-span-3 dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
                 />
                 <button
                   type="button"
@@ -453,7 +453,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
                   max={100}
                   value={taxPct}
                   onChange={(e) => setTaxPct(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                 />
               </label>
               <label className="text-[12px] font-semibold text-[#172033] dark:text-white">
@@ -464,7 +464,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
                   max={100}
                   value={discountPct}
                   onChange={(e) => setDiscountPct(Number(e.target.value))}
-                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                  className="tabular-meta mt-1 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 text-[13px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                 />
               </label>
             </div>
@@ -473,27 +473,27 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Payment terms / notes..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 text-[12px] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2.5 text-[12px] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
             />
           </div>
 
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
             <div className="tabular-meta space-y-1.5 text-[13px]">
-              <div className="flex justify-between text-[#667085] dark:text-[#9CA3AF]">
+              <div className="flex justify-between text-[#667085] dark:text-[#A1AAC0]">
                 <span>Subtotal</span>
                 <span>{fmtMoney(totals.subtotal)}</span>
               </div>
               {totals.discount > 0 && (
-                <div className="flex justify-between text-[#667085] dark:text-[#9CA3AF]">
+                <div className="flex justify-between text-[#667085] dark:text-[#A1AAC0]">
                   <span>Discount ({discountPct}%)</span>
                   <span>−{fmtMoney(totals.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#667085] dark:text-[#9CA3AF]">
+              <div className="flex justify-between text-[#667085] dark:text-[#A1AAC0]">
                 <span>Tax ({taxPct}%)</span>
                 <span>{fmtMoney(totals.taxAmount)}</span>
               </div>
-              <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-[16px] font-bold text-[#5146E5] dark:border-[#253045] dark:text-[#818CF8]">
+              <div className="flex justify-between border-t border-[#E5E7EB] pt-2 text-[16px] font-bold text-[#5146E5] dark:border-[#23283B] dark:text-[#818CF8]">
                 <span>Total Due</span>
                 <span>{fmtMoney(totals.grandTotal)}</span>
               </div>
@@ -501,8 +501,8 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
-          <div className="inline-flex items-center gap-1.5 text-[12.5px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5 dark:border-[#23283B]">
+          <div className="inline-flex items-center gap-1.5 text-[12.5px] text-[#667085] dark:text-[#A1AAC0]">
             <Receipt size={14} /> Generated locally as an A4 PDF
           </div>
           <div className="flex flex-wrap gap-2">
@@ -510,7 +510,7 @@ export const InvoiceGeneratorTool: React.FC<{ onBack: () => void }> = ({
               type="button"
               disabled={busy}
               onClick={() => void handleGenerate(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:bg-[#1A2234]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white dark:hover:bg-[#1B2030]"
             >
               <Eye size={15} /> Preview PDF
             </button>

@@ -10,6 +10,7 @@ import {
   RotateCw,
   Trash2,
 } from 'lucide-react';
+import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
@@ -27,6 +28,7 @@ import {
   loadPdfLibDoc,
   renderPageToDataUrl,
 } from '../utils/pdfUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface PageCard {
   id: string;
@@ -114,6 +116,10 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
       if (proxy) await proxy.destroy().catch(() => {});
     }
   };
+
+  useStagedToolFiles('organize', (incoming) => {
+    void loadFile(incoming);
+  });
 
   const moveCard = (from: number, to: number) => {
     if (
@@ -221,7 +227,7 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
         hasContent={Boolean(file)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         {!file ? (
           <DropZone
             accept="application/pdf,.pdf"
@@ -232,8 +238,8 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
           />
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]">
-              <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+              <div className="tabular-meta text-[13px] text-[#667085] dark:text-[#A1AAC0]">
                 <strong className="text-[#172033] dark:text-white">{file.name}</strong>{' '}
                 · {cards.length} page(s) in output
               </div>
@@ -241,28 +247,28 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                 <button
                   type="button"
                   onClick={() => rotateAll(-90)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   <RotateCcw size={13} /> Rotate all left
                 </button>
                 <button
                   type="button"
                   onClick={() => rotateAll(90)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   <RotateCw size={13} /> Rotate all right
                 </button>
                 <button
                   type="button"
                   onClick={() => setCards((prev) => [...prev].reverse())}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#111827] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:border-[#3B4963] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   Reverse order
                 </button>
               </div>
             </div>
 
-            <div className="grid max-h-[460px] grid-cols-2 gap-3 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-4 md:grid-cols-5 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="grid max-h-[460px] grid-cols-2 gap-3 overflow-y-auto rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 sm:grid-cols-4 md:grid-cols-5 dark:border-[#23283B] dark:bg-[#090B10]">
               {cards.map((card, idx) => (
                 <div
                   key={card.id}
@@ -274,9 +280,9 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                     if (dragIdx !== null) moveCard(dragIdx, idx);
                     setDragIdx(null);
                   }}
-                  className="flex flex-col rounded-lg border border-[#E5E7EB] bg-white p-2.5 transition hover:border-[#5146E5] dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1]"
+                  className="flex flex-col rounded-lg border border-[#E5E7EB] bg-white p-2.5 transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]"
                 >
-                  <div className="tabular-meta mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="tabular-meta mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     <span className="font-semibold text-[#172033] dark:text-white">
                       #{idx + 1}
                     </span>
@@ -296,19 +302,19 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                           }
                           title={`Preview page ${card.label}`}
                           aria-label={`Preview page ${card.label}`}
-                          className="rounded p-0.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#5146E5] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-[#818CF8]"
+                          className="rounded p-0.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#5146E5] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-[#818CF8]"
                         >
                           <Eye size={13} />
                         </button>
                       )}
                     </div>
                   </div>
-                  <div className="grid h-32 place-items-center overflow-hidden rounded bg-[#F7F8FA] p-1 dark:bg-[#0B1120]">
+                  <div className="grid h-32 place-items-center overflow-hidden rounded bg-[#F7F8FA] p-1 dark:bg-[#090B10]">
                     {card.thumbUrl ? (
                       <img
                         src={card.thumbUrl}
                         alt={`Page ${card.label}`}
-                        className="max-h-28 max-w-full rounded border border-[#E5E7EB] bg-white object-contain transition-transform duration-200 dark:border-[#253045]"
+                        className="max-h-28 max-w-full rounded border border-[#E5E7EB] bg-white object-contain transition-transform duration-200 dark:border-[#23283B]"
                         style={{ transform: `rotate(${card.rotationDelta}deg)` }}
                       />
                     ) : (
@@ -324,7 +330,7 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                       onClick={() => moveCard(idx, idx - 1)}
                       title="Move left"
                       aria-label="Move page left"
-                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <ArrowLeft size={13} />
                     </button>
@@ -333,7 +339,7 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                       onClick={() => rotateCard(card.id, 90)}
                       title="Rotate 90°"
                       aria-label="Rotate page 90 degrees"
-                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <RotateCw size={13} />
                     </button>
@@ -342,7 +348,7 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                       onClick={() => duplicateCard(idx)}
                       title="Duplicate page"
                       aria-label="Duplicate page"
-                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <CopyPlus size={13} />
                     </button>
@@ -364,7 +370,7 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
                       onClick={() => moveCard(idx, idx + 1)}
                       title="Move right"
                       aria-label="Move page right"
-                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                      className="rounded border border-[#E5E7EB] bg-white p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] disabled:opacity-30 dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                     >
                       <ArrowRight size={13} />
                     </button>
@@ -375,8 +381,8 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
           </>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? `Ready to export ${cards.length} organized page(s).`
               : 'Select a PDF file above to organize pages.'}
@@ -395,37 +401,53 @@ export const OrganizePdfTool: React.FC<{ onBack: () => void }> = ({
         <StatusBanner status={status} progress={progress} />
 
         {exportedResult && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-            <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
-              {exportedResult.filename} ({formatBytes(exportedResult.blob.size)})
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewTarget({
-                    name: exportedResult.filename,
-                    bytes: exportedResult.bytes,
-                    sizeBytes: exportedResult.blob.size,
-                    onDownload: () =>
-                      downloadBlob(exportedResult.blob, exportedResult.filename),
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#111827] dark:text-emerald-200 dark:hover:bg-[#1A2234]"
-              >
-                <Eye size={14} /> Preview PDF
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  downloadBlob(exportedResult.blob, exportedResult.filename)
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
-              >
-                <Download size={14} /> Download again
-              </button>
+          <>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+              <span className="tabular-meta text-[13px] font-medium text-[#116E4F] dark:text-emerald-200">
+                {exportedResult.filename} ({formatBytes(exportedResult.blob.size)})
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewTarget({
+                      name: exportedResult.filename,
+                      bytes: exportedResult.bytes,
+                      sizeBytes: exportedResult.blob.size,
+                      onDownload: () =>
+                        downloadBlob(exportedResult.blob, exportedResult.filename),
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-[12px] font-medium text-[#116E4F] transition hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]"
+                >
+                  <Eye size={14} /> Preview PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadBlob(exportedResult.blob, exportedResult.filename)
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-emerald-700"
+                >
+                  <Download size={14} /> Download again
+                </button>
+              </div>
             </div>
-          </div>
+            <ChainWorkflowBar
+              sourceLabel="Rotate & Reorder PDF"
+              buildFiles={() => [
+                new File([exportedResult.blob], exportedResult.filename, {
+                  type: 'application/pdf',
+                }),
+              ]}
+              actions={[
+                { targetToolId: 'compress', label: 'Compress PDF' },
+                { targetToolId: 'watermark', label: 'Add Watermark' },
+                { targetToolId: 'sign', label: 'Sign PDF' },
+                { targetToolId: 'metadata', label: 'Edit Metadata' },
+              ]}
+            />
+          </>
         )}
       </div>
 

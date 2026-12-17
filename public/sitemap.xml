@@ -27,6 +27,7 @@
   <url><loc>https://bitsflow.in/tools/sign-pdf</loc></url>
   <url><loc>https://bitsflow.in/tools/watermark-pdf</loc></url>
   <url><loc>https://bitsflow.in/tools/metadata-flatten-pdf</loc></url>
+  <url><loc>https://bitsflow.in/tools/document-scanner</loc></url>
   <url><loc>https://bitsflow.in/tools/image-compressor</loc></url>
   <url><loc>https://bitsflow.in/tools/image-studio</loc></url>
   <url><loc>https://bitsflow.in/tools/image-cropper</loc></url>
@@ -51,6 +52,7 @@
   <url><loc>https://bitsflow.in/tools/password-entropy-checker</loc></url>
   <url><loc>https://bitsflow.in/tools/privacy-text-redactor</loc></url>
   <url><loc>https://bitsflow.in/tools/aes-256-gcm-file-vault</loc></url>
+  <url><loc>https://bitsflow.in/tools/qr-code-generator-scanner</loc></url>
   <url><loc>https://bitsflow.in/tools/gst-emi-sip-calculator</loc></url>
   <url><loc>https://bitsflow.in/tools/attendance-cgpa-date-units</loc></url>
   <url><loc>https://bitsflow.in/tools/pdf-invoice-generator</loc></url>

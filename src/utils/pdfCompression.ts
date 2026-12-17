@@ -1,4 +1,10 @@
 import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
+import {
+  WorkCanvas,
+  createWorkCanvas,
+  decodeBlobToSource,
+  getWorkContext2d,
+} from './canvasRuntime';
 import { canvasToBlob, drawImageCrisp } from './imageUtils';
 import { WORKSPACE_LIMITS } from './limits';
 
@@ -43,29 +49,16 @@ async function inflateDeflate(raw: Uint8Array): Promise<Uint8Array | null> {
   }
 }
 
-function decodeBlobToImage(blob: Blob): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Image decode failed'));
-    };
-    img.src = url;
-  });
-}
-
 function getPdfNumber(dict: PDFDict, key: string): number | null {
   const val = dict.get(PDFName.of(key));
   return val instanceof PDFNumber ? val.asNumber() : null;
 }
 
-function applyGrayscaleToCanvas(canvas: HTMLCanvasElement): void {
-  const ctx = canvas.getContext('2d');
+function applyGrayscaleToCanvas(canvas: WorkCanvas): void {
+  const ctx = canvas.getContext('2d') as
+    | CanvasRenderingContext2D
+    | OffscreenCanvasRenderingContext2D
+    | null;
   if (!ctx) return;
   const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const d = imgData.data;
@@ -83,7 +76,7 @@ function applyGrayscaleToCanvas(canvas: HTMLCanvasElement): void {
  * Keeps all text, fonts, links, and vector paths untouched while recompressing
  * oversized embedded JPEG & raw Flate RGB/Grayscale image streams in-place.
  */
-async function compressPdfSmartVector(
+export async function compressPdfSmartVector(
   inputBytes: ArrayBuffer,
   opts: PdfCompressOptions,
 ): Promise<PdfCompressResult> {
@@ -129,7 +122,7 @@ async function compressPdfSmartVector(
     const oldBytes = obj.contents;
 
     try {
-      let sourceCanvas: HTMLCanvasElement | null = null;
+      let sourceCanvas: WorkCanvas | null = null;
       let targetW = width;
       let targetH = height;
       const maxEdge = Math.max(width, height);
@@ -140,10 +133,21 @@ async function compressPdfSmartVector(
       }
 
       if (filter === PDFName.of('DCTDecode')) {
-        const img = await decodeBlobToImage(
+        const decoded = await decodeBlobToSource(
           new Blob([new Uint8Array(oldBytes)], { type: 'image/jpeg' }),
         );
-        sourceCanvas = drawImageCrisp(img, width, height, targetW, targetH, true);
+        try {
+          sourceCanvas = drawImageCrisp(
+            decoded.source,
+            width,
+            height,
+            targetW,
+            targetH,
+            true,
+          );
+        } finally {
+          decoded.release();
+        }
       } else if (
         filter === PDFName.of('FlateDecode') &&
         (colorSpace === PDFName.of('DeviceRGB') ||
@@ -154,11 +158,8 @@ async function compressPdfSmartVector(
         const channels = colorSpace === PDFName.of('DeviceGray') ? 1 : 3;
         if (inflated.length < width * height * channels) continue;
 
-        const rawCanvas = document.createElement('canvas');
-        rawCanvas.width = width;
-        rawCanvas.height = height;
-        const rctx = rawCanvas.getContext('2d');
-        if (!rctx) continue;
+        const rawCanvas = createWorkCanvas(width, height);
+        const rctx = getWorkContext2d(rawCanvas);
 
         const imgData = rctx.createImageData(width, height);
         const dst = imgData.data;

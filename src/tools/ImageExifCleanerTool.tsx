@@ -15,6 +15,7 @@ import {
   inspectImageMetadataMarkers,
   loadImageFromFile,
 } from '../utils/imageUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface InspectedImage {
   id: string;
@@ -69,6 +70,10 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
       setStatus({ type: 'error', message: errors.join(' ') });
     }
   };
+
+  useStagedToolFiles('image-exif-cleaner', (incoming) => {
+    void handleFiles(incoming);
+  });
 
   const handleStripAll = async () => {
     if (!items.length || busy) return;
@@ -142,7 +147,7 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
         hasContent={items.length > 0}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <DropZone
           accept="image/png,image/jpeg,image/webp,image/bmp"
           multiple
@@ -158,13 +163,13 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
             {items.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:flex-row sm:items-center dark:border-[#253045] dark:bg-[#0B1120]"
+                className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:flex-row sm:items-center dark:border-[#23283B] dark:bg-[#090B10]"
               >
                 <div className="min-w-0">
                   <div className="truncate text-[14px] font-medium text-[#172033] dark:text-white">
                     {item.file.name}
                   </div>
-                  <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     {item.format} · {formatBytes(item.file.size)} ·{' '}
                     {item.markersFound.length > 0 ? (
                       <span className="font-medium text-amber-700 dark:text-amber-300">
@@ -190,7 +195,7 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
                     Download ({formatBytes(item.cleanedBlob.size)})
                   </button>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     <ShieldCheck size={14} /> Ready to strip
                   </span>
                 )}
@@ -199,8 +204,8 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
           </div>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {items.length
               ? `${items.length} image(s) queued for metadata removal.`
               : 'Select one or more photos above.'}

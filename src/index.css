@@ -17,16 +17,16 @@
   }
 
   .dark {
-    --bf-bg: #0b1120;
-    --bf-surface: #111827;
-    --bf-surface-muted: #1a2234;
-    --bf-navy: #0f172a;
-    --bf-text: #f3f4f6;
-    --bf-text-muted: #9ca3af;
+    --bf-bg: #090b10;
+    --bf-surface: #131620;
+    --bf-surface-muted: #1b2030;
+    --bf-navy: #0c0e15;
+    --bf-text: #f3f5fa;
+    --bf-text-muted: #a1aac0;
     --bf-indigo: #6366f1;
     --bf-indigo-hover: #818cf8;
     --bf-success: #15966a;
-    --bf-border: #253045;
+    --bf-border: #23283b;
     color-scheme: dark;
   }
 
@@ -36,6 +36,13 @@
     line-height: 1.5;
     background-color: var(--bf-bg);
     color: var(--bf-text);
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 80% 420px at 50% 0%, rgba(99, 102, 241, 0.14), transparent 72%),
+      radial-gradient(ellipse 45% 280px at 88% 8%, rgba(16, 185, 129, 0.05), transparent 68%);
+    background-repeat: no-repeat;
   }
 
   /* Consistent accessible focus ring (kept inside @layer base so utilities like focus:outline-none win) */
@@ -53,6 +60,73 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes bfFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bfSlideUpFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bfPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes bfSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bf-fade-in {
+  animation: bfFadeIn 140ms ease-out both;
+}
+
+.bf-slide-up-fade {
+  animation: bfSlideUpFade 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bf-pop-in {
+  animation: bfPopIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bf-sheet-up {
+  animation: bfSheetUp 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-fade-in,
+  .bf-slide-up-fade,
+  .bf-pop-in,
+  .bf-sheet-up {
+    animation: none !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -68,5 +142,13 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #2c3248;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3d4663;
+}
+
+.dark button:disabled {
+  filter: saturate(0.75);
 }

@@ -94,7 +94,7 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-5 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-heading text-[16px] font-semibold text-[#172033] dark:text-white">
               UUID v4 Generator
@@ -111,7 +111,7 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   regenerateUuids(n);
                 }}
                 aria-label="Number of UUIDs"
-                className="tabular-meta w-16 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="tabular-meta w-16 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-1 text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               />
               <button
                 type="button"
@@ -127,14 +127,14 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             {uuids.map((id, i) => (
               <div
                 key={`${id}-${i}`}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 font-mono text-[12px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 font-mono text-[12px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB]"
               >
                 <span className="truncate">{id}</span>
                 <button
                   type="button"
                   onClick={() => void copyText(`uuid-${i}`, id)}
                   aria-label="Copy UUID"
-                  className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-white hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white"
+                  className="shrink-0 rounded p-1 text-[#667085] transition hover:bg-white hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
                 >
                   {copiedKey === `uuid-${i}` ? <Check size={13} /> : <Copy size={13} />}
                 </button>
@@ -145,14 +145,14 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <button
             type="button"
             onClick={() => void copyText('all-uuids', uuids.join('\n'))}
-            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
           >
             {copiedKey === 'all-uuids' ? <Check size={14} /> : <Copy size={14} />}
             {copiedKey === 'all-uuids' ? 'Copied all UUIDs' : 'Copy all UUIDs'}
           </button>
         </div>
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-7 dark:border-[#253045] dark:bg-[#111827]">
+        <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 lg:col-span-7 dark:border-[#23283B] dark:bg-[#131620]">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-heading text-[16px] font-semibold text-[#172033] dark:text-white">
               SHA-256 / SHA-512 Checksum
@@ -161,7 +161,7 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <button
                 type="button"
                 onClick={() => setFileInfo(null)}
-                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-medium text-[#172033] transition hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
               >
                 Switch to text mode
               </button>
@@ -175,7 +175,7 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 onChange={(e) => setHashInput(e.target.value)}
                 rows={3}
                 placeholder="Type or paste text to hash locally..."
-                className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#F3F4F6]"
+                className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 font-mono text-[12.5px] text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
               />
               <div className="mt-3">
                 <DropZone
@@ -189,9 +189,9 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               </div>
             </>
           ) : (
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-[13px] dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-[13px] dark:border-[#23283B] dark:bg-[#090B10]">
               <strong className="text-[#172033] dark:text-white">{fileInfo.name}</strong>{' '}
-              <span className="tabular-meta text-[#667085] dark:text-[#9CA3AF]">
+              <span className="tabular-meta text-[#667085] dark:text-[#A1AAC0]">
                 ({formatBytes(fileInfo.size)})
               </span>
             </div>
@@ -207,14 +207,14 @@ export const HashUuidTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             ).map((row) => (
               <div
                 key={row.label}
-                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#253045] dark:bg-[#0B1120]"
+                className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]"
               >
-                <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
                   <span>{row.label}</span>
                   <button
                     type="button"
                     onClick={() => void copyText(row.label, row.value)}
-                    className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#172033] transition hover:bg-white dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]"
+                    className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#172033] transition hover:bg-white dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
                   >
                     {copiedKey === row.label ? <Check size={12} /> : <Copy size={12} />}
                     {copiedKey === row.label ? 'Copied' : 'Copy'}

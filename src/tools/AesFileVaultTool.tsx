@@ -129,7 +129,7 @@ export const AesFileVaultTool: React.FC<{ onBack: () => void }> = ({
         hasContent={Boolean(file || password)}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#253045] dark:bg-[#111827]">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
         <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px] text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
@@ -158,7 +158,7 @@ export const AesFileVaultTool: React.FC<{ onBack: () => void }> = ({
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition ${
                   mode === t.id
                     ? 'bg-[#5146E5] text-white'
-                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                    : 'border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                 }`}
               >
                 <Icon size={14} /> {t.label}
@@ -193,7 +193,7 @@ export const AesFileVaultTool: React.FC<{ onBack: () => void }> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter strong passphrase..."
-                className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
               />
             </label>
 
@@ -205,15 +205,15 @@ export const AesFileVaultTool: React.FC<{ onBack: () => void }> = ({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter passphrase..."
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 text-[13px] text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-white"
                 />
               </label>
             )}
           </div>
         )}
 
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#253045]">
-          <div className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+        <div className="mt-6 flex flex-col items-stretch justify-between gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center dark:border-[#23283B]">
+          <div className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
             {file
               ? `Ready to ${mode} "${file.name}".`
               : `Select a file above to ${mode}.`}
