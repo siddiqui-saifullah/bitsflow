@@ -1,7 +1,6 @@
-const CACHE_NAME = 'bitsflow-pwa-v1';
+const CACHE_NAME = 'bitsflow-pwa-v2';
 const CORE_ASSETS = [
   '/',
-  '/index.html',
   '/site.webmanifest',
   '/logo.png',
   '/icon-192.png',
@@ -51,20 +50,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA navigation: network-first with cached shell fallback
+  // SPA navigation: network-first with cached shell fallback (avoid storing redirected responses)
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && !response.redirected) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('/index.html');
-          return cached || caches.match('/');
+          const cached = await caches.match('/');
+          return cached || Response.error();
         }),
     );
     return;
@@ -79,7 +78,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          if (response.ok) {
+          if (response.ok && !response.redirected) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }

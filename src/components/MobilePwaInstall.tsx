@@ -137,9 +137,17 @@ export function useMobilePwaInstall(): MobilePwaState {
   const isPhone = isPhoneOnlyDevice({ ...env, isInstalled });
   const isIosPhone = isPhone && isIosPhoneDevice(env);
   const canNativeInstall = Boolean(isPhone && !isInstalled && deferredPrompt);
+  const isAndroidChromium =
+    isPhone &&
+    !isIosPhone &&
+    /Chrome|EdgA|SamsungBrowser|OPR|Brave/i.test(env.userAgent);
 
-  // Strictly visible only on phones where the app is NOT already downloaded/installed
-  const showMenuInstallOption = isPhone && !isInstalled;
+  // On Android Chromium browsers, Chrome withholds beforeinstallprompt whenever already installed,
+  // so require native prompt readiness instead of showing a stale menu install button.
+  const showMenuInstallOption =
+    isPhone &&
+    !isInstalled &&
+    (isIosPhone || canNativeInstall || !isAndroidChromium);
   const showFloatingBanner =
     isPhone && !isInstalled && !bannerDismissed && (canNativeInstall || isIosPhone);
 

@@ -303,9 +303,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         <div
           aria-hidden="true"
-          className="overflow-hidden px-3 pt-1 select-none pointer-events-none"
+          className="overflow-hidden px-1 pt-2 sm:px-3 select-none pointer-events-none"
         >
-          <div className="font-heading mx-auto max-w-6xl text-center text-[clamp(3.2rem,15.5vw,12.5rem)] font-black uppercase leading-[0.82] tracking-[-0.04em] bg-gradient-to-b from-[#172033]/16 via-[#172033]/9 to-transparent bg-clip-text text-transparent -mb-2 sm:-mb-4 md:-mb-6 dark:from-white/16 dark:via-white/8 dark:to-transparent">
+          <div className="font-heading mx-auto max-w-6xl text-center text-[clamp(4.4rem,20.2vw,12.5rem)] font-black uppercase leading-[0.8] tracking-[-0.05em] bg-gradient-to-b from-[#172033]/24 via-[#172033]/12 to-transparent bg-clip-text text-transparent -mb-1.5 sm:-mb-4 md:-mb-6 dark:from-white/22 dark:via-white/10 dark:to-transparent">
             BITSFLOW
           </div>
         </div>
