@@ -1,0 +1,36 @@
+{
+  "name": "bitsflow",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "seo:prerender": "node scripts/prerender.mjs",
+    "build:production": "tsc -b && vite build && npm run seo:prerender",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/manrope": "5.3.2",
+    "jszip": "3.10.2",
+    "lucide-react": "0.511.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.5.207",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "puppeteer-core": "^26.2.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.8.3",
+    "vite": "6.4.6",
+    "vitest": "5.1.2"
+  }
+}

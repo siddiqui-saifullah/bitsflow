@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bf-bg: #f7f8fa;
+    --bf-surface: #ffffff;
+    --bf-surface-muted: #f1f3f6;
+    --bf-navy: #111827;
+    --bf-text: #172033;
+    --bf-text-muted: #667085;
+    --bf-indigo: #5146e5;
+    --bf-indigo-hover: #4338ca;
+    --bf-success: #15966a;
+    --bf-border: #e5e7eb;
+    color-scheme: light;
+  }
+
+  .dark {
+    --bf-bg: #0b1120;
+    --bf-surface: #111827;
+    --bf-surface-muted: #1a2234;
+    --bf-navy: #0f172a;
+    --bf-text: #f3f4f6;
+    --bf-text-muted: #9ca3af;
+    --bf-indigo: #6366f1;
+    --bf-indigo-hover: #818cf8;
+    --bf-success: #15966a;
+    --bf-border: #253045;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--bf-bg);
+    color: var(--bf-text);
+  }
+
+  /* Consistent accessible focus ring (kept inside @layer base so utilities like focus:outline-none win) */
+  :focus-visible {
+    outline: 2px solid #5146e5;
+    outline-offset: 2px;
+  }
+}
+
+.font-heading {
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+
+.tabular-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}

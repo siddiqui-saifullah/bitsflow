@@ -1,0 +1,459 @@
+import { WORKSPACE_LIMITS } from './limits';
+
+export interface LoadedImage {
+  img: HTMLImageElement;
+  url: string;
+  width: number;
+  height: number;
+}
+
+export function loadImageFromFile(file: File): Promise<LoadedImage> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      resolve({
+        img,
+        url,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+      });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`Unable to decode "${file.name}" in this browser.`));
+    };
+    img.src = url;
+  });
+}
+
+export function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality?: number,
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error('Failed to encode image from canvas.'));
+          return;
+        }
+        resolve(blob);
+      },
+      mimeType,
+      quality,
+    );
+  });
+}
+
+export interface TargetCompressResult {
+  blob: Blob;
+  width: number;
+  height: number;
+  qualityUsed: number;
+  scaleUsed: number;
+  hitTarget: boolean;
+}
+
+/**
+ * Progressive 2x halving Canvas downsampler with high-quality smoothing
+ * to avoid single-pass aliasing blur when shrinking large photos.
+ */
+export function drawImageCrisp(
+  source: CanvasImageSource,
+  srcW: number,
+  srcH: number,
+  targetW: number,
+  targetH: number,
+  fillWhite = false,
+): HTMLCanvasElement {
+  const dstW = Math.max(1, Math.min(WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION, Math.round(targetW)));
+  const dstH = Math.max(1, Math.min(WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION, Math.round(targetH)));
+
+  let current: CanvasImageSource = source;
+  let curW = srcW;
+  let curH = srcH;
+
+  // Step down by half until within 2x of target dimensions
+  while (curW * 0.5 > dstW * 1.15 && curH * 0.5 > dstH * 1.15) {
+    const nextW = Math.max(dstW, Math.round(curW * 0.5));
+    const nextH = Math.max(dstH, Math.round(curH * 0.5));
+    const step = document.createElement('canvas');
+    step.width = nextW;
+    step.height = nextH;
+    const sctx = step.getContext('2d');
+    if (!sctx) break;
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(current, 0, 0, nextW, nextH);
+    current = step;
+    curW = nextW;
+    curH = nextH;
+  }
+
+  const out = document.createElement('canvas');
+  out.width = dstW;
+  out.height = dstH;
+  const ctx = out.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context is unavailable.');
+  if (fillWhite) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, dstW, dstH);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(current, 0, 0, dstW, dstH);
+  return out;
+}
+
+async function binarySearchQuality(
+  canvas: HTMLCanvasElement,
+  mimeType: 'image/jpeg' | 'image/webp',
+  targetBytes: number,
+  scaleUsed: number,
+  minQuality: number,
+  maxQuality: number,
+): Promise<{ bestUnder: TargetCompressResult | null; smallest: TargetCompressResult }> {
+  let low = minQuality;
+  let high = maxQuality;
+  let bestUnder: TargetCompressResult | null = null;
+  let smallest: TargetCompressResult | null = null;
+
+  for (let iter = 0; iter < 7; iter++) {
+    const mid = (low + high) / 2;
+    const blob = await canvasToBlob(canvas, mimeType, mid);
+    const candidate: TargetCompressResult = {
+      blob,
+      width: canvas.width,
+      height: canvas.height,
+      qualityUsed: mid,
+      scaleUsed,
+      hitTarget: blob.size <= targetBytes,
+    };
+    if (!smallest || blob.size < smallest.blob.size) {
+      smallest = candidate;
+    }
+    if (blob.size <= targetBytes) {
+      bestUnder = candidate;
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+
+  return { bestUnder, smallest: smallest! };
+}
+
+/**
+ * Quality-first target KB compression: prioritizes high perceptual quality (>= 62%)
+ * across clean progressive downscales before relaxing quality below 62%.
+ */
+export async function compressToTargetBytes(
+  img: HTMLImageElement,
+  targetBytes: number,
+  mimeType: 'image/jpeg' | 'image/webp' = 'image/jpeg',
+): Promise<TargetCompressResult> {
+  const origW = img.naturalWidth || img.width;
+  const origH = img.naturalHeight || img.height;
+  const scales = [1, 0.85, 0.72, 0.6, 0.48, 0.38, 0.28, 0.2];
+  let bestOverall: TargetCompressResult | null = null;
+
+  // Pass 1: Keep perceptual quality high (0.62 - 0.94)
+  for (const scale of scales) {
+    const w = Math.max(24, Math.round(origW * scale));
+    const h = Math.max(24, Math.round(origH * scale));
+    const canvas = drawImageCrisp(img, origW, origH, w, h, mimeType === 'image/jpeg');
+    const { bestUnder, smallest } = await binarySearchQuality(
+      canvas,
+      mimeType,
+      targetBytes,
+      scale,
+      0.62,
+      0.94,
+    );
+    if (!bestOverall || smallest.blob.size < bestOverall.blob.size) {
+      bestOverall = smallest;
+    }
+    if (bestUnder) return bestUnder;
+  }
+
+  // Pass 2: If target is ultra-small, relax quality down to 0.32 at compact scales
+  for (const scale of [0.48, 0.32, 0.2, 0.14]) {
+    const w = Math.max(20, Math.round(origW * scale));
+    const h = Math.max(20, Math.round(origH * scale));
+    const canvas = drawImageCrisp(img, origW, origH, w, h, mimeType === 'image/jpeg');
+    const { bestUnder, smallest } = await binarySearchQuality(
+      canvas,
+      mimeType,
+      targetBytes,
+      scale,
+      0.32,
+      0.62,
+    );
+    if (!bestOverall || smallest.blob.size < bestOverall.blob.size) {
+      bestOverall = smallest;
+    }
+    if (bestUnder) return bestUnder;
+  }
+
+  if (!bestOverall) {
+    throw new Error('Could not compress image.');
+  }
+  return bestOverall;
+}
+
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function makePngChunk(type: string, data: Uint8Array): Uint8Array {
+  const chunk = new Uint8Array(12 + data.length);
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, data.length, false);
+  for (let i = 0; i < 4; i++) chunk[4 + i] = type.charCodeAt(i);
+  chunk.set(data, 8);
+  dv.setUint32(8 + data.length, crc32(chunk.subarray(4, 8 + data.length)), false);
+  return chunk;
+}
+
+async function deflateZlib(raw: Uint8Array): Promise<Uint8Array> {
+  const cs = new CompressionStream('deflate');
+  const writer = cs.writable.getWriter();
+  await writer.write(raw as Uint8Array<ArrayBuffer>);
+  await writer.close();
+  const buf = await new Response(cs.readable).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+/**
+ * Encodes a Canvas to an 8-bit indexed PLTE/tRNS PNG (256-color quantized)
+ * for drastically smaller PNG sizes while staying 100% standard PNG.
+ */
+export async function encodeCanvasToCompactPng(
+  canvas: HTMLCanvasElement,
+): Promise<Blob> {
+  const rawBlob = await canvasToBlob(canvas, 'image/png');
+  if (typeof CompressionStream === 'undefined') return rawBlob;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return rawBlob;
+
+  const { width, height } = canvas;
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  const pixelCount = width * height;
+
+  // Quantize to 5-5-5-3 buckets -> top 256 weighted palette entries
+  const bucketMap = new Map<
+    number,
+    { rSum: number; gSum: number; bSum: number; aSum: number; count: number }
+  >();
+  for (let i = 0; i < rgba.length; i += 4) {
+    const r = rgba[i];
+    const g = rgba[i + 1];
+    const b = rgba[i + 2];
+    const a = rgba[i + 3];
+    const key =
+      ((r >> 3) << 13) | ((g >> 3) << 8) | ((b >> 3) << 3) | (a >> 5);
+    const entry = bucketMap.get(key);
+    if (entry) {
+      entry.rSum += r;
+      entry.gSum += g;
+      entry.bSum += b;
+      entry.aSum += a;
+      entry.count++;
+    } else {
+      bucketMap.set(key, { rSum: r, gSum: g, bSum: b, aSum: a, count: 1 });
+    }
+  }
+
+  const palette = Array.from(bucketMap.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 256)
+    .map((b) => ({
+      r: Math.round(b.rSum / b.count),
+      g: Math.round(b.gSum / b.count),
+      b: Math.round(b.bSum / b.count),
+      a: Math.round(b.aSum / b.count),
+    }));
+
+  if (palette.length === 0) return rawBlob;
+
+  const cache = new Map<number, number>();
+  const scanlineSize = 1 + width;
+  const rawScanlines = new Uint8Array(scanlineSize * height);
+
+  const findNearest = (r: number, g: number, b: number, a: number): number => {
+    const qKey =
+      ((r >> 3) << 13) | ((g >> 3) << 8) | ((b >> 3) << 3) | (a >> 5);
+    const hit = cache.get(qKey);
+    if (hit !== undefined) return hit;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let p = 0; p < palette.length; p++) {
+      const c = palette[p];
+      const dr = r - c.r;
+      const dg = g - c.g;
+      const db = b - c.b;
+      const da = a - c.a;
+      const d = dr * dr + dg * dg + db * db + da * da * 2;
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = p;
+        if (d === 0) break;
+      }
+    }
+    cache.set(qKey, bestIdx);
+    return bestIdx;
+  };
+
+  for (let y = 0; y < height; y++) {
+    const rowOff = y * scanlineSize;
+    rawScanlines[rowOff] = 0; // Filter type 0 (None)
+    for (let x = 0; x < width; x++) {
+      const pOff = (y * width + x) * 4;
+      rawScanlines[rowOff + 1 + x] = findNearest(
+        rgba[pOff],
+        rgba[pOff + 1],
+        rgba[pOff + 2],
+        rgba[pOff + 3],
+      );
+    }
+  }
+
+  // Build PNG chunks
+  const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+  const ihdr = new Uint8Array(13);
+  const ihdrDv = new DataView(ihdr.buffer);
+  ihdrDv.setUint32(0, width, false);
+  ihdrDv.setUint32(4, height, false);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 3; // indexed color (PLTE)
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+
+  const plte = new Uint8Array(palette.length * 3);
+  let hasAlpha = false;
+  for (let i = 0; i < palette.length; i++) {
+    plte[i * 3] = palette[i].r;
+    plte[i * 3 + 1] = palette[i].g;
+    plte[i * 3 + 2] = palette[i].b;
+    if (palette[i].a < 255) hasAlpha = true;
+  }
+
+  const trns = hasAlpha
+    ? Uint8Array.from(palette.map((p) => p.a))
+    : null;
+
+  const compressedIdat = await deflateZlib(rawScanlines);
+  const chunks = [
+    sig,
+    makePngChunk('IHDR', ihdr),
+    makePngChunk('PLTE', plte),
+    ...(trns ? [makePngChunk('tRNS', trns)] : []),
+    makePngChunk('IDAT', compressedIdat),
+    makePngChunk('IEND', new Uint8Array(0)),
+  ];
+  const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+  const out = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const ch of chunks) {
+    out.set(ch, offset);
+    offset += ch.length;
+  }
+
+  const indexedBlob = new Blob([out], { type: 'image/png' });
+  // Only return indexed PNG if it's genuinely smaller (and pixel count reasonable)
+  return indexedBlob.size < rawBlob.size && pixelCount > 0 ? indexedBlob : rawBlob;
+}
+
+/**
+ * Inspects raw bytes for JPEG APP1 (EXIF/XMP) or PNG metadata chunks.
+ */
+export function inspectImageMetadataMarkers(bytes: Uint8Array): {
+  format: 'JPEG' | 'PNG' | 'Other';
+  markersFound: string[];
+} {
+  const markers = new Set<string>();
+
+  // JPEG SOI 0xFF 0xD8
+  if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let i = 2;
+    while (i + 3 < bytes.length) {
+      if (bytes[i] !== 0xff) break;
+      const marker = bytes[i + 1];
+      if (marker === 0xda || marker === 0xd9) break; // SOS or EOI
+      if (marker === 0x00 || (marker >= 0xd0 && marker <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      const segLen = (bytes[i + 2] << 8) | bytes[i + 3];
+      if (marker === 0xe1) {
+        const header = String.fromCharCode(
+          ...bytes.slice(i + 4, Math.min(bytes.length, i + 10)),
+        );
+        if (header.startsWith('Exif')) markers.add('EXIF (Camera / GPS)');
+        else if (header.startsWith('http://ns.adobe.com/xap')) markers.add('XMP');
+        else markers.add('APP1');
+      } else if (marker === 0xed) {
+        markers.add('IPTC / Photoshop');
+      } else if (marker === 0xfe) {
+        markers.add('JPEG Comment');
+      }
+      if (segLen < 2) break;
+      i += 2 + segLen;
+    }
+    return { format: 'JPEG', markersFound: Array.from(markers) };
+  }
+
+  // PNG signature
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47
+  ) {
+    let i = 8;
+    while (i + 8 < bytes.length) {
+      const len =
+        ((bytes[i] << 24) |
+          (bytes[i + 1] << 16) |
+          (bytes[i + 2] << 8) |
+          bytes[i + 3]) >>>
+        0;
+      const type = String.fromCharCode(
+        bytes[i + 4],
+        bytes[i + 5],
+        bytes[i + 6],
+        bytes[i + 7],
+      );
+      if (type === 'eXIf') markers.add('PNG eXIf');
+      if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') {
+        markers.add(`PNG ${type}`);
+      }
+      if (type === 'IEND') break;
+      i += 12 + len;
+    }
+    return { format: 'PNG', markersFound: Array.from(markers) };
+  }
+
+  return { format: 'Other', markersFound: [] };
+}

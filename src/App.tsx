@@ -1,0 +1,1251 @@
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Lock,
+  Menu,
+  Moon,
+  Search,
+  Sparkles,
+  Star,
+  Sun,
+  X,
+} from 'lucide-react';
+import { CommandPalette } from './components/CommandPalette';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AppRoute, Footer } from './components/Footer';
+import {
+  MobilePwaInstallUi,
+  useMobilePwaInstall,
+} from './components/MobilePwaInstall';
+import { MobileSidebarDrawer } from './components/MobileSidebarDrawer';
+import { CategoryBadgeIcon, ToolIcon } from './components/ToolIcon';
+import { ToolSeoSection } from './components/ToolSeoSection';
+import { AboutPage } from './pages/AboutPage';
+import {
+  ContactPage,
+  FounderPage,
+  GrawityPage,
+  GuidesPage,
+  SecurityPage,
+  TermsPage,
+} from './pages/EntityAndTrustPages';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { Seo } from './seo/Seo';
+import {
+  onSpaAnchorClick,
+  parsePathToRoute,
+  routeToPath,
+  routeToSeoKey,
+} from './seo/routes';
+import {
+  CATEGORY_SECTIONS,
+  TOOL_CATALOG,
+  ToolCategory,
+  ToolDefinition,
+  ToolId,
+} from './types/tools';
+
+const MergePdfTool = lazy(() =>
+  import('./tools/MergePdfTool').then((m) => ({ default: m.MergePdfTool })),
+);
+const SplitPdfTool = lazy(() =>
+  import('./tools/SplitPdfTool').then((m) => ({ default: m.SplitPdfTool })),
+);
+const CompressPdfTool = lazy(() =>
+  import('./tools/CompressPdfTool').then((m) => ({ default: m.CompressPdfTool })),
+);
+const OrganizePdfTool = lazy(() =>
+  import('./tools/OrganizePdfTool').then((m) => ({ default: m.OrganizePdfTool })),
+);
+const PdfToImageTool = lazy(() =>
+  import('./tools/PdfToImageTool').then((m) => ({ default: m.PdfToImageTool })),
+);
+const ImagesToPdfTool = lazy(() =>
+  import('./tools/ImagesToPdfTool').then((m) => ({ default: m.ImagesToPdfTool })),
+);
+const SignPdfTool = lazy(() =>
+  import('./tools/SignPdfTool').then((m) => ({ default: m.SignPdfTool })),
+);
+const WatermarkTool = lazy(() =>
+  import('./tools/WatermarkTool').then((m) => ({ default: m.WatermarkTool })),
+);
+const MetadataTool = lazy(() =>
+  import('./tools/MetadataTool').then((m) => ({ default: m.MetadataTool })),
+);
+const ImageStudioTool = lazy(() =>
+  import('./tools/ImageStudioTool').then((m) => ({ default: m.ImageStudioTool })),
+);
+const ExactKbImageTool = lazy(() =>
+  import('./tools/ExactKbImageTool').then((m) => ({ default: m.ExactKbImageTool })),
+);
+const ImageCropperTool = lazy(() =>
+  import('./tools/ImageCropperTool').then((m) => ({ default: m.ImageCropperTool })),
+);
+const ImageExifCleanerTool = lazy(() =>
+  import('./tools/ImageExifCleanerTool').then((m) => ({
+    default: m.ImageExifCleanerTool,
+  })),
+);
+const ImageBase64ColorTool = lazy(() =>
+  import('./tools/ImageBase64ColorTool').then((m) => ({
+    default: m.ImageBase64ColorTool,
+  })),
+);
+const JsonToolkitTool = lazy(() =>
+  import('./tools/JsonToolkitTool').then((m) => ({ default: m.JsonToolkitTool })),
+);
+const JwtDecoderTool = lazy(() =>
+  import('./tools/JwtDecoderTool').then((m) => ({ default: m.JwtDecoderTool })),
+);
+const Base64UrlTool = lazy(() =>
+  import('./tools/Base64UrlTool').then((m) => ({ default: m.Base64UrlTool })),
+);
+const RegexTesterTool = lazy(() =>
+  import('./tools/RegexTesterTool').then((m) => ({ default: m.RegexTesterTool })),
+);
+const TextDiffTool = lazy(() =>
+  import('./tools/TextDiffTool').then((m) => ({ default: m.TextDiffTool })),
+);
+const HashUuidTool = lazy(() =>
+  import('./tools/HashUuidTool').then((m) => ({ default: m.HashUuidTool })),
+);
+const TimestampConverterTool = lazy(() =>
+  import('./tools/TimestampConverterTool').then((m) => ({
+    default: m.TimestampConverterTool,
+  })),
+);
+const CodeFormatterTool = lazy(() =>
+  import('./tools/CodeFormatterTool').then((m) => ({
+    default: m.CodeFormatterTool,
+  })),
+);
+const WordCounterTool = lazy(() =>
+  import('./tools/WordCounterTool').then((m) => ({ default: m.WordCounterTool })),
+);
+const CaseSlugTool = lazy(() =>
+  import('./tools/CaseSlugTool').then((m) => ({ default: m.CaseSlugTool })),
+);
+const TextCleanerTool = lazy(() =>
+  import('./tools/TextCleanerTool').then((m) => ({ default: m.TextCleanerTool })),
+);
+const MarkdownPreviewTool = lazy(() =>
+  import('./tools/MarkdownPreviewTool').then((m) => ({
+    default: m.MarkdownPreviewTool,
+  })),
+);
+const ZipToolkitTool = lazy(() =>
+  import('./tools/ZipToolkitTool').then((m) => ({ default: m.ZipToolkitTool })),
+);
+const CsvJsonTool = lazy(() =>
+  import('./tools/CsvJsonTool').then((m) => ({ default: m.CsvJsonTool })),
+);
+const PasswordToolkitTool = lazy(() =>
+  import('./tools/PasswordToolkitTool').then((m) => ({
+    default: m.PasswordToolkitTool,
+  })),
+);
+const TextRedactorTool = lazy(() =>
+  import('./tools/TextRedactorTool').then((m) => ({
+    default: m.TextRedactorTool,
+  })),
+);
+const FinanceCalcTool = lazy(() =>
+  import('./tools/FinanceCalcTool').then((m) => ({
+    default: m.FinanceCalcTool,
+  })),
+);
+const UtilityCalcTool = lazy(() =>
+  import('./tools/UtilityCalcTool').then((m) => ({
+    default: m.UtilityCalcTool,
+  })),
+);
+const ImageWatermarkBlurTool = lazy(() =>
+  import('./tools/ImageWatermarkBlurTool').then((m) => ({
+    default: m.ImageWatermarkBlurTool,
+  })),
+);
+const FileInspectorRenameTool = lazy(() =>
+  import('./tools/FileInspectorRenameTool').then((m) => ({
+    default: m.FileInspectorRenameTool,
+  })),
+);
+const AesFileVaultTool = lazy(() =>
+  import('./tools/AesFileVaultTool').then((m) => ({
+    default: m.AesFileVaultTool,
+  })),
+);
+const InvoiceGeneratorTool = lazy(() =>
+  import('./tools/InvoiceGeneratorTool').then((m) => ({
+    default: m.InvoiceGeneratorTool,
+  })),
+);
+const PomodoroNotesTool = lazy(() =>
+  import('./tools/PomodoroNotesTool').then((m) => ({
+    default: m.PomodoroNotesTool,
+  })),
+);
+const ExpenseSplitterTool = lazy(() =>
+  import('./tools/ExpenseSplitterTool').then((m) => ({
+    default: m.ExpenseSplitterTool,
+  })),
+);
+
+const THEME_KEY = 'bitsflow-theme';
+const RECENT_TOOLS_KEY = 'bitsflow-recent-tools';
+const FAVORITE_TOOLS_KEY = 'bitsflow-favorite-tools';
+
+function loadInitialTheme(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    return saved === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function loadStoredToolIds(storageKey: string, limit: number): ToolId[] {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const validIds = new Set(TOOL_CATALOG.map((t) => t.id));
+    return parsed.filter((id): id is ToolId => validIds.has(id)).slice(0, limit);
+  } catch {
+    return [];
+  }
+}
+
+export function App() {
+  const pwa = useMobilePwaInstall();
+  const [route, setRouteState] = useState<AppRoute>(() =>
+    parsePathToRoute(window.location.pathname),
+  );
+  const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme);
+  const [homeQuery, setHomeQuery] = useState('');
+  const [dirQuery, setDirQuery] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const [recentIds, setRecentIds] = useState<ToolId[]>(() =>
+    loadStoredToolIds(RECENT_TOOLS_KEY, 4),
+  );
+  const [favoriteIds, setFavoriteIds] = useState<ToolId[]>(() =>
+    loadStoredToolIds(FAVORITE_TOOLS_KEY, 12),
+  );
+
+  const navigate = (nextRoute: AppRoute, options?: { replace?: boolean }) => {
+    setRouteState(nextRoute);
+    setCategoriesOpen(false);
+    setMobileMenuOpen(false);
+    if (nextRoute.kind === 'directory') {
+      setDirQuery('');
+    }
+    const targetPath = routeToPath(nextRoute);
+    if (window.location.pathname !== targetPath) {
+      if (options?.replace) {
+        window.history.replaceState(null, '', targetPath);
+      } else {
+        window.history.pushState(null, '', targetPath);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteState(parsePathToRoute(window.location.pathname));
+      setCategoriesOpen(false);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Storage may be disabled in private browsing
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setCategoriesOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setCategoriesOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('mousedown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mousedown', onPointerDown);
+    };
+  }, []);
+
+  const openTool = (toolId: ToolId) => {
+    navigate({ kind: 'tool', toolId });
+    setRecentIds((prev) => {
+      const next = [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 4);
+      try {
+        localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleFavorite = (toolId: ToolId) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(toolId)
+        ? prev.filter((id) => id !== toolId)
+        : [toolId, ...prev].slice(0, 12);
+      try {
+        localStorage.setItem(FAVORITE_TOOLS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<ToolCategory, number> = {
+      all: TOOL_CATALOG.length,
+      pdf: 0,
+      image: 0,
+      developer: 0,
+      text: 0,
+      files: 0,
+      security: 0,
+      calculators: 0,
+      productivity: 0,
+    };
+    for (const tool of TOOL_CATALOG) {
+      counts[tool.category]++;
+    }
+    return counts;
+  }, []);
+
+  const filterTools = (list: ToolDefinition[], qRaw: string) => {
+    const q = qRaw.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (tool) =>
+        tool.name.toLowerCase().includes(q) ||
+        tool.shortDesc.toLowerCase().includes(q) ||
+        tool.metaTag.toLowerCase().includes(q) ||
+        tool.keywords.some((k) => k.includes(q)),
+    );
+  };
+
+  const homeMatches = useMemo(
+    () => (homeQuery.trim() ? filterTools(TOOL_CATALOG, homeQuery) : []),
+    [homeQuery],
+  );
+
+  const dirFilter: ToolCategory =
+    route.kind === 'directory' ? route.filter : 'all';
+
+  const dirTools = useMemo(() => {
+    const scoped =
+      dirFilter === 'all'
+        ? TOOL_CATALOG
+        : TOOL_CATALOG.filter((t) => t.category === dirFilter);
+    return filterTools(scoped, dirQuery);
+  }, [dirFilter, dirQuery]);
+
+  const popularTools = useMemo(
+    () => TOOL_CATALOG.filter((t) => t.popular),
+    [],
+  );
+
+  const favoriteTools = useMemo(
+    () =>
+      favoriteIds
+        .map((id) => TOOL_CATALOG.find((t) => t.id === id))
+        .filter((t): t is ToolDefinition => Boolean(t)),
+    [favoriteIds],
+  );
+
+  const recentTools = useMemo(
+    () =>
+      recentIds
+        .map((id) => TOOL_CATALOG.find((t) => t.id === id))
+        .filter((t): t is ToolDefinition => Boolean(t)),
+    [recentIds],
+  );
+
+  const renderToolCard = (tool: ToolDefinition) => {
+    const isFav = favoriteIds.includes(tool.id);
+    const toolRoute: AppRoute = { kind: 'tool', toolId: tool.id };
+    const toolHref = routeToPath(toolRoute);
+    return (
+      <article
+        key={tool.id}
+        className="group relative flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition hover:border-[#5146E5]/70 hover:shadow-sm dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+              <ToolIcon toolId={tool.id} size={20} />
+            </div>
+            <div className="relative z-10 flex items-center gap-1.5">
+              <span className="text-[11.5px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                {tool.metaTag}
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(tool.id);
+                }}
+                title={isFav ? 'Remove from favorites' : 'Pin to favorites'}
+                aria-label={isFav ? `Unpin ${tool.name}` : `Pin ${tool.name}`}
+                className={`rounded-md p-1 transition ${
+                  isFav
+                    ? 'text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                    : 'text-[#9CA3AF] opacity-70 hover:bg-[#F7F8FA] hover:text-[#172033] group-hover:opacity-100 dark:hover:bg-[#1A2234] dark:hover:text-white'
+                }`}
+              >
+                <Star size={14} className={isFav ? 'fill-current' : ''} />
+              </button>
+            </div>
+          </div>
+
+          <h3 className="font-heading mt-4 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+            <a
+              href={toolHref}
+              onClick={(e) => onSpaAnchorClick(e, toolRoute, navigate)}
+              className="after:absolute after:inset-0 after:content-[''] focus:outline-none"
+            >
+              {tool.name}
+            </a>
+          </h3>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+            {tool.shortDesc}
+          </p>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[13px] font-medium text-[#5146E5] dark:border-[#253045] dark:text-[#818CF8]">
+          <span>Open tool</span>
+          <ArrowRight
+            size={15}
+            className="transition-transform group-hover:translate-x-0.5"
+          />
+        </div>
+      </article>
+    );
+  };
+
+  const renderToolWorkspace = (toolId: ToolId) => {
+    const toolMeta = TOOL_CATALOG.find((t) => t.id === toolId);
+    const goBackToCategory = () =>
+      navigate({ kind: 'directory', filter: toolMeta?.category ?? 'all' });
+    const isFav = favoriteIds.includes(toolId);
+
+    const renderComponent = () => {
+      switch (toolId) {
+        case 'merge':
+          return <MergePdfTool onBack={goBackToCategory} />;
+        case 'split':
+          return <SplitPdfTool onBack={goBackToCategory} />;
+        case 'compress':
+          return <CompressPdfTool onBack={goBackToCategory} />;
+        case 'organize':
+          return <OrganizePdfTool onBack={goBackToCategory} />;
+        case 'pdf-to-img':
+          return <PdfToImageTool onBack={goBackToCategory} />;
+        case 'img-to-pdf':
+          return <ImagesToPdfTool onBack={goBackToCategory} />;
+        case 'sign':
+          return <SignPdfTool onBack={goBackToCategory} />;
+        case 'watermark':
+          return <WatermarkTool onBack={goBackToCategory} />;
+        case 'metadata':
+          return <MetadataTool onBack={goBackToCategory} />;
+        case 'image-studio':
+          return <ImageStudioTool onBack={goBackToCategory} />;
+        case 'exact-kb-image':
+          return <ExactKbImageTool onBack={goBackToCategory} />;
+        case 'image-cropper':
+          return <ImageCropperTool onBack={goBackToCategory} />;
+        case 'image-exif-cleaner':
+          return <ImageExifCleanerTool onBack={goBackToCategory} />;
+        case 'image-to-base64':
+          return <ImageBase64ColorTool onBack={goBackToCategory} />;
+        case 'json-toolkit':
+          return <JsonToolkitTool onBack={goBackToCategory} />;
+        case 'jwt-decoder':
+          return <JwtDecoderTool onBack={goBackToCategory} />;
+        case 'base64-url':
+          return <Base64UrlTool onBack={goBackToCategory} />;
+        case 'regex-tester':
+          return <RegexTesterTool onBack={goBackToCategory} />;
+        case 'text-diff':
+          return <TextDiffTool onBack={goBackToCategory} />;
+        case 'hash-uuid':
+          return <HashUuidTool onBack={goBackToCategory} />;
+        case 'timestamp-converter':
+          return <TimestampConverterTool onBack={goBackToCategory} />;
+        case 'code-formatter':
+          return <CodeFormatterTool onBack={goBackToCategory} />;
+        case 'word-counter':
+          return <WordCounterTool onBack={goBackToCategory} />;
+        case 'case-slug':
+          return <CaseSlugTool onBack={goBackToCategory} />;
+        case 'text-cleaner':
+          return <TextCleanerTool onBack={goBackToCategory} />;
+        case 'markdown-preview':
+          return <MarkdownPreviewTool onBack={goBackToCategory} />;
+        case 'zip-toolkit':
+          return <ZipToolkitTool onBack={goBackToCategory} />;
+        case 'csv-json':
+          return <CsvJsonTool onBack={goBackToCategory} />;
+        case 'password-toolkit':
+          return <PasswordToolkitTool onBack={goBackToCategory} />;
+        case 'text-redactor':
+          return <TextRedactorTool onBack={goBackToCategory} />;
+        case 'finance-calc':
+          return <FinanceCalcTool onBack={goBackToCategory} />;
+        case 'utility-calc':
+          return <UtilityCalcTool onBack={goBackToCategory} />;
+        case 'image-watermark-blur':
+          return <ImageWatermarkBlurTool onBack={goBackToCategory} />;
+        case 'file-inspector-rename':
+          return <FileInspectorRenameTool onBack={goBackToCategory} />;
+        case 'aes-file-vault':
+          return <AesFileVaultTool onBack={goBackToCategory} />;
+        case 'invoice-generator':
+          return <InvoiceGeneratorTool onBack={goBackToCategory} />;
+        case 'pomodoro-notes':
+          return <PomodoroNotesTool onBack={goBackToCategory} />;
+        case 'expense-splitter':
+          return <ExpenseSplitterTool onBack={goBackToCategory} />;
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <div>
+        <div className="mb-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => toggleFavorite(toolId)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[12px] font-medium transition ${
+              isFav
+                ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50'
+                : 'border-[#E5E7EB] bg-white text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+            }`}
+          >
+            <Star size={13} className={isFav ? 'fill-current' : ''} />
+            {isFav ? 'Pinned to favorites' : 'Pin tool'}
+          </button>
+        </div>
+        <ErrorBoundary
+          resetKey={toolId}
+          onResetHome={() => navigate({ kind: 'home' })}
+        >
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center text-[13px] text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+                Loading workspace...
+              </div>
+            }
+          >
+            {renderComponent()}
+          </Suspense>
+        </ErrorBoundary>
+        {toolMeta && <ToolSeoSection tool={toolMeta} onNavigate={navigate} />}
+      </div>
+    );
+  };
+
+  const activeCategoryMeta =
+    dirFilter !== 'all'
+      ? CATEGORY_SECTIONS.find((c) => c.id === dirFilter)
+      : null;
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Seo pageKey={routeToSeoKey(route)} />
+      {/* Clean Single-Row SaaS Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm dark:border-[#253045] dark:bg-[#111827]/95">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-6">
+            <a
+              href="/"
+              onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
+              className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap"
+            >
+              <img
+                src="/logo.png"
+                alt="BitsFlow"
+                className="h-9 w-9 shrink-0 object-contain"
+              />
+              <div className="flex items-baseline gap-2">
+                <span className="font-heading text-[18px] font-bold tracking-tight text-[#172033] dark:text-white">
+                  BitsFlow
+                </span>
+                <span className="hidden text-[12px] font-medium text-[#667085] xl:inline dark:text-[#9CA3AF]">
+                  by Grawity
+                </span>
+              </div>
+            </a>
+
+            <nav
+              aria-label="Primary navigation"
+              className="hidden shrink-0 items-center gap-1 whitespace-nowrap md:flex"
+            >
+              <a
+                href="/tools"
+                onClick={(e) =>
+                  onSpaAnchorClick(
+                    e,
+                    { kind: 'directory', filter: 'all' },
+                    navigate,
+                  )
+                }
+                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                  route.kind === 'directory' && dirFilter === 'all'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                }`}
+              >
+                All Tools
+              </a>
+
+              <div ref={dropdownRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={categoriesOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setCategoriesOpen((o) => !o)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                    (route.kind === 'directory' && dirFilter !== 'all') ||
+                    categoriesOpen
+                      ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
+                      : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                  }`}
+                >
+                  <span>
+                    {activeCategoryMeta
+                      ? activeCategoryMeta.label
+                      : 'Categories'}
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform ${categoriesOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                {categoriesOpen && (
+                  <div
+                    role="menu"
+                    className="absolute left-0 mt-2 w-72 rounded-xl border border-[#E5E7EB] bg-white p-2 shadow-xl dark:border-[#253045] dark:bg-[#111827]"
+                  >
+                    {CATEGORY_SECTIONS.map((sec) => {
+                      const active =
+                        route.kind === 'directory' && dirFilter === sec.id;
+                      const catRoute: AppRoute = {
+                        kind: 'directory',
+                        filter: sec.id,
+                      };
+                      return (
+                        <a
+                          key={sec.id}
+                          role="menuitem"
+                          href={routeToPath(catRoute)}
+                          onClick={(e) =>
+                            onSpaAnchorClick(e, catRoute, navigate)
+                          }
+                          className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] transition ${
+                            active
+                              ? 'bg-[#5146E5]/10 font-semibold text-[#5146E5] dark:bg-[#6366F1]/20 dark:text-[#818CF8]'
+                              : 'font-medium text-[#172033] hover:bg-[#F7F8FA] dark:text-[#E5E7EB] dark:hover:bg-[#1A2234]'
+                          }`}
+                        >
+                          <span>{sec.label}</span>
+                          <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-1.5 py-0.5 text-[11px] text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+                            {categoryCounts[sec.id]}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <a
+                href="/guides"
+                onClick={(e) =>
+                  onSpaAnchorClick(e, { kind: 'guides' }, navigate)
+                }
+                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                  route.kind === 'guides'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                }`}
+              >
+                Guides
+              </a>
+
+              <a
+                href="/privacy"
+                onClick={(e) =>
+                  onSpaAnchorClick(e, { kind: 'privacy' }, navigate)
+                }
+                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                  route.kind === 'privacy'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                }`}
+              >
+                Privacy
+              </a>
+
+              <a
+                href="/about"
+                onClick={(e) =>
+                  onSpaAnchorClick(e, { kind: 'about' }, navigate)
+                }
+                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                  route.kind === 'about'
+                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1A2234] dark:text-[#818CF8]'
+                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:bg-[#1A2234] dark:hover:text-white'
+                }`}
+              >
+                About
+              </a>
+            </nav>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search tools (Ctrl+K)"
+              className="grid h-9 w-9 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:hidden dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+            >
+              <Search size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open tool search (Ctrl+K)"
+              className="hidden h-9 shrink-0 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 text-[13px] whitespace-nowrap text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:inline-flex dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+            >
+              <Search size={14} className="shrink-0" />
+              <span>Search</span>
+              <kbd className="rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+                Ctrl K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+            >
+              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+
+            <div className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-[12px] font-medium whitespace-nowrap text-[#15966A] lg:inline-flex dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#34D399]">
+              <Lock size={13} className="shrink-0" />
+              <span>100% Local</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] md:hidden dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white"
+            >
+              <Menu size={18} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6">
+        {route.kind === 'tool' ? (
+          renderToolWorkspace(route.toolId)
+        ) : route.kind === 'privacy' ? (
+          <PrivacyPage onBack={() => navigate({ kind: 'home' })} />
+        ) : route.kind === 'about' ? (
+          <AboutPage
+            onBack={() => navigate({ kind: 'home' })}
+            onOpenPrivacy={() => navigate({ kind: 'privacy' })}
+            onNavigate={(nextRoute) => navigate(nextRoute)}
+          />
+        ) : route.kind === 'about-grawity' ? (
+          <GrawityPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'founder' ? (
+          <FounderPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'security' ? (
+          <SecurityPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'terms' ? (
+          <TermsPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'contact' ? (
+          <ContactPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'guides' ? (
+          <GuidesPage onNavigate={(nextRoute) => navigate(nextRoute)} />
+        ) : route.kind === 'directory' ? (
+          /* Dedicated Category Page (/tools/<slug>) OR Full All Tools Directory (/tools) */
+          <>
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#9CA3AF]"
+            >
+              <a
+                href="/"
+                onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
+                className="font-medium text-[#172033] transition hover:text-[#5146E5] dark:text-[#E5E7EB] dark:hover:text-[#818CF8]"
+              >
+                All categories
+              </a>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span className="font-medium text-[#5146E5] dark:text-[#818CF8]">
+                {activeCategoryMeta ? activeCategoryMeta.label : 'All Tools'}
+              </span>
+            </nav>
+
+            <section className="mb-7 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#253045] dark:bg-[#111827]">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <h1 className="font-heading text-[26px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
+                    {activeCategoryMeta
+                      ? activeCategoryMeta.title
+                      : `All Tools (${TOOL_CATALOG.length})`}
+                  </h1>
+                  <p className="mt-1.5 max-w-2xl text-[14px] text-[#667085] dark:text-[#9CA3AF]">
+                    {activeCategoryMeta
+                      ? activeCategoryMeta.subtitle
+                      : 'Browse every local-processing PDF, image, developer, text, file, security, calculator, and productivity tool.'}
+                  </p>
+                </div>
+
+                <div className="relative w-full lg:max-w-sm">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#9CA3AF]"
+                  />
+                  <input
+                    type="text"
+                    value={dirQuery}
+                    onChange={(e) => setDirQuery(e.target.value)}
+                    placeholder={
+                      activeCategoryMeta
+                        ? `Search ${activeCategoryMeta.label.toLowerCase()}...`
+                        : 'Search all tools...'
+                    }
+                    aria-label="Filter tools in directory"
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-4 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-[#818CF8] dark:focus:bg-[#0B1120] dark:focus:ring-[#818CF8]/25"
+                  />
+                </div>
+              </div>
+
+              {/* Filter pills work in-place on /tools without forcing navigation */}
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E5E7EB] pt-4 dark:border-[#253045]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({ kind: 'directory', filter: 'all' })
+                  }
+                  className={`tabular-meta rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
+                    dirFilter === 'all'
+                      ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
+                      : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white'
+                  }`}
+                >
+                  All ({categoryCounts.all})
+                </button>
+                {CATEGORY_SECTIONS.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() =>
+                      navigate({ kind: 'directory', filter: sec.id })
+                    }
+                    className={`tabular-meta rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition ${
+                      dirFilter === sec.id
+                        ? 'bg-[#111827] text-white dark:bg-[#5146E5]'
+                        : 'border border-[#E5E7EB] bg-white text-[#667085] hover:text-[#172033] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF] dark:hover:border-[#475569] dark:hover:bg-[#161F33] dark:hover:text-white'
+                    }`}
+                  >
+                    {sec.label} ({categoryCounts[sec.id]})
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {dirTools.length === 0 ? (
+              <div className="rounded-xl border border-[#E5E7EB] bg-white p-10 text-center dark:border-[#253045] dark:bg-[#111827]">
+                <p className="text-[14px] font-medium text-[#172033] dark:text-white">
+                  No tools match &ldquo;{dirQuery}&rdquo;.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setDirQuery('')}
+                  className="mt-3 rounded-lg border border-[#E5E7EB] px-3.5 py-1.5 text-[13px] font-medium text-[#5146E5] transition hover:bg-[#F7F8FA] dark:border-[#253045] dark:text-[#818CF8] dark:hover:bg-[#1A2234]"
+                >
+                  Clear search
+                </button>
+              </div>
+            ) : dirFilter !== 'all' ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {dirTools.map(renderToolCard)}
+              </div>
+            ) : (
+              <div className="space-y-9">
+                {CATEGORY_SECTIONS.map((section) => {
+                  const sectionTools = dirTools.filter(
+                    (t) => t.category === section.id,
+                  );
+                  if (!sectionTools.length) return null;
+                  return (
+                    <section key={section.id}>
+                      <div className="mb-3.5 flex items-baseline justify-between gap-2">
+                        <div>
+                          <h2 className="font-heading text-[18px] font-semibold text-[#172033] dark:text-white">
+                            {section.title}
+                          </h2>
+                          <p className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                            {section.subtitle}
+                          </p>
+                        </div>
+                        <span className="tabular-meta hidden text-[12px] font-medium text-[#667085] sm:inline dark:text-[#9CA3AF]">
+                          {sectionTools.length} tools
+                        </span>
+                      </div>
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {sectionTools.map(renderToolCard)}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        ) : (
+          /* Clean, Short Category-First Discovery Homepage (/) */
+          <>
+            {/* 1. Compact Hero with Universal Search */}
+            <section className="mb-8 rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 dark:border-[#253045] dark:bg-[#111827]">
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-2xl">
+                  <div className="text-[12px] font-semibold uppercase tracking-wider text-[#5146E5] dark:text-[#818CF8]">
+                    BitsFlow · Free Browser Utilities
+                  </div>
+                  <h1 className="font-heading mt-2 text-[28px] font-bold leading-tight tracking-tight text-[#172033] sm:text-[36px] dark:text-white">
+                    What do you want to do today?
+                  </h1>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+                    Find the right tool for your task. Free, fast, and private
+                    — your files stay on your device.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-[12px] font-medium text-[#667085] dark:text-[#9CA3AF]">
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                    {TOOL_CATALOG.length} tools
+                  </span>
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                    100% client-side
+                  </span>
+                  <span className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-1.5 dark:border-[#253045] dark:bg-[#0B1120]">
+                    No sign-up
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-3 border-t border-[#E5E7EB] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#253045]">
+                <div className="relative flex-1 sm:max-w-lg">
+                  <Search
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#9CA3AF]"
+                  />
+                  <input
+                    type="text"
+                    value={homeQuery}
+                    onChange={(e) => setHomeQuery(e.target.value)}
+                    placeholder="Search for a tool (Merge PDF, JSON, Exact KB, GST)..."
+                    aria-label="Search for a tool"
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] py-2.5 pl-10 pr-16 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none focus-visible:outline-none dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-[#818CF8] dark:focus:bg-[#0B1120] dark:focus:ring-[#818CF8]/25"
+                  />
+                  {homeQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setHomeQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#667085] transition hover:text-[#172033] dark:text-[#9CA3AF] dark:hover:text-white"
+                    >
+                      <X size={14} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPaletteOpen(true)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#667085] transition hover:text-[#172033] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF] dark:hover:text-white"
+                    >
+                      Ctrl K
+                    </button>
+                  )}
+                </div>
+
+                <a
+                  href="/tools"
+                  onClick={(e) =>
+                    onSpaAnchorClick(
+                      e,
+                      { kind: 'directory', filter: 'all' },
+                      navigate,
+                    )
+                  }
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-4 py-2.5 text-[13px] font-semibold text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-white dark:hover:border-[#818CF8] dark:hover:bg-[#161F33] dark:hover:text-[#818CF8]"
+                >
+                  Browse all {TOOL_CATALOG.length} tools
+                  <ArrowRight size={14} />
+                </a>
+              </div>
+            </section>
+
+            {/* Instant Search Results when user types in hero search */}
+            {homeQuery.trim() ? (
+              <section className="mb-10">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-heading text-[17px] font-semibold text-[#172033] dark:text-white">
+                    Search results ({homeMatches.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setHomeQuery('')}
+                    className="text-[12.5px] font-medium text-[#5146E5] hover:underline dark:text-[#818CF8]"
+                  >
+                    Back to categories
+                  </button>
+                </div>
+                {homeMatches.length === 0 ? (
+                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-[13px] text-[#667085] dark:border-[#253045] dark:bg-[#111827] dark:text-[#9CA3AF]">
+                    No tools match &ldquo;{homeQuery}&rdquo;. Try searching by
+                    task like &ldquo;merge&rdquo;, &ldquo;compress&rdquo;, or
+                    &ldquo;json&rdquo;.
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {homeMatches.map(renderToolCard)}
+                  </div>
+                )}
+              </section>
+            ) : (
+              <>
+                {/* 2. Explore by Category Grid */}
+                <section className="mb-9">
+                  <div className="mb-3.5 flex items-baseline justify-between gap-2">
+                    <div>
+                      <h2 className="font-heading text-[18px] font-semibold text-[#172033] dark:text-white">
+                        Explore by category
+                      </h2>
+                      <p className="text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                        Choose a category to view focused tools for your task.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {CATEGORY_SECTIONS.map((cat) => {
+                      const catRoute: AppRoute = {
+                        kind: 'directory',
+                        filter: cat.id,
+                      };
+                      return (
+                        <a
+                          key={cat.id}
+                          href={routeToPath(catRoute)}
+                          onClick={(e) =>
+                            onSpaAnchorClick(e, catRoute, navigate)
+                          }
+                          className="group flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 text-left transition hover:border-[#5146E5]/70 hover:shadow-sm dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+                                <CategoryBadgeIcon categoryId={cat.id} />
+                              </div>
+                              <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#667085] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#9CA3AF]">
+                                {categoryCounts[cat.id]} tools
+                              </span>
+                            </div>
+                            <h3 className="font-heading mt-3.5 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+                              {cat.label}
+                            </h3>
+                            <p className="mt-1 text-[13px] text-[#667085] dark:text-[#9CA3AF]">
+                              {cat.shortSummary}
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-[#E5E7EB] pt-3 text-[12.5px] font-medium text-[#5146E5] dark:border-[#253045] dark:text-[#818CF8]">
+                            <span>Explore tools</span>
+                            <ArrowRight
+                              size={14}
+                              className="transition-transform group-hover:translate-x-0.5"
+                            />
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* 3. Popular Tools */}
+                <section className="mb-8">
+                  <div className="mb-3 flex items-center gap-2">
+                    <Sparkles
+                      size={16}
+                      className="text-[#5146E5] dark:text-[#818CF8]"
+                    />
+                    <h2 className="font-heading text-[17px] font-semibold text-[#172033] dark:text-white">
+                      Popular tools
+                    </h2>
+                  </div>
+
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    {popularTools.map((tool) => {
+                      const toolRoute: AppRoute = {
+                        kind: 'tool',
+                        toolId: tool.id,
+                      };
+                      return (
+                        <a
+                          key={tool.id}
+                          href={routeToPath(toolRoute)}
+                          onClick={(e) =>
+                            onSpaAnchorClick(e, toolRoute, navigate)
+                          }
+                          className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 hover:shadow-xs dark:border-[#253045] dark:bg-[#111827] dark:hover:border-[#6366F1] dark:hover:bg-[#151E31]"
+                        >
+                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#818CF8]">
+                            <ToolIcon toolId={tool.id} size={18} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[13.5px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+                              {tool.name}
+                            </div>
+                            <div className="truncate text-[11.5px] text-[#667085] dark:text-[#9CA3AF]">
+                              {tool.categoryLabel}
+                            </div>
+                          </div>
+                          <ArrowRight
+                            size={14}
+                            className="shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5 group-hover:text-[#5146E5] dark:group-hover:text-[#818CF8]"
+                          />
+                        </a>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                {/* 4. Favorites & Recently Used (only when available) */}
+                {(favoriteTools.length > 0 || recentTools.length > 0) && (
+                  <section className="rounded-xl border border-[#E5E7EB] bg-white p-5 dark:border-[#253045] dark:bg-[#111827]">
+                    <div className="space-y-3">
+                      {favoriteTools.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white">
+                            <Star
+                              size={13}
+                              className="fill-amber-400 text-amber-500"
+                            />
+                            Favorites:
+                          </span>
+                          {favoriteTools.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => openTool(t.id)}
+                              className="rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1 font-medium text-amber-900 transition hover:border-amber-400 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:border-amber-700"
+                            >
+                              {t.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {recentTools.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#667085] dark:text-[#9CA3AF]">
+                            <Clock size={13} />
+                            Recently used:
+                          </span>
+                          {recentTools.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => openTool(t.id)}
+                              className="rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-medium text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#253045] dark:bg-[#0B1120] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33] dark:hover:text-[#818CF8]"
+                            >
+                              {t.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </main>
+
+      <Footer onNavigate={(nextRoute) => navigate(nextRoute)} />
+
+      <MobileSidebarDrawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        route={route}
+        dirFilter={dirFilter}
+        categoryCounts={categoryCounts}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+        onOpenSearch={() => setPaletteOpen(true)}
+        onNavigate={(nextRoute) => navigate(nextRoute)}
+        pwa={pwa}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onSelectTool={openTool}
+      />
+
+      <MobilePwaInstallUi pwa={pwa} />
+    </div>
+  );
+}
+
+export default App;

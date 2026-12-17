@@ -1,0 +1,377 @@
+import React from 'react';
+import { ArrowRight, CheckCircle2, Info, ShieldCheck } from 'lucide-react';
+import {
+  AppRoute,
+  onSpaAnchorClick,
+  routeToPath,
+} from '../seo/routes';
+import { TOOL_CATALOG, ToolDefinition } from '../types/tools';
+import { WORKSPACE_LIMITS } from '../utils/limits';
+
+interface ToolSeoGuide {
+  steps: string[];
+  formatsAndLimits: string;
+  privacyNote: string;
+  faqs: { q: string; a: string }[];
+}
+
+function getToolGuide(tool: ToolDefinition): ToolSeoGuide {
+  switch (tool.category) {
+    case 'pdf': {
+      const specificCaveat =
+        tool.id === 'sign'
+          ? 'Sign PDF places a visual signature image onto your PDF pages; it does not attach a cryptographic PKI digital certificate.'
+          : tool.id === 'compress'
+            ? 'Smart Vector compression preserves crisp text where possible; heavily scanned image PDFs can also use calibrated DPI rendering presets.'
+            : 'Documents are read and written inside your browser memory using PDF.js and PDF-lib without uploading files to BitsFlow servers.';
+
+      return {
+        steps: [
+          `Select or drag your PDF document(s) into the ${tool.name} workspace.`,
+          'Configure page selection, ordering, or processing options and preview affected pages.',
+          'Run the operation and inspect the generated result preview.',
+          'Download your output file directly to your device.',
+        ],
+        formatsAndLimits: `Supports standard PDF documents up to ${WORKSPACE_LIMITS.MAX_BATCH_FILES} files per batch and ${Math.round(WORKSPACE_LIMITS.MAX_PDF_BYTES / (1024 * 1024))} MB per file (up to ${WORKSPACE_LIMITS.MAX_PDF_PAGES} pages per document). Password-protected PDFs must be unlocked before processing.`,
+        privacyNote: specificCaveat,
+        faqs: [
+          {
+            q: `Is BitsFlow ${tool.name} free to use?`,
+            a: 'Yes. BitsFlow provides this utility free of charge with no sign-up or daily watermark lock.',
+          },
+          {
+            q: `Are my PDF files uploaded during ${tool.name}?`,
+            a: 'No. PDF parsing, rendering, and export happen directly in your browser using client-side APIs.',
+          },
+        ],
+      };
+    }
+
+    case 'image':
+      return {
+        steps: [
+          `Drop PNG, JPG, WebP, GIF, BMP, or SVG files into ${tool.name}.`,
+          tool.id === 'exact-kb-image'
+            ? 'Choose a target file size preset (such as 20 KB, 50 KB, or 100 KB) or enter a custom KB ceiling.'
+            : 'Adjust target format, crop ratio, blur/redact boxes, or metadata options.',
+          'Compare dimensions, output file size, and visual quality in the live preview.',
+          'Download the processed image individually or as a ZIP archive.',
+        ],
+        formatsAndLimits: `Accepts common browser image formats up to ${WORKSPACE_LIMITS.MAX_BATCH_FILES} files (${Math.round(WORKSPACE_LIMITS.MAX_IMAGE_BYTES / (1024 * 1024))} MB max per image, max ${WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION}px edge). Processing uses the browser Canvas API and codecs locally.`,
+        privacyNote:
+          'Images stay on your device throughout resizing, compression, cropping, redaction, and EXIF cleanup.',
+        faqs: [
+          {
+            q: `Will ${tool.name} reduce visual quality unnecessarily?`,
+            a: 'BitsFlow previews live dimensions and byte savings before download so you can balance clarity against target file size.',
+          },
+          {
+            q: 'Are photos or signatures stored on BitsFlow servers?',
+            a: 'No. Image decoding and re-encoding happen strictly inside your browser tab.',
+          },
+        ],
+      };
+
+    case 'developer':
+      return {
+        steps: [
+          `Paste or load your sample input into ${tool.name}.`,
+          'Select formatting, encoding, pattern flags, or comparison mode.',
+          'Inspect syntax diagnostics, claims, diffs, or generated TypeScript/output immediately.',
+          'Copy the result directly to your clipboard.',
+        ],
+        formatsAndLimits:
+          'Processes text payloads, JSON objects, regex patterns, timestamps, and snippets instantaneously inside browser memory. Large multi-megabyte diffs may depend on device RAM.',
+        privacyNote:
+          tool.id === 'jwt-decoder'
+            ? 'JWT decoding parses Base64URL header and payload sections locally in your browser; decoding does NOT verify cryptographic signatures or issuer authenticity.'
+            : 'Code snippets, JSON payloads, and hashes stay on your device without server round-trips.',
+        faqs: [
+          {
+            q:
+              tool.id === 'jwt-decoder'
+                ? 'Does decoding a JWT verify its signature?'
+                : `Does ${tool.name} send source code to a backend?`,
+            a:
+              tool.id === 'jwt-decoder'
+                ? 'No. Always verify JWT signatures and claims on your trusted backend server before authorizing access.'
+                : 'No. Parsing, formatting, regex matching, and Web Crypto hashing run strictly locally in JavaScript.',
+          },
+          {
+            q: 'Can I use this tool offline once loaded?',
+            a: 'Yes. Once loaded (or installed on mobile as a PWA), local developer tools work without an active network call.',
+          },
+        ],
+      };
+
+    case 'text':
+      return {
+        steps: [
+          `Paste, type, or upload text content into ${tool.name}.`,
+          'Toggle cleanup, casing, deduplication, or live Markdown preview settings.',
+          'Review word metrics, cleaned output, or sanitized rendered HTML.',
+          'Copy the result or export it directly to your device.',
+        ],
+        formatsAndLimits:
+          'Operates in-memory on plain text and Markdown strings. Very large files above several megabytes can slow browser textareas depending on hardware.',
+        privacyNote:
+          'Text analysis and transformations run strictly locally without storing drafts on external servers.',
+        faqs: [
+          {
+            q: `Is ${tool.name} free without word limits?`,
+            a: 'Yes. You can process articles, lists, and Markdown notes free without account limits, subject only to your browser memory.',
+          },
+          {
+            q: 'Is Markdown preview HTML sanitized?',
+            a: 'Yes. Rendered Markdown output is sanitized before previewing or exporting as HTML.',
+          },
+        ],
+      };
+
+    case 'files':
+      return {
+        steps: [
+          `Drop files, ZIP archives, or CSV data into ${tool.name}.`,
+          'Review archive paths, SHA-256 checksums, rename patterns, or tabular CSV data.',
+          'Adjust export filenames or CSV/JSON mappings as needed.',
+          'Download extracted files, renamed ZIP bundles, or converted JSON/CSV files.',
+        ],
+        formatsAndLimits:
+          'ZIP extraction includes Zip-Slip path traversal guards and archive expansion caps so crafted paths cannot write outside safe filenames.',
+        privacyNote:
+          'Archive inspection, hashing, batch renaming, and CSV ↔ JSON parsing execute inside your browser.',
+        faqs: [
+          {
+            q: 'Does ZIP extraction protect against Zip-Slip paths?',
+            a: 'Yes. Archive entry paths are sanitized to strip parent directory traversal segments before preview or download.',
+          },
+          {
+            q: 'Does BitsFlow scan extracted files for malware?',
+            a: 'No. Browser utilities cannot act as antivirus scanners; always exercise caution with untrusted archives.',
+          },
+        ],
+      };
+
+    case 'security':
+      return {
+        steps: [
+          `Open ${tool.name} and enter sample text or load a file from your device.`,
+          'Configure passphrase, character rules, or redaction patterns carefully.',
+          'Inspect the encrypted bundle, entropy score, or redacted output before saving.',
+          'Download your processed output and store passphrases separately.',
+        ],
+        formatsAndLimits:
+          tool.id === 'aes-file-vault'
+            ? 'Uses PBKDF2 key derivation and authenticated AES-256-GCM encryption in the browser Web Crypto API (.bfenc format).'
+            : tool.id === 'password-toolkit'
+              ? 'Uses window.crypto.getRandomValues for password generation and heuristic entropy estimation locally.'
+              : 'Uses pattern matching to detect emails, phone numbers, IPv4 addresses, and custom terms.',
+        privacyNote:
+          tool.id === 'password-toolkit'
+            ? 'Avoid pasting passwords you actively use on real accounts into any website; test with generated or sample strings.'
+            : tool.id === 'text-redactor'
+              ? 'Automated pattern matching can miss context-dependent secrets. Always manually verify redacted output before sharing.'
+              : 'Encryption happens locally with no escrow or recovery server. Lost passphrases cannot be recovered.',
+        faqs: [
+          {
+            q:
+              tool.id === 'aes-file-vault'
+                ? 'Can BitsFlow recover a forgotten AES-256-GCM passphrase?'
+                : `Does ${tool.name} transmit sensitive text or secrets?`,
+            a:
+              tool.id === 'aes-file-vault'
+                ? 'No. Keys are derived locally from your passphrase inside the browser and never leave your device, so lost passphrases cannot be reset.'
+                : 'No. All encryption, entropy checks, and redaction runs stay strictly in your browser memory.',
+          },
+          {
+            q: 'Are automated redaction or strength tools a guarantee?',
+            a: 'No. Always review redacted documents manually and never rely solely on heuristic scores for security compliance.',
+          },
+        ],
+      };
+
+    case 'calculators':
+      return {
+        steps: [
+          `Select the mode in ${tool.name} (GST, EMI, SIP, % or Attendance, CGPA, Date, Units).`,
+          'Enter your principal, tax slab, lecture count, scale, or dates.',
+          'Review the instant breakdown tables and summary figures.',
+          'Reset or copy numbers directly for quotes, budgets, or planning.',
+        ],
+        formatsAndLimits:
+          'Calculations run synchronously in JavaScript using your entered rates and standard formulas. SIP and EMI projections use constant compounding assumptions.',
+        privacyNote:
+          'Financial, tax, and academic figures stay in your browser session and are not saved to BitsFlow servers.',
+        faqs: [
+          {
+            q: 'Are GST, EMI, and CGPA results official filings?',
+            a: 'No. Results depend on your inputs and standard formulas; always verify tax filings, loan schedules, or university scales against official rules.',
+          },
+          {
+            q: 'Which GST slabs and splits are supported?',
+            a: 'Standard Indian GST slabs (such as 5%, 12%, 18%, 28% and custom rates) with intra-state CGST + SGST vs inter-state IGST breakdown.',
+          },
+        ],
+      };
+
+    case 'productivity':
+      return {
+        steps: [
+          `Configure your invoice line items, focus session timers, notes, or group participants in ${tool.name}.`,
+          'Review live calculations, PDF invoice previews, or minimum settlement transfers.',
+          'Export your finished PDF invoice or download Markdown/JSON backups.',
+          'Keep local backups of important notes if clearing browser data.',
+        ],
+        formatsAndLimits:
+          tool.id === 'pomodoro-notes'
+            ? 'Notes and tasks autosave locally in your browser localStorage, which is cleared if you clear browser site data.'
+            : 'Generates structured invoices and expense settlements locally inside browser memory.',
+        privacyNote:
+          'Invoices, focus logs, notes, and expense lists stay in your browser—local storage is device-specific, not permanent cloud sync.',
+        faqs: [
+          {
+            q: 'Are my notes or invoices synced to a BitsFlow cloud account?',
+            a: 'No. Browser storage keeps local convenience data on your own device only; export .md, .json, or .pdf files for permanent copies.',
+          },
+          {
+            q: 'Is sign-up required to create a PDF invoice?',
+            a: 'No. You can fill details, preview A4 PDF pages, and download immediately for free.',
+          },
+        ],
+      };
+  }
+}
+
+interface ToolSeoSectionProps {
+  tool: ToolDefinition;
+  onNavigate: (route: AppRoute) => void;
+}
+
+export const ToolSeoSection: React.FC<ToolSeoSectionProps> = ({
+  tool,
+  onNavigate,
+}) => {
+  const guide = getToolGuide(tool);
+  const siblings = TOOL_CATALOG.filter(
+    (t) => t.category === tool.category && t.id !== tool.id,
+  ).slice(0, 4);
+
+  return (
+    <section
+      aria-label={`About ${tool.name}`}
+      className="mt-8 space-y-6 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#253045] dark:bg-[#111827]"
+    >
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <h2 className="font-heading text-[17px] font-bold text-[#172033] dark:text-white">
+            How to use {tool.name}
+          </h2>
+          <ol className="mt-3 space-y-2 text-[13.5px] text-[#667085] dark:text-[#9CA3AF]">
+            {guide.steps.map((step, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="tabular-meta mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#5146E5]/10 text-[11px] font-bold text-[#5146E5] dark:bg-[#6366F1]/20 dark:text-[#818CF8]">
+                  {i + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
+              <Info size={15} className="text-[#5146E5] dark:text-[#818CF8]" />
+              Supported Formats &amp; Limits
+            </div>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+              {guide.formatsAndLimits}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]">
+            <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
+              <ShieldCheck size={15} className="text-[#15966A]" />
+              Local Processing &amp; Accuracy Note
+            </div>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+              {guide.privacyNote}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
+        <h2 className="font-heading text-[16px] font-bold text-[#172033] dark:text-white">
+          Frequently Asked Questions
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {guide.faqs.map((faq) => (
+            <div
+              key={faq.q}
+              className="rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#253045] dark:bg-[#0B1120]"
+            >
+              <h3 className="flex items-start gap-2 text-[13.5px] font-semibold text-[#172033] dark:text-white">
+                <CheckCircle2
+                  size={15}
+                  className="mt-0.5 shrink-0 text-[#5146E5] dark:text-[#818CF8]"
+                />
+                <span>{faq.q}</span>
+              </h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#9CA3AF]">
+                {faq.a}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {siblings.length > 0 && (
+        <div className="border-t border-[#E5E7EB] pt-5 dark:border-[#253045]">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-[15px] font-bold text-[#172033] dark:text-white">
+              Related {tool.categoryLabel}
+            </h2>
+            <a
+              href={routeToPath({
+                kind: 'directory',
+                filter: tool.category,
+              })}
+              onClick={(e) =>
+                onSpaAnchorClick(
+                  e,
+                  { kind: 'directory', filter: tool.category },
+                  onNavigate,
+                )
+              }
+              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#5146E5] transition hover:underline dark:text-[#818CF8]"
+            >
+              All {tool.categoryLabel}
+              <ArrowRight size={13} />
+            </a>
+          </div>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {siblings.map((rel) => {
+              const relRoute: AppRoute = { kind: 'tool', toolId: rel.id };
+              return (
+                <a
+                  key={rel.id}
+                  href={routeToPath(relRoute)}
+                  onClick={(e) => onSpaAnchorClick(e, relRoute, onNavigate)}
+                  className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 text-left transition hover:border-[#5146E5] hover:bg-white dark:border-[#253045] dark:bg-[#0B1120] dark:hover:border-[#818CF8] dark:hover:bg-[#161F33]"
+                >
+                  <div className="text-[13.5px] font-semibold text-[#172033] dark:text-white">
+                    {rel.name}
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 text-[12px] text-[#667085] dark:text-[#9CA3AF]">
+                    {rel.shortDesc}
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};
