@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronDown,
   ChevronRight,
@@ -11,8 +12,10 @@ import {
   Sparkles,
   Star,
   Sun,
+  WifiOff,
   X,
 } from 'lucide-react';
+import { AppBottomNav } from './components/AppBottomNav';
 import { CommandPalette } from './components/CommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRoute, Footer } from './components/Footer';
@@ -23,6 +26,7 @@ import {
 import { MobileSidebarDrawer } from './components/MobileSidebarDrawer';
 import { CategoryBadgeIcon, ToolIcon } from './components/ToolIcon';
 import { ToolSeoSection } from './components/ToolSeoSection';
+import { useOnlineStatus } from './utils/offlineStatus';
 import { AboutPage } from './pages/AboutPage';
 import {
   ContactPage,
@@ -234,6 +238,34 @@ function loadStoredToolIds(storageKey: string, limit: number): ToolId[] {
 
 export function App() {
   const pwa = useMobilePwaInstall();
+  const isOnline = useOnlineStatus();
+  const [appPreviewOverride] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('app') === '1') {
+      try {
+        sessionStorage.setItem('bitsflow-app-mode', '1');
+      } catch {
+        // Ignore storage errors
+      }
+      return true;
+    }
+    if (params.get('app') === '0') {
+      try {
+        sessionStorage.removeItem('bitsflow-app-mode');
+      } catch {
+        // Ignore storage errors
+      }
+      return false;
+    }
+    try {
+      return sessionStorage.getItem('bitsflow-app-mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const isAppMode = pwa.isStandalone || appPreviewOverride;
+
   const [route, setRouteState] = useState<AppRoute>(() =>
     parsePathToRoute(window.location.pathname),
   );
@@ -288,6 +320,10 @@ export function App() {
       // Storage may be disabled in private browsing
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('bf-app-mode', isAppMode);
+  }, [isAppMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -602,7 +638,9 @@ export function App() {
             {renderComponent()}
           </Suspense>
         </ErrorBoundary>
-        {toolMeta && <ToolSeoSection tool={toolMeta} onNavigate={navigate} />}
+        {!isAppMode && toolMeta && (
+          <ToolSeoSection tool={toolMeta} onNavigate={navigate} />
+        )}
       </div>
     );
   };
@@ -612,32 +650,83 @@ export function App() {
       ? CATEGORY_SECTIONS.find((c) => c.id === dirFilter)
       : null;
 
+  const activeToolMeta =
+    route.kind === 'tool'
+      ? TOOL_CATALOG.find((t) => t.id === route.toolId)
+      : null;
+
+  const appQuickTools = useMemo(() => {
+    const ids: ToolId[] = [
+      'document-scanner',
+      'merge',
+      'exact-kb-image',
+      'qr-toolkit',
+    ];
+    return ids
+      .map((id) => TOOL_CATALOG.find((t) => t.id === id))
+      .filter((t): t is ToolDefinition => Boolean(t));
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col">
       <Seo pageKey={routeToSeoKey(route)} />
-      {/* Clean Single-Row SaaS Top Navigation */}
+      {/* Top Bar: Website Header in browser, Compact Native App Bar when installed */}
       <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/98 dark:border-[#1E2232] dark:bg-[#090B10]/98">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-6">
-            <a
-              href="/"
-              onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
-              className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap"
-            >
-              <img
-                src="/logo.png"
-                alt="BitsFlow"
-                className="h-9 w-9 shrink-0 object-contain"
-              />
-              <div className="flex items-baseline gap-2">
-                <span className="font-heading text-[18px] font-bold tracking-tight text-[#172033] dark:text-white">
-                  BitsFlow
-                </span>
-                <span className="hidden text-[12px] font-medium text-[#667085] xl:inline dark:text-[#A1AAC0]">
-                  by Grawity
+        <div
+          className={`mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 ${
+            isAppMode ? 'h-14' : 'h-16'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-4 md:gap-6">
+            {isAppMode && route.kind !== 'home' ? (
+              <div className="flex min-w-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  aria-label="Back to home"
+                  onClick={() =>
+                    navigate(
+                      route.kind === 'tool' && activeToolMeta
+                        ? { kind: 'directory', filter: activeToolMeta.category }
+                        : { kind: 'home' },
+                    )
+                  }
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#172033] transition hover:bg-[#EEF2FF] active:scale-95 dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:hover:bg-[#1B2030]"
+                >
+                  <ArrowLeft size={17} />
+                </button>
+                <span className="font-heading truncate text-[16px] font-bold tracking-tight text-[#172033] dark:text-white">
+                  {activeToolMeta
+                    ? activeToolMeta.breadcrumbLabel
+                    : activeCategoryMeta
+                      ? activeCategoryMeta.label
+                      : route.kind === 'directory'
+                        ? 'All Tools'
+                        : 'BitsFlow'}
                 </span>
               </div>
-            </a>
+            ) : (
+              <a
+                href="/"
+                onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
+                className="flex shrink-0 items-center gap-2.5 text-left whitespace-nowrap"
+              >
+                <img
+                  src="/logo.png"
+                  alt="BitsFlow"
+                  className={`${isAppMode ? 'h-8 w-8' : 'h-9 w-9'} shrink-0 object-contain`}
+                />
+                <div className="flex items-baseline gap-2">
+                  <span className="font-heading text-[18px] font-bold tracking-tight text-[#172033] dark:text-white">
+                    BitsFlow
+                  </span>
+                  {!isAppMode && (
+                    <span className="hidden text-[12px] font-medium text-[#667085] xl:inline dark:text-[#A1AAC0]">
+                      by Grawity
+                    </span>
+                  )}
+                </div>
+              </a>
+            )}
 
             <nav
               aria-label="Primary navigation"
@@ -722,47 +811,51 @@ export function App() {
                 )}
               </div>
 
-              <a
-                href="/guides"
-                onClick={(e) =>
-                  onSpaAnchorClick(e, { kind: 'guides' }, navigate)
-                }
-                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
-                  route.kind === 'guides'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
-                }`}
-              >
-                Guides
-              </a>
+              {!isAppMode && (
+                <>
+                  <a
+                    href="/guides"
+                    onClick={(e) =>
+                      onSpaAnchorClick(e, { kind: 'guides' }, navigate)
+                    }
+                    className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                      route.kind === 'guides'
+                        ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                        : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
+                    }`}
+                  >
+                    Guides
+                  </a>
 
-              <a
-                href="/privacy"
-                onClick={(e) =>
-                  onSpaAnchorClick(e, { kind: 'privacy' }, navigate)
-                }
-                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
-                  route.kind === 'privacy'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
-                }`}
-              >
-                Privacy
-              </a>
+                  <a
+                    href="/privacy"
+                    onClick={(e) =>
+                      onSpaAnchorClick(e, { kind: 'privacy' }, navigate)
+                    }
+                    className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                      route.kind === 'privacy'
+                        ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                        : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
+                    }`}
+                  >
+                    Privacy
+                  </a>
 
-              <a
-                href="/about"
-                onClick={(e) =>
-                  onSpaAnchorClick(e, { kind: 'about' }, navigate)
-                }
-                className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
-                  route.kind === 'about'
-                    ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
-                    : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
-                }`}
-              >
-                About
-              </a>
+                  <a
+                    href="/about"
+                    onClick={(e) =>
+                      onSpaAnchorClick(e, { kind: 'about' }, navigate)
+                    }
+                    className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition ${
+                      route.kind === 'about'
+                        ? 'bg-[#F7F8FA] text-[#5146E5] dark:bg-[#1B2030] dark:text-[#818CF8]'
+                        : 'text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
+                    }`}
+                  >
+                    About
+                  </a>
+                </>
+              )}
             </nav>
           </div>
 
@@ -800,9 +893,24 @@ export function App() {
               </span>
             </button>
 
-            <div className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 text-[12px] font-medium whitespace-nowrap text-[#15966A] lg:inline-flex dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Lock size={13} className="shrink-0" />
-              <span>100% Local</span>
+            <div
+              className={`hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium whitespace-nowrap lg:inline-flex ${
+                !isOnline
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200'
+                  : 'border-[#E5E7EB] bg-[#F7F8FA] text-[#15966A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+              }`}
+            >
+              {!isOnline ? (
+                <>
+                  <WifiOff size={13} className="shrink-0" />
+                  <span>Offline Ready</span>
+                </>
+              ) : (
+                <>
+                  <Lock size={13} className="shrink-0" />
+                  <span>{isAppMode ? 'App Ready' : '100% Local'}</span>
+                </>
+              )}
             </div>
 
             <button
@@ -818,7 +926,11 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 sm:px-6">
+      <main
+        className={`mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 ${
+          isAppMode ? 'pt-5 pb-24 md:pb-10' : 'pt-8'
+        }`}
+      >
         <div key={routeToPath(route)} className="bf-slide-up-fade">
           {route.kind === 'tool' ? (
           renderToolWorkspace(route.toolId)
@@ -845,36 +957,40 @@ export function App() {
         ) : route.kind === 'directory' ? (
           /* Dedicated Category Page (/tools/<slug>) OR Full All Tools Directory (/tools) */
           <>
-            <nav
-              aria-label="Breadcrumb"
-              className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#A1AAC0]"
-            >
-              <a
-                href="/"
-                onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
-                className="font-medium text-[#172033] transition hover:text-[#5146E5] dark:text-[#E5E7EB] dark:hover:text-[#818CF8]"
+            {!isAppMode && (
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-4 flex flex-wrap items-center gap-1.5 text-[13px] text-[#667085] dark:text-[#A1AAC0]"
               >
-                All categories
-              </a>
-              <ChevronRight size={14} aria-hidden="true" />
-              <span className="font-medium text-[#5146E5] dark:text-[#818CF8]">
-                {activeCategoryMeta ? activeCategoryMeta.label : 'All Tools'}
-              </span>
-            </nav>
+                <a
+                  href="/"
+                  onClick={(e) => onSpaAnchorClick(e, { kind: 'home' }, navigate)}
+                  className="font-medium text-[#172033] transition hover:text-[#5146E5] dark:text-[#E5E7EB] dark:hover:text-[#818CF8]"
+                >
+                  All categories
+                </a>
+                <ChevronRight size={14} aria-hidden="true" />
+                <span className="font-medium text-[#5146E5] dark:text-[#818CF8]">
+                  {activeCategoryMeta ? activeCategoryMeta.label : 'All Tools'}
+                </span>
+              </nav>
+            )}
 
-            <section className="mb-7 rounded-xl border border-[#E5E7EB] bg-white p-6 dark:border-[#23283B] dark:bg-[#131620]">
+            <section className="mb-7 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                  <h1 className="font-heading text-[26px] font-bold tracking-tight text-[#172033] sm:text-[32px] dark:text-white">
+                  <h1 className="font-heading text-[24px] font-bold tracking-tight text-[#172033] sm:text-[30px] dark:text-white">
                     {activeCategoryMeta
                       ? activeCategoryMeta.title
                       : `All Tools (${TOOL_CATALOG.length})`}
                   </h1>
-                  <p className="mt-1.5 max-w-2xl text-[14px] text-[#667085] dark:text-[#A1AAC0]">
-                    {activeCategoryMeta
-                      ? activeCategoryMeta.subtitle
-                      : 'Browse every local-processing PDF, image, developer, text, file, security, calculator, and productivity tool.'}
-                  </p>
+                  {!isAppMode && (
+                    <p className="mt-1.5 max-w-2xl text-[14px] text-[#667085] dark:text-[#A1AAC0]">
+                      {activeCategoryMeta
+                        ? activeCategoryMeta.subtitle
+                        : 'Browse every local-processing PDF, image, developer, text, file, security, calculator, and productivity tool.'}
+                    </p>
+                  )}
                 </div>
 
                 <div className="relative w-full lg:max-w-sm">
@@ -979,6 +1095,183 @@ export function App() {
               </div>
             )}
           </>
+        ) : isAppMode ? (
+          /* Streamlined Native-Style App Launcher (No marketing hero or web clutter) */
+          <div className="space-y-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085] dark:text-[#A1AAC0]"
+                />
+                <input
+                  type="text"
+                  value={homeQuery}
+                  onChange={(e) => setHomeQuery(e.target.value)}
+                  placeholder={`Search ${TOOL_CATALOG.length} offline tools...`}
+                  aria-label="Search app tools"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-white py-3 pl-10 pr-10 text-[14px] text-[#172033] placeholder:text-[#667085] focus:border-[#5146E5] focus:ring-2 focus:ring-[#5146E5]/20 focus:outline-none dark:border-[#23283B] dark:bg-[#131620] dark:text-white dark:placeholder:text-[#A1AAC0] dark:focus:border-[#818CF8]"
+                />
+                {homeQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setHomeQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-[#667085] hover:text-[#172033] dark:text-[#A1AAC0] dark:hover:text-white"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              {!isOnline && (
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
+                  <WifiOff size={14} />
+                  <span>Offline Mode</span>
+                </div>
+              )}
+            </div>
+
+            {homeQuery.trim() ? (
+              <section>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-heading text-[15px] font-semibold text-[#172033] dark:text-white">
+                    Results ({homeMatches.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setHomeQuery('')}
+                    className="text-[12.5px] font-medium text-[#5146E5] hover:underline dark:text-[#818CF8]"
+                  >
+                    Clear
+                  </button>
+                </div>
+                {homeMatches.length === 0 ? (
+                  <div className="rounded-xl border border-[#E5E7EB] bg-white p-8 text-center text-[13px] text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
+                    No tools match &ldquo;{homeQuery}&rdquo;.
+                  </div>
+                ) : (
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {homeMatches.map(renderToolCard)}
+                  </div>
+                )}
+              </section>
+            ) : (
+              <>
+                {(favoriteTools.length > 0 || recentTools.length > 0) && (
+                  <section className="rounded-xl border border-[#E5E7EB] bg-white p-4 dark:border-[#23283B] dark:bg-[#131620]">
+                    <div className="space-y-2.5">
+                      {favoriteTools.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#172033] dark:text-white">
+                            <Star size={12} className="fill-amber-400 text-amber-500" />
+                            Pinned:
+                          </span>
+                          {favoriteTools.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => openTool(t.id)}
+                              className="rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1 font-medium text-amber-900 transition hover:border-amber-400 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:border-amber-700"
+                            >
+                              {t.breadcrumbLabel}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {recentTools.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#667085] dark:text-[#A1AAC0]">
+                            <Clock size={12} />
+                            Recent:
+                          </span>
+                          {recentTools.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => openTool(t.id)}
+                              className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-2.5 py-1 font-medium text-[#172033] transition hover:border-[#5146E5] hover:text-[#5146E5] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#E5E7EB] dark:hover:border-[#818CF8] dark:hover:bg-[#1B2030] dark:hover:text-[#A5B4FC]"
+                            >
+                              {t.breadcrumbLabel}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <section>
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <h2 className="font-heading text-[14px] font-semibold text-[#172033] dark:text-white">
+                      Quick Launch
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ kind: 'directory', filter: 'all' })}
+                      className="text-[12px] font-medium text-[#5146E5] hover:underline dark:text-[#818CF8]"
+                    >
+                      All {TOOL_CATALOG.length} tools →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {appQuickTools.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => openTool(tool.id)}
+                        className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 active:scale-[0.98] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
+                      >
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                          <ToolIcon toolId={tool.id} size={18} />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-[13px] font-semibold text-[#172033] dark:text-white">
+                            {tool.breadcrumbLabel}
+                          </div>
+                          <div className="truncate text-[11px] text-[#667085] dark:text-[#A1AAC0]">
+                            {tool.categoryLabel}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                <section>
+                  <h2 className="font-heading mb-2.5 text-[14px] font-semibold text-[#172033] dark:text-white">
+                    Categories
+                  </h2>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    {CATEGORY_SECTIONS.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          navigate({ kind: 'directory', filter: cat.id })
+                        }
+                        className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 active:scale-[0.98] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                            <CategoryBadgeIcon categoryId={cat.id} size={17} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate text-[13px] font-semibold text-[#172033] dark:text-white">
+                              {cat.label}
+                            </div>
+                            <div className="tabular-meta text-[11px] text-[#667085] dark:text-[#A1AAC0]">
+                              {categoryCounts[cat.id]} tools
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
         ) : (
           /* Clean, Short Category-First Discovery Homepage (/) */
           <>
@@ -1251,7 +1544,16 @@ export function App() {
         </div>
       </main>
 
-      <Footer onNavigate={(nextRoute) => navigate(nextRoute)} />
+      {!isAppMode && <Footer onNavigate={(nextRoute) => navigate(nextRoute)} />}
+
+      {isAppMode && (
+        <AppBottomNav
+          route={route}
+          onNavigate={(nextRoute) => navigate(nextRoute)}
+          onOpenTool={openTool}
+          onOpenSearch={() => setPaletteOpen(true)}
+        />
+      )}
 
       <MobileSidebarDrawer
         open={mobileMenuOpen}
@@ -1264,6 +1566,7 @@ export function App() {
         onOpenSearch={() => setPaletteOpen(true)}
         onNavigate={(nextRoute) => navigate(nextRoute)}
         pwa={pwa}
+        isAppMode={isAppMode}
       />
 
       <CommandPalette

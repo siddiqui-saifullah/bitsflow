@@ -27,6 +27,7 @@ interface MobileSidebarDrawerProps {
   onOpenSearch: () => void;
   onNavigate: (route: AppRoute) => void;
   pwa: MobilePwaState;
+  isAppMode?: boolean;
 }
 
 /**
@@ -43,6 +44,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
   onOpenSearch,
   onNavigate,
   pwa,
+  isAppMode = false,
 }) => {
   useEffect(() => {
     if (!open) return;
@@ -111,7 +113,7 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
                 BitsFlow
               </div>
               <div className="text-[11px] font-medium text-[#667085] dark:text-[#A1AAC0]">
-                by Grawity · 100% Local
+                {isAppMode ? 'Installed App · Offline Ready' : 'by Grawity · 100% Local'}
               </div>
             </div>
           </button>
@@ -234,43 +236,58 @@ export const MobileSidebarDrawer: React.FC<MobileSidebarDrawerProps> = ({
 
         {/* Drawer Footer */}
         <div className="shrink-0 space-y-2.5 border-t border-[#E5E7EB] bg-[#F7F8FA]/60 px-4 py-3.5 dark:border-[#23283B] dark:bg-[#090B10]/60">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              tabIndex={open ? 0 : -1}
-              onClick={() => navigateAndClose({ kind: 'privacy' })}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12.5px] font-medium transition ${
-                route.kind === 'privacy'
-                  ? 'border-[#5146E5] bg-[#5146E5]/10 text-[#5146E5] dark:border-[#818CF8] dark:text-[#818CF8]'
-                  : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
-              }`}
-            >
-              <Shield size={14} />
-              Privacy
-            </button>
-            <button
-              type="button"
-              tabIndex={open ? 0 : -1}
-              onClick={() => navigateAndClose({ kind: 'about' })}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12.5px] font-medium transition ${
-                route.kind === 'about'
-                  ? 'border-[#5146E5] bg-[#5146E5]/10 text-[#5146E5] dark:border-[#818CF8] dark:text-[#818CF8]'
-                  : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
-              }`}
-            >
-              <Info size={14} />
-              About
-            </button>
+          {!isAppMode ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => navigateAndClose({ kind: 'privacy' })}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12.5px] font-medium transition ${
+                  route.kind === 'privacy'
+                    ? 'border-[#5146E5] bg-[#5146E5]/10 text-[#5146E5] dark:border-[#818CF8] dark:text-[#818CF8]'
+                    : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
+                }`}
+              >
+                <Shield size={14} />
+                Privacy
+              </button>
+              <button
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => navigateAndClose({ kind: 'about' })}
+                className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-[12.5px] font-medium transition ${
+                  route.kind === 'about'
+                    ? 'border-[#5146E5] bg-[#5146E5]/10 text-[#5146E5] dark:border-[#818CF8] dark:text-[#818CF8]'
+                    : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
+                }`}
+              >
+                <Info size={14} />
+                About
+              </button>
+              <button
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={onToggleTheme}
+                aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+              >
+                {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
               tabIndex={open ? 0 : -1}
               onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-white text-[#667085] transition hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+              className="flex w-full items-center justify-between rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-medium text-[#172033] transition hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]"
             >
-              {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+              <span>Appearance</span>
+              <span className="inline-flex items-center gap-1.5 text-[#667085] dark:text-[#A1AAC0]">
+                {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+                {theme === 'light' ? 'Light' : 'Dark'}
+              </span>
             </button>
-          </div>
+          )}
 
           {pwa.showMenuInstallOption && (
             <button

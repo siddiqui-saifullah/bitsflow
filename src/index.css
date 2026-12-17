@@ -152,3 +152,32 @@
 .dark button:disabled {
   filter: saturate(0.75);
 }
+
+/* Native app feel & safe-area polish when launched as an installed PWA */
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen) {
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header,
+  nav,
+  button {
+    -webkit-touch-callout: none;
+  }
+}
+
+.bf-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Strip redundant website breadcrumbs inside installed PWA / App mode */
+.bf-app-mode nav[aria-label="Breadcrumb"] {
+  display: none;
+}
+
+.bf-app-mode {
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}

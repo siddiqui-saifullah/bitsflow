@@ -1,4 +1,7 @@
-const CACHE_NAME = 'bitsflow-pwa-v2';
+const CACHE_NAME = '__BITSFLOW_SW_CACHE__';
+const FALLBACK_CACHE = 'bitsflow-pwa-v3';
+const ACTIVE_CACHE = CACHE_NAME.startsWith('__') ? FALLBACK_CACHE : CACHE_NAME;
+
 const CORE_ASSETS = [
   '/',
   '/site.webmanifest',
@@ -9,10 +12,12 @@ const CORE_ASSETS = [
   '/favicon.ico',
 ];
 
+const PRECACHE_CHUNKS = __BITSFLOW_PRECACHE_ASSETS__;
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(ACTIVE_CACHE)
       .then((cache) => cache.addAll(CORE_ASSETS))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting()),
@@ -21,16 +26,36 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith('bitsflow-pwa-') && key !== CACHE_NAME)
-            .map((key) => caches.delete(key)),
-        ),
-      )
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith('bitsflow-pwa-') && key !== ACTIVE_CACHE)
+          .map((key) => caches.delete(key)),
+      );
+      await self.clients.claim();
+
+      // Warm up lazy JS/CSS chunks quietly so every tool works offline
+      if (Array.isArray(PRECACHE_CHUNKS) && PRECACHE_CHUNKS.length > 0) {
+        try {
+          const cache = await caches.open(ACTIVE_CACHE);
+          const batchSize = 8;
+          for (let i = 0; i < PRECACHE_CHUNKS.length; i += batchSize) {
+            const slice = PRECACHE_CHUNKS.slice(i, i + batchSize);
+            await Promise.allSettled(
+              slice.map(async (assetUrl) => {
+                const hit = await cache.match(assetUrl);
+                if (!hit) {
+                  await cache.add(assetUrl);
+                }
+              }),
+            );
+          }
+        } catch {
+          // Best-effort background precache
+        }
+      }
+    })(),
   );
 });
 
@@ -41,7 +66,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept Vite dev/HMR endpoints
   if (
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
@@ -50,29 +74,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // SPA navigation: network-first with cached shell fallback (avoid storing redirected responses)
+  // SPA navigation: serve fresh when online, instant cached shell when offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response.ok && !response.redirected) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+            caches.open(ACTIVE_CACHE).then((cache) => cache.put('/', copy));
           }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match('/');
+          const cached = (await caches.match(url.pathname)) || (await caches.match('/'));
           return cached || Response.error();
         }),
     );
     return;
   }
 
-  // Built static assets & icons: cache-first, populate on miss
+  // Built static assets, fonts & icons: cache-first with background network populate
   if (
     url.pathname.startsWith('/assets/') ||
-    /\.(png|ico|woff2?|webmanifest)$/i.test(url.pathname)
+    /\.(png|ico|svg|woff2?|webmanifest)$/i.test(url.pathname)
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -80,7 +104,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(request).then((response) => {
           if (response.ok && !response.redirected) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            caches.open(ACTIVE_CACHE).then((cache) => cache.put(request, copy));
           }
           return response;
         });

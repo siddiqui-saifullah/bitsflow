@@ -24,6 +24,7 @@ import {
 import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
+import { SplitCompareView } from '../components/SplitCompareView';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
 import {
@@ -105,7 +106,6 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [stageView, setStageView] = useState<'preview' | 'corners'>('preview');
   const [compareSplit, setCompareSplit] = useState(false);
-  const [splitPos, setSplitPos] = useState(50);
   const [processingActive, setProcessingActive] = useState(false);
 
   // Camera state
@@ -804,116 +804,109 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
         }}
       />
 
-      <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
-        {/* Empty State */}
-        {pages.length === 0 ? (
-          <div className="space-y-5">
-            <div className="grid gap-4 md:grid-cols-[1.25fr_0.75fr]">
-              <DropZone
-                accept="image/*"
-                multiple
-                onFiles={addIncomingFiles}
-                title="Drop photos of documents, notes, IDs, or receipts"
-                subtitle="JPG, PNG, WebP · Auto edge detection & shadow removal in your browser"
-              />
-
-              <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
-                <div>
-                  <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
-                    <Camera size={20} />
-                  </div>
-                  <h3 className="text-[15px] font-semibold text-[#172033] dark:text-white">
-                    Scan using Camera
-                  </h3>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
-                    Snap single or multi-page documents straight from your phone
-                    or laptop camera without saving raw photos first.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={cameraOpen ? stopCamera : handleOpenCamera}
-                  className={`mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-medium transition ${
-                    cameraOpen
-                      ? 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/50'
-                      : 'bg-[#5146E5] text-white hover:bg-[#4338CA]'
-                  }`}
-                >
-                  {cameraOpen ? <CameraOff size={15} /> : <Camera size={15} />}
-                  {cameraOpen ? 'Close Camera' : 'Open Camera Scanner'}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-3 border-t border-[#E5E7EB] pt-4 text-[12.5px] sm:grid-cols-3 dark:border-[#23283B]">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
-                <span className="font-semibold text-[#172033] dark:text-white">
-                  1. Auto Perspective Fix
-                </span>
-                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
-                  Detects document edges automatically and provides a 2.5× magnifier for exact corners.
-                </p>
-              </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
-                <span className="font-semibold text-[#172033] dark:text-white">
-                  2. Shadow-Free Paper
-                </span>
-                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
-                  Flattens uneven phone lighting into clean white pages with Magic Color or B&amp;W.
-                </p>
-              </div>
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2.5 dark:border-[#23283B] dark:bg-[#090B10]">
-                <span className="font-semibold text-[#172033] dark:text-white">
-                  3. Multi-Page A4 PDF
-                </span>
-                <p className="mt-0.5 text-[#667085] dark:text-[#A1AAC0]">
-                  Reorder pages, preview the full PDF, and compress or sign directly in BitsFlow.
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Live Camera Panel */}
-        {cameraOpen && (
-          <div className="mb-5 overflow-hidden rounded-xl border border-[#E5E7EB] bg-black dark:border-[#23283B]">
-            <div className="relative">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-4 sm:p-6 dark:border-[#23283B] dark:bg-[#131620]">
+        {/* State 1: Focused Camera Viewfinder (Hides upload & editor controls completely) */}
+        {cameraOpen ? (
+          <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-black dark:border-[#23283B]">
+            <div className="relative flex min-h-[340px] items-center justify-center bg-black sm:min-h-[420px]">
               <video
                 ref={videoRef}
                 muted
                 playsInline
-                className="max-h-96 w-full object-contain"
+                className="max-h-[65vh] w-full object-contain"
               />
-              <div className="pointer-events-none absolute inset-6 rounded-lg border-2 border-dashed border-indigo-400/75" />
+              <div className="pointer-events-none absolute inset-6 rounded-xl border-2 border-dashed border-indigo-400/75" />
+              <div className="absolute left-3 top-3 rounded-lg bg-[#090B10]/85 px-2.5 py-1 text-[11.5px] font-medium text-white">
+                {pages.length === 0
+                  ? 'Align document inside frame'
+                  : `${pages.length} page${pages.length === 1 ? '' : 's'} captured`}
+              </div>
+              <button
+                type="button"
+                onClick={stopCamera}
+                aria-label="Close camera"
+                className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-lg bg-[#090B10]/85 px-2.5 py-1.5 text-[12px] font-medium text-white transition hover:bg-[#1B2030]"
+              >
+                <CameraOff size={14} /> Close
+              </button>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#131620] px-4 py-3 text-white">
-              <span className="text-[12px] text-[#A1AAC0]">
-                Place sheet inside guide · Captured pages join your scan queue automatically
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={stopCamera}
-                  className="rounded-lg border border-[#23283B] bg-[#090B10] px-3 py-2 text-[12.5px] font-medium text-[#E5E7EB] transition hover:bg-[#1B2030]"
-                >
-                  Done
-                </button>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#131620] px-4 py-3.5 text-white">
+              <div className="flex items-center gap-2.5">
+                {pages.length > 0 && (
+                  <img
+                    src={pages[pages.length - 1].origUrl}
+                    alt="Last captured page"
+                    className="h-10 w-8 rounded border border-[#23283B] object-cover"
+                  />
+                )}
+                <span className="text-[12.5px] text-[#A1AAC0]">
+                  {pages.length === 0
+                    ? 'Tap Capture Page to take a photo'
+                    : 'Keep scanning more pages or tap Done'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleCaptureCameraPage}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-4 py-2 text-[13px] font-medium text-white transition hover:bg-[#4338CA]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#5146E5] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4338CA] active:scale-95"
                 >
-                  <Camera size={15} />
+                  <Camera size={16} />
                   Capture Page
                 </button>
+                {pages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={stopCamera}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-emerald-700 active:scale-95"
+                  >
+                    <Check size={15} />
+                    Done ({pages.length})
+                  </button>
+                )}
               </div>
             </div>
           </div>
-        )}
+        ) : pages.length === 0 ? (
+          /* State 2: Clean Empty State (Upload or Open Camera) */
+          <div className="grid gap-4 md:grid-cols-[1.25fr_0.75fr]">
+            <DropZone
+              accept="image/*"
+              multiple
+              onFiles={addIncomingFiles}
+              title="Drop document photos to scan"
+              subtitle="JPG, PNG, WebP · Auto edge detection & shadow cleanup"
+            />
 
-        {/* Active Scanner Studio */}
-        {pages.length > 0 && activePage && (
+            <div className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 dark:border-[#23283B] dark:bg-[#090B10]">
+              <div>
+                <div className="mb-2.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                  <Camera size={20} />
+                </div>
+                <h3 className="text-[15px] font-semibold text-[#172033] dark:text-white">
+                  Scan with Camera
+                </h3>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
+                  Capture single or multi-page documents straight from your
+                  camera in browser memory.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenCamera}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#5146E5] px-4 py-2.5 text-[13px] font-medium text-white transition hover:bg-[#4338CA]"
+              >
+                <Camera size={15} />
+                Open Camera
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {/* State 3: Active Scanner Studio (Hidden while Camera is open) */}
+        {!cameraOpen && pages.length > 0 && activePage && (
           <>
             {/* Compact Top Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
@@ -1266,62 +1259,35 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
-                      {compareSplit && activePage.rawRectifiedUrl && activePage.processedUrl ? (
-                        <div className="relative flex max-h-[460px] w-full items-center justify-center overflow-hidden">
+                    {compareSplit && activePage.rawRectifiedUrl && activePage.processedUrl ? (
+                      <SplitCompareView
+                        leftSrc={activePage.rawRectifiedUrl}
+                        leftAlt="Uncleaned rectified scan"
+                        leftLabel="Raw Straightened"
+                        rightSrc={activePage.processedUrl}
+                        rightAlt="Enhanced scanned document preview"
+                        rightLabel="Enhanced Scan"
+                        maxHeightClass="max-h-[450px]"
+                      />
+                    ) : (
+                      <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white p-3 dark:border-[#23283B] dark:bg-[#131620]">
+                        {activePage.processedUrl ? (
                           <img
                             src={activePage.processedUrl}
                             alt="Enhanced scanned document preview"
-                            className="max-h-[450px] w-full object-contain"
+                            className="max-h-[460px] w-full rounded object-contain"
                           />
-                          <div
-                            className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-[#5146E5] dark:border-[#6366F1]"
-                            style={{ width: `${splitPos}%` }}
-                          >
-                            <img
-                              src={activePage.rawRectifiedUrl}
-                              alt="Uncleaned rectified scan"
-                              className="h-full max-w-none object-contain"
-                              style={{ width: `${10000 / Math.max(5, splitPos)}%` }}
-                            />
-                          </div>
-                        </div>
-                      ) : activePage.processedUrl ? (
-                        <img
-                          src={activePage.processedUrl}
-                          alt="Enhanced scanned document preview"
-                          className="max-h-[460px] w-full rounded object-contain"
-                        />
-                      ) : (
-                        <span className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
-                          Applying perspective &amp; lighting enhancement locally...
-                        </span>
-                      )}
+                        ) : (
+                          <span className="text-[13px] text-[#667085] dark:text-[#A1AAC0]">
+                            Applying perspective &amp; lighting enhancement locally...
+                          </span>
+                        )}
 
-                      {processingActive && (
-                        <span className="absolute right-3 top-3 rounded-md bg-[#172033]/85 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-[#6366F1]">
-                          Refining scan...
-                        </span>
-                      )}
-                    </div>
-
-                    {compareSplit && (
-                      <div className="flex items-center gap-3 px-1 text-[11.5px]">
-                        <span className="font-medium text-[#667085] dark:text-[#A1AAC0]">
-                          Raw Straightened
-                        </span>
-                        <input
-                          type="range"
-                          min={5}
-                          max={95}
-                          value={splitPos}
-                          onChange={(e) => setSplitPos(Number(e.target.value))}
-                          aria-label="Before and after split position"
-                          className="flex-1 accent-[#5146E5]"
-                        />
-                        <span className="font-semibold text-[#5146E5] dark:text-[#A5B4FC]">
-                          Enhanced Scan
-                        </span>
+                        {processingActive && (
+                          <span className="absolute right-3 top-3 rounded-md bg-[#172033]/85 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-[#6366F1]">
+                            Refining scan...
+                          </span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1354,7 +1320,7 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                     </button>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {FILTER_PRESETS.map((preset) => (
                       <button
                         key={preset.id}
@@ -1362,22 +1328,17 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                         onClick={() =>
                           updateActivePage((p) => ({ ...p, filter: preset.id }))
                         }
-                        className={`flex w-full items-start justify-between gap-2 rounded-lg border p-2.5 text-left transition ${
+                        className={`rounded-lg border px-3 py-2 text-left transition ${
                           activePage.filter === preset.id
-                            ? 'border-[#5146E5] bg-[#EEF2FF] text-[#172033] dark:border-[#6366F1] dark:bg-[#6366F1]/18 dark:text-white'
+                            ? 'border-[#5146E5] bg-[#EEF2FF] text-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/20 dark:text-[#A5B4FC]'
                             : 'border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
                         }`}
                       >
-                        <div>
-                          <div className="flex items-center gap-2 text-[12.5px] font-semibold">
-                            <span>{preset.label}</span>
-                            <span className="rounded bg-[#E5E7EB]/70 px-1.5 py-0.5 text-[10px] font-medium text-[#475467] dark:bg-[#23283B] dark:text-[#A1AAC0]">
-                              {preset.badge}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[11px] leading-snug text-[#667085] dark:text-[#A1AAC0]">
-                            {preset.desc}
-                          </p>
+                        <div className="text-[12.5px] font-semibold">
+                          {preset.label}
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] opacity-75">
+                          {preset.badge}
                         </div>
                       </button>
                     ))}
@@ -1530,33 +1491,6 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
               ]}
             />
           </>
-        )}
-
-        {activePage?.processedBlob && !builtPdf && (
-          <ChainWorkflowBar
-            sourceLabel="Document Scanner"
-            buildFiles={async () => {
-              const processed = await processAllPages();
-              return processed
-                .filter((p) => p.processedBlob)
-                .map(
-                  (p, idx) =>
-                    new File(
-                      [p.processedBlob!],
-                      sanitizeOutputFilename(
-                        `${sanitizeBaseName(p.file.name)}-scan-${idx + 1}`,
-                        'jpg',
-                      ),
-                      { type: 'image/jpeg' },
-                    ),
-                );
-            }}
-            actions={[
-              { targetToolId: 'exact-kb-image', label: 'Compress to Exact KB' },
-              { targetToolId: 'image-studio', label: 'Batch Image Studio' },
-              { targetToolId: 'image-exif-cleaner', label: 'Strip Metadata' },
-            ]}
-          />
         )}
       </div>
 

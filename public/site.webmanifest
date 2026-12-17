@@ -1,11 +1,12 @@
 {
   "id": "/",
-  "name": "BitsFlow by Grawity",
+  "name": "BitsFlow",
   "short_name": "BitsFlow",
-  "description": "Free browser-based utility platform by Grawity. Your files. Your device. Your privacy.",
+  "description": "Offline-capable PDF, Document Scanner, Image, Developer & Productivity toolkit. Your files. Your device.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#090B10",
   "theme_color": "#5146E5",
@@ -17,6 +18,36 @@
     }
   ],
   "categories": ["utilities", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Document Scanner",
+      "short_name": "Scanner",
+      "description": "Scan & clean documents into PDF",
+      "url": "/tools/document-scanner",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Merge PDF",
+      "short_name": "Merge PDF",
+      "description": "Combine multiple PDFs offline",
+      "url": "/tools/merge-pdf",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Exact KB Image",
+      "short_name": "Exact KB",
+      "description": "Compress photos to exact KB limit",
+      "url": "/tools/image-compressor",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "QR Code Toolkit",
+      "short_name": "QR Scan",
+      "description": "Create or scan QR codes",
+      "url": "/tools/qr-code-generator-scanner",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "/icon-192.png",

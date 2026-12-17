@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Download, Eye, Minimize2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Download, Eye, Minimize2, SplitSquareHorizontal } from 'lucide-react';
 import { DropZone } from '../components/DropZone';
 import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
+import { SplitCompareView } from '../components/SplitCompareView';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
 import { validatePdfFile } from '../utils/fileValidation';
@@ -16,7 +17,7 @@ import {
   PdfCompressionMode,
   PdfCompressionPreset,
 } from '../utils/pdfCompression';
-import { friendlyPdfError, getPdfJsDoc } from '../utils/pdfUtils';
+import { friendlyPdfError, getPdfJsDoc, renderPageToDataUrl } from '../utils/pdfUtils';
 import { useStagedToolFiles } from '../utils/toolChain';
 import { runCompressPdfDocument } from '../utils/workerClient';
 
@@ -60,6 +61,11 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     bytes: ArrayBuffer;
     filename: string;
   } | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [comparePage, setComparePage] = useState(1);
+  const [compareMode, setCompareMode] = useState<'split' | 'side'>('split');
+  const [compareUrls, setCompareUrls] = useState<{ orig: string; comp: string } | null>(null);
+  const [compareBusy, setCompareBusy] = useState(false);
   const [previewTarget, setPreviewTarget] = useState<PdfPreviewTarget | null>(
     null,
   );
@@ -70,10 +76,51 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     setPageCount(0);
     setStats(null);
     setCompressedResult(null);
+    setCompareOpen(false);
+    setCompareUrls(null);
+    setCompareOpen(false);
+    setComparePage(1);
+    setCompareUrls(null);
     setPreviewTarget(null);
     setProgress(null);
     setStatus(null);
   };
+
+  useEffect(() => {
+    if (!compareOpen || !bytes || !compressedResult?.bytes) return;
+    let cancelled = false;
+    setCompareBusy(true);
+
+    const renderBoth = async () => {
+      let origProxy: Awaited<ReturnType<typeof getPdfJsDoc>> | null = null;
+      let compProxy: Awaited<ReturnType<typeof getPdfJsDoc>> | null = null;
+      try {
+        [origProxy, compProxy] = await Promise.all([
+          getPdfJsDoc(bytes),
+          getPdfJsDoc(compressedResult.bytes),
+        ]);
+        const targetPage = Math.max(1, Math.min(origProxy.numPages, comparePage));
+        const [origUrl, compUrl] = await Promise.all([
+          renderPageToDataUrl(origProxy, targetPage, 1.3, 'image/png', 0.92),
+          renderPageToDataUrl(compProxy, targetPage, 1.3, 'image/png', 0.92),
+        ]);
+        if (!cancelled) {
+          setCompareUrls({ orig: origUrl, comp: compUrl });
+        }
+      } catch {
+        if (!cancelled) setCompareUrls(null);
+      } finally {
+        if (origProxy) await origProxy.destroy().catch(() => {});
+        if (compProxy) await compProxy.destroy().catch(() => {});
+        if (!cancelled) setCompareBusy(false);
+      }
+    };
+
+    void renderBoth();
+    return () => {
+      cancelled = true;
+    };
+  }, [compareOpen, comparePage, bytes, compressedResult]);
 
   const loadFile = async (files: FileList | File[]) => {
     const f = files[0];
@@ -93,6 +140,8 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
       setPageCount(proxy.numPages);
       setStats(null);
       setCompressedResult(null);
+    setCompareOpen(false);
+    setCompareUrls(null);
       setStatus({
         type: 'success',
         message: `Loaded "${f.name}" (${proxy.numPages} pages · ${formatBytes(f.size)}).`,
@@ -115,6 +164,8 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     setProgress(6);
     setStats(null);
     setCompressedResult(null);
+    setCompareOpen(false);
+    setCompareUrls(null);
     setStatus({
       type: 'info',
       message:
@@ -144,6 +195,8 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
         imagesCompressed: res.imagesCompressed,
       });
       setCompressedResult({ blob, bytes: res.bytes, filename: outName });
+      setComparePage(1);
+      setCompareUrls(null);
       setProgress(100);
 
       const savedPct = Math.round(((file.size - blob.size) / file.size) * 100);
@@ -347,6 +400,18 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  onClick={() => setCompareOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition ${
+                    compareOpen
+                      ? 'border-[#5146E5] bg-[#EEF2FF] text-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/20 dark:text-[#A5B4FC]'
+                      : 'border-emerald-300 bg-white text-[#116E4F] hover:bg-emerald-50 dark:border-emerald-800 dark:bg-[#131620] dark:text-emerald-200 dark:hover:bg-[#1B2030]'
+                  }`}
+                >
+                  <SplitSquareHorizontal size={14} />{' '}
+                  {compareOpen ? 'Hide Split Compare' : 'Split Compare'}
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     setPreviewTarget({
                       name: compressedResult.filename,
@@ -371,6 +436,99 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                 </button>
               </div>
             </div>
+
+            {compareOpen && (
+              <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-semibold text-[#172033] dark:text-white">
+                      Visual Quality Check
+                    </span>
+                    {pageCount > 1 && (
+                      <div className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-1.5 py-0.5 text-[12px] dark:border-[#23283B] dark:bg-[#131620]">
+                        <button
+                          type="button"
+                          disabled={comparePage <= 1}
+                          onClick={() => setComparePage((p) => Math.max(1, p - 1))}
+                          aria-label="Previous page"
+                          className="rounded p-1 text-[#667085] hover:text-[#172033] disabled:opacity-30 dark:text-[#A1AAC0] dark:hover:text-white"
+                        >
+                          <ChevronLeft size={13} />
+                        </button>
+                        <span className="tabular-meta px-1 font-medium text-[#172033] dark:text-white">
+                          Page {comparePage}/{pageCount}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={comparePage >= pageCount}
+                          onClick={() => setComparePage((p) => Math.min(pageCount, p + 1))}
+                          aria-label="Next page"
+                          className="rounded p-1 text-[#667085] hover:text-[#172033] disabled:opacity-30 dark:text-[#A1AAC0] dark:hover:text-white"
+                        >
+                          <ChevronRight size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex gap-1.5">
+                    {(['split', 'side'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setCompareMode(m)}
+                        className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition ${
+                          compareMode === m
+                            ? 'bg-[#5146E5] text-white'
+                            : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F7F8FA] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
+                        }`}
+                      >
+                        {m === 'split' ? 'Split slider' : 'Side-by-side'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {compareBusy || !compareUrls ? (
+                  <div className="rounded-lg border border-[#E5E7EB] bg-white p-10 text-center text-[13px] text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]">
+                    Rendering page {comparePage} comparison locally...
+                  </div>
+                ) : compareMode === 'split' ? (
+                  <SplitCompareView
+                    leftSrc={compareUrls.orig}
+                    leftAlt={`Original page ${comparePage}`}
+                    leftLabel={`Original (${formatBytes(file?.size ?? 0)})`}
+                    rightSrc={compareUrls.comp}
+                    rightAlt={`Compressed page ${comparePage}`}
+                    rightLabel={`Compressed (${formatBytes(compressedResult.blob.size)})`}
+                    maxHeightClass="max-h-[420px]"
+                  />
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg border border-[#E5E7EB] bg-white p-2.5 dark:border-[#23283B] dark:bg-[#131620]">
+                      <div className="mb-1.5 text-[11.5px] font-semibold text-[#667085] dark:text-[#A1AAC0]">
+                        Original
+                      </div>
+                      <img
+                        src={compareUrls.orig}
+                        alt={`Original page ${comparePage}`}
+                        className="max-h-72 w-full object-contain"
+                      />
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 bg-white p-2.5 dark:border-emerald-900/60 dark:bg-[#131620]">
+                      <div className="mb-1.5 text-[11.5px] font-semibold text-[#15966A] dark:text-emerald-300">
+                        Compressed
+                      </div>
+                      <img
+                        src={compareUrls.comp}
+                        alt={`Compressed page ${comparePage}`}
+                        className="max-h-72 w-full object-contain"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             <ChainWorkflowBar
               sourceLabel="Compress PDF"
               buildFiles={() => [

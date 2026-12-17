@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, Eye, Gauge } from 'lucide-react';
 import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
+import { SplitCompareView } from '../components/SplitCompareView';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
 import { ToolHeader } from '../components/ToolHeader';
 import { validateImageFile } from '../utils/fileValidation';
@@ -27,7 +28,6 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
   const [targetKb, setTargetKb] = useState<number>(50);
   const [format, setFormat] = useState<'image/jpeg' | 'image/webp'>('image/jpeg');
   const [busy, setBusy] = useState(false);
-  const [splitPos, setSplitPos] = useState(50);
   const [compareMode, setCompareMode] = useState<'side' | 'split'>('side');
   const [status, setStatus] = useState<StatusState | null>(null);
   const [result, setResult] = useState<
@@ -252,41 +252,15 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
 
             {compareMode === 'split' ? (
               <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
-                <div className="relative mx-auto h-64 max-w-xl overflow-hidden rounded bg-white dark:bg-[#131620]">
-                  <img
-                    src={result.outUrl}
-                    alt="Compressed"
-                    className="h-full w-full object-contain"
-                  />
-                  <div
-                    className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-[#5146E5]"
-                    style={{ width: `${splitPos}%` }}
-                  >
-                    <img
-                      src={previewUrl}
-                      alt="Original"
-                      className="h-full max-w-none object-contain"
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-                </div>
-                <div className="mt-2.5 flex items-center gap-3 text-[12px]">
-                  <span className="font-medium text-[#667085] dark:text-[#A1AAC0]">
-                    Original ({formatBytes(file?.size ?? 0)})
-                  </span>
-                  <input
-                    type="range"
-                    min={5}
-                    max={95}
-                    value={splitPos}
-                    onChange={(e) => setSplitPos(Number(e.target.value))}
-                    aria-label="Comparison split position"
-                    className="flex-1 accent-[#5146E5]"
-                  />
-                  <span className="font-semibold text-[#15966A] dark:text-emerald-300">
-                    Compressed ({formatBytes(result.blob.size)})
-                  </span>
-                </div>
+                <SplitCompareView
+                  leftSrc={previewUrl}
+                  leftAlt="Original"
+                  leftLabel={`Original (${formatBytes(file?.size ?? 0)})`}
+                  rightSrc={result.outUrl}
+                  rightAlt="Compressed"
+                  rightLabel={`Compressed (${formatBytes(result.blob.size)})`}
+                  maxHeightClass="max-h-72"
+                />
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">

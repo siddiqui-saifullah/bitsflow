@@ -79,6 +79,7 @@ export function readDeviceEnv(): DeviceEnvInput {
     Boolean(window.matchMedia?.('(display-mode: standalone)').matches) ||
     Boolean(window.matchMedia?.('(display-mode: minimal-ui)').matches) ||
     Boolean(window.matchMedia?.('(display-mode: fullscreen)').matches) ||
+    Boolean(window.matchMedia?.('(display-mode: window-controls-overlay)').matches) ||
     nav.standalone === true;
 
   return {
