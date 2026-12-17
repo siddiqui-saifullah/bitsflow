@@ -44,8 +44,8 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/((?!assets/|og/|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/"
     }
   ]
 }
