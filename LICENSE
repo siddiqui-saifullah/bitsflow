@@ -1,0 +1,44 @@
+BitsFlow Source-Available License (No Republishing)
+Copyright (c) 2026 Grawity and Saifullah Siddiqui. All rights reserved.
+
+This repository is source-available so developers can inspect the codebase,
+report issues, and submit Pull Requests back to the official BitsFlow project
+at https://github.com/siddiqui-saifullah/bitsflow.
+
+1. Permitted Uses
+You are granted a limited, revocable, non-exclusive, non-transferable license to:
+  a) View and study the source code in this repository;
+  b) Run and test the software locally on your own device solely for personal
+     evaluation or developing contributions intended for this repository; and
+  c) Fork this repository on GitHub strictly for the purpose of preparing and
+     submitting Pull Requests back to the upstream repository.
+
+2. Prohibited Uses (No Copying, Hosting, or Republishing)
+Except with prior written permission from Grawity / Saifullah Siddiqui, you
+may NOT:
+  a) Copy, reproduce, distribute, mirror, sublicense, sell, or republish the
+     software (in whole or in substantial part) as your own product, website,
+     app, template, SaaS, or derivative deployment;
+  b) Host or deploy a public or commercial copy/clone of BitsFlow on any domain,
+     platform, or app store; or
+  c) Remove or alter copyright, attribution, or privacy notices in the software.
+
+3. Contributor License Grant
+By submitting a Pull Request, patch, or other contribution to this repository,
+you certify that you have the legal right to submit it and grant Grawity and
+Saifullah Siddiqui a perpetual, worldwide, royalty-free, irrevocable license
+to use, modify, publish, and distribute your contribution as part of BitsFlow
+under these terms.
+
+4. Trademarks and Brand Assets
+"BitsFlow", "Grawity", and all associated logos, icons, favicons, wordmarks,
+and Open Graph artwork (including files in `public/`) remain the exclusive
+property of Grawity and Saifullah Siddiqui and are not licensed for third-party
+use.
+
+5. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

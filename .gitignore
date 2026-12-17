@@ -4,12 +4,21 @@ node_modules/
 # Build output
 dist/
 dist-ssr/
+coverage/
 
-# Environment & local config
+# Environment, secrets & local keys
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.cert
 .vercel
+
+# Logs & temp files
+logs/
+*.log
+tmp/
 
 # Editor & OS files
 .DS_Store
