@@ -19,7 +19,7 @@ export function buildStructuredData(page: SeoPageMeta) {
       name: 'Grawity',
       url: `${GRAWITY_ORIGIN}/`,
       description:
-        'Grawity builds education technology products, develops custom software for customers on demand, and publishes BitsFlow.',
+        'Grawity is a software company that builds digital products across different domains, including BitsFlow and education technology, and creates custom software, websites, and web applications for clients.',
       founder: { '@id': personId },
       sameAs: [`${GRAWITY_ORIGIN}/`],
     },

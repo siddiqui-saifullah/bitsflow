@@ -164,9 +164,9 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
   about: {
     key: 'about',
     path: '/about',
-    title: 'About BitsFlow – A Free Utility Platform by Grawity',
+    title: 'About BitsFlow – Free Online PDF, Image & Developer Tools',
     description:
-      'Learn about BitsFlow, a free browser-based utility platform built by Grawity and created by Saifullah Siddiqui for practical everyday work.',
+      'Discover BitsFlow, a free online utility platform by Grawity offering PDF, image, developer, text, file and productivity tools in one place.',
     h1: 'About BitsFlow',
     type: 'AboutPage',
   },
