@@ -118,4 +118,34 @@ describe('docScannerUtils perspective warp & enhancement', () => {
     expect(magicBuf[(15 * w + 10) * 4]).toBeGreaterThan(225);
     expect(magicBuf[(45 * w + 45) * 4]).toBeLessThan(110);
   });
+
+  it('recognizes white-on-white outlined sheets via directional Hough line intersection', () => {
+    const w = 140;
+    const h = 160;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const o = (y * w + x) * 4;
+        // Paper and white desk share identical luminance ~245, only thin shadow border lines at x=22..118, y=24..136
+        const onBorder =
+          (x >= 21 && x <= 23 && y >= 24 && y <= 136) ||
+          (x >= 117 && x <= 119 && y >= 24 && y <= 136) ||
+          (y >= 23 && y <= 25 && x >= 22 && x <= 118) ||
+          (y >= 135 && y <= 137 && x >= 22 && x <= 118);
+        const val = onBorder ? 120 : 244;
+        rgba[o] = val;
+        rgba[o + 1] = val;
+        rgba[o + 2] = val;
+        rgba[o + 3] = 255;
+      }
+    }
+
+    const quad = detectDocumentQuadFromRgba(rgba, w, h);
+    expect(quad[0].x).toBeGreaterThan(0.11);
+    expect(quad[0].x).toBeLessThan(0.22);
+    expect(quad[0].y).toBeGreaterThan(0.11);
+    expect(quad[0].y).toBeLessThan(0.22);
+    expect(quad[2].x).toBeGreaterThan(0.76);
+    expect(quad[2].y).toBeGreaterThan(0.78);
+  });
 });

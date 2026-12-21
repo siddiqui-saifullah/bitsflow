@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, ShieldCheck } from 'lucide-react';
 import { DropZone } from '../components/DropZone';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
@@ -20,6 +20,7 @@ import { useStagedToolFiles } from '../utils/toolChain';
 interface InspectedImage {
   id: string;
   file: File;
+  thumbUrl: string;
   format: 'JPEG' | 'PNG' | 'Other';
   markersFound: string[];
   cleanedBlob?: Blob;
@@ -32,8 +33,17 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
   const [items, setItems] = useState<InspectedImage[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<StatusState | null>(null);
+  const itemsRef = useRef<InspectedImage[]>([]);
+  itemsRef.current = items;
+
+  useEffect(() => {
+    return () => {
+      itemsRef.current.forEach((it) => URL.revokeObjectURL(it.thumbUrl));
+    };
+  }, []);
 
   const resetWorkspace = () => {
+    items.forEach((it) => URL.revokeObjectURL(it.thumbUrl));
     setItems([]);
     setStatus(null);
   };
@@ -54,6 +64,7 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
       added.push({
         id: `${file.name}-${file.lastModified}-${Math.random().toString(36).slice(2, 6)}`,
         file,
+        thumbUrl: URL.createObjectURL(file),
         format: info.format,
         markersFound: info.markersFound,
       });
@@ -165,21 +176,28 @@ export const ImageExifCleanerTool: React.FC<{ onBack: () => void }> = ({
                 key={item.id}
                 className="flex flex-col justify-between gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:flex-row sm:items-center dark:border-[#23283B] dark:bg-[#090B10]"
               >
-                <div className="min-w-0">
-                  <div className="truncate text-[14px] font-medium text-[#172033] dark:text-white">
-                    {item.file.name}
-                  </div>
-                  <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
-                    {item.format} · {formatBytes(item.file.size)} ·{' '}
-                    {item.markersFound.length > 0 ? (
-                      <span className="font-medium text-amber-700 dark:text-amber-300">
-                        Found: {item.markersFound.join(', ')}
-                      </span>
-                    ) : (
-                      <span className="text-[#15966A] dark:text-[#34D399]">
-                        No standard EXIF/XMP headers detected
-                      </span>
-                    )}
+                <div className="flex min-w-0 items-center gap-3">
+                  <img
+                    src={item.thumbUrl}
+                    alt={item.file.name}
+                    className="h-12 w-12 shrink-0 rounded-md border border-[#E5E7EB] bg-white object-cover dark:border-[#23283B] dark:bg-[#131620]"
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-[14px] font-medium text-[#172033] dark:text-white">
+                      {item.file.name}
+                    </div>
+                    <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
+                      {item.format} · {formatBytes(item.file.size)} ·{' '}
+                      {item.markersFound.length > 0 ? (
+                        <span className="font-medium text-amber-700 dark:text-amber-300">
+                          Found: {item.markersFound.join(', ')}
+                        </span>
+                      ) : (
+                        <span className="text-[#15966A] dark:text-[#34D399]">
+                          No standard EXIF/XMP headers detected
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 

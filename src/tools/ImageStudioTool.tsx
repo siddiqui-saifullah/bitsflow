@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Archive, Download, Eye, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
 import { DropZone } from '../components/DropZone';
@@ -16,6 +17,12 @@ import { useStagedToolFiles } from '../utils/toolChain';
 import { runStudioImageTransform } from '../utils/workerClient';
 import { createZipBlob, ZipEntryInput } from '../utils/zipUtils';
 
+interface QueuedImage {
+  id: string;
+  file: File;
+  previewUrl: string;
+}
+
 interface ProcessedImage {
   id: string;
   originalName: string;
@@ -30,7 +37,7 @@ interface ProcessedImage {
 export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
   onBack,
 }) => {
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<QueuedImage[]>([]);
   const [format, setFormat] = useState<'image/webp' | 'image/jpeg' | 'image/png'>(
     'image/webp',
   );
@@ -45,6 +52,8 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
 
   const resultsRef = useRef<ProcessedImage[]>([]);
   resultsRef.current = results;
+  const queuedRef = useRef<QueuedImage[]>([]);
+  queuedRef.current = files;
 
   const revokeResults = (list: ProcessedImage[]) => {
     list.forEach((r) => {
@@ -56,15 +65,25 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
   useEffect(() => {
     return () => {
       revokeResults(resultsRef.current);
+      queuedRef.current.forEach((q) => URL.revokeObjectURL(q.previewUrl));
     };
   }, []);
 
   const resetWorkspace = () => {
     revokeResults(results);
+    files.forEach((q) => URL.revokeObjectURL(q.previewUrl));
     setFiles([]);
     setResults([]);
     setProgress(null);
     setStatus(null);
+  };
+
+  const removeQueuedImage = (id: string) => {
+    setFiles((prev) => {
+      const target = prev.find((q) => q.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((q) => q.id !== id);
+    });
   };
 
   const ext =
@@ -80,7 +99,7 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
       return;
     }
 
-    const valid: File[] = [];
+    const valid: QueuedImage[] = [];
     const errors: string[] = [];
     for (const f of incoming) {
       const check = await validateImageFile(f);
@@ -88,7 +107,11 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
         errors.push(check.reason || f.name);
         continue;
       }
-      valid.push(f);
+      valid.push({
+        id: `${f.name}-${f.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+        file: f,
+        previewUrl: URL.createObjectURL(f),
+      });
     }
 
     if (valid.length) {
@@ -121,7 +144,8 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
     try {
       const processed: ProcessedImage[] = [];
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+        const queued = files[i];
+        const file = queued.file;
         const { blob, width: targetW, height: targetH } =
           await runStudioImageTransform(file, {
             format,
@@ -212,6 +236,37 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
                 <Trash2 size={13} /> Clear
               </button>
             </div>
+
+            {results.length === 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
+                {files.map((q) => (
+                  <div
+                    key={q.id}
+                    className="group relative overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-2 dark:border-[#23283B] dark:bg-[#090B10]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => removeQueuedImage(q.id)}
+                      aria-label={`Remove ${q.file.name}`}
+                      className="absolute top-2.5 right-2.5 z-10 rounded-md bg-white/90 p-1 text-[#667085] shadow-sm transition hover:bg-rose-50 hover:text-rose-600 dark:bg-[#131620]/90 dark:text-[#A1AAC0] dark:hover:bg-rose-950/80 dark:hover:text-rose-300"
+                    >
+                      <X size={12} />
+                    </button>
+                    <img
+                      src={q.previewUrl}
+                      alt={q.file.name}
+                      className="h-24 w-full rounded bg-white object-contain dark:bg-[#131620]"
+                    />
+                    <div className="mt-1.5 truncate text-[11.5px] font-medium text-[#172033] dark:text-white">
+                      {q.file.name}
+                    </div>
+                    <div className="tabular-meta text-[11px] text-[#667085] dark:text-[#A1AAC0]">
+                      {formatBytes(q.file.size)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <label className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
@@ -399,54 +454,57 @@ export const ImageStudioTool: React.FC<{ onBack: () => void }> = ({
         )}
       </div>
 
-      {inspectItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
-          onClick={() => setInspectItem(null)}
-        >
+      {inspectItem &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="bf-pop-in w-full max-w-4xl rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
+            onClick={() => setInspectItem(null)}
           >
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="truncate text-[15px] font-semibold text-[#172033] dark:text-white">
-                Compare: {inspectItem.originalName}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setInspectItem(null)}
-                className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
-                <div className="tabular-meta mb-2 text-[12px] font-semibold text-[#172033] dark:text-white">
-                  Original ({formatBytes(inspectItem.originalSize)})
-                </div>
-                <img
-                  src={inspectItem.origUrl}
-                  alt="Original"
-                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
-                />
+            <div
+              className="bf-pop-in w-full max-w-4xl rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="truncate text-[15px] font-semibold text-[#172033] dark:text-white">
+                  Compare: {inspectItem.originalName}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setInspectItem(null)}
+                  className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+                >
+                  <X size={16} />
+                </button>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
-                <div className="tabular-meta mb-2 text-[12px] font-semibold text-[#15966A] dark:text-emerald-300">
-                  Optimized ({formatBytes(inspectItem.outBlob.size)} · {inspectItem.width}×{inspectItem.height}px)
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                  <div className="tabular-meta mb-2 text-[12px] font-semibold text-[#172033] dark:text-white">
+                    Original ({formatBytes(inspectItem.originalSize)})
+                  </div>
+                  <img
+                    src={inspectItem.origUrl}
+                    alt="Original"
+                    className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
+                  />
                 </div>
-                <img
-                  src={inspectItem.outUrl}
-                  alt="Optimized"
-                  className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
-                />
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+                  <div className="tabular-meta mb-2 text-[12px] font-semibold text-[#15966A] dark:text-emerald-300">
+                    Optimized ({formatBytes(inspectItem.outBlob.size)} · {inspectItem.width}×{inspectItem.height}px)
+                  </div>
+                  <img
+                    src={inspectItem.outUrl}
+                    alt="Optimized"
+                    className="max-h-72 w-full rounded bg-white object-contain dark:bg-[#131620]"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

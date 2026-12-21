@@ -142,6 +142,7 @@ export async function runCompressPdfDocument(
         imagesScanned: payload.imagesScanned,
         imagesCompressed: payload.imagesCompressed,
         usedFallbackOriginal: payload.usedFallbackOriginal,
+        avgSsim: payload.avgSsim,
       };
     }
   } catch {

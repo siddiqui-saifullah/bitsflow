@@ -54,13 +54,26 @@ export function buildStructuredData(page: SeoPageMeta) {
       creator: { '@id': personId },
       codeRepository: REPO_URL,
       isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      featureList: [
+        'Merge, split, compress, rotate, watermark, and create PDFs locally',
+        'Browser document scanner with auto corner detection and perspective correction',
+        'Exact KB photo & signature compressor (20KB, 50KB, 100KB)',
+        'JSON formatter, TypeScript generator, JWT decoder, Regex tester, and code diff',
+        'AES-256-GCM local file encryption, ZIP safe extractor, and QR generator/scanner',
+        'Indian GST, EMI, SIP, 75% attendance, CGPA, and PDF tax invoice tools',
+      ],
     },
     {
       '@type': 'WebSite',
       '@id': websiteId,
       url: `${SITE_ORIGIN}/`,
       name: 'BitsFlow',
-      alternateName: 'BitsFlow by Grawity',
+      alternateName: ['BitsFlow Tools', 'BitsFlow by Grawity'],
       publisher: { '@id': orgId },
       creator: { '@id': personId },
       about: { '@id': softwareId },
@@ -105,6 +118,22 @@ export function buildStructuredData(page: SeoPageMeta) {
         position: idx + 1,
         name: c.name,
         item: `${SITE_ORIGIN}${c.path}`,
+      })),
+    });
+  }
+
+  if (page.faqs && page.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${SITE_ORIGIN}${page.path}#faq`,
+      url: `${SITE_ORIGIN}${page.path}`,
+      mainEntity: page.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
       })),
     });
   }

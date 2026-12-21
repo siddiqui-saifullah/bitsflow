@@ -11,7 +11,7 @@ import {
 describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
   it('resolves every SEO_PAGES route deterministically and round-trips canonical URLs', () => {
     const entries = Object.values(SEO_PAGES);
-    expect(entries.length).toBe(58);
+    expect(entries.length).toBe(59);
 
     for (const page of entries) {
       const parsed = parsePathToRoute(page.path);
@@ -21,7 +21,7 @@ describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
   });
 
   it('has unique canonical /tools/<slug> SEO entries for every tool in TOOL_CATALOG', () => {
-    expect(TOOL_CATALOG.length).toBe(40);
+    expect(TOOL_CATALOG.length).toBe(41);
     for (const tool of TOOL_CATALOG) {
       const seoPage = SEO_PAGES[tool.slug as keyof typeof SEO_PAGES];
       expect(seoPage).toBeDefined();
@@ -44,10 +44,31 @@ describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
     const org = ld['@graph'].find((n) => n['@type'] === 'Organization');
     const app = ld['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
     const person = ld['@graph'].find((n) => n['@type'] === 'Person');
+    const website = ld['@graph'].find((n) => n['@type'] === 'WebSite');
 
+    expect(website?.name).toBe('BitsFlow');
+    expect(website?.url).toBe('https://bitsflow.in/');
     expect(org?.['@id']).toBe(`${GRAWITY_ORIGIN}/#organization`);
     expect(person?.['@id']).toBe(`${FOUNDER_ORIGIN}/#person`);
     expect(app?.publisher).toEqual({ '@id': `${GRAWITY_ORIGIN}/#organization` });
     expect(app?.creator).toEqual({ '@id': `${FOUNDER_ORIGIN}/#person` });
+    expect(app?.offers).toEqual({
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    });
+    expect(Array.isArray(app?.featureList)).toBe(true);
+    expect(types).toContain('FAQPage');
+  });
+
+  it('populates complete titles, descriptions, keywords, and accurate 41-tool directory count', () => {
+    expect(SEO_PAGES.directory.title).toContain('41');
+    expect(SEO_PAGES.directory.h1).toContain('41');
+
+    for (const page of Object.values(SEO_PAGES)) {
+      expect(page.title.trim().length).toBeGreaterThan(15);
+      expect(page.description.trim().length).toBeGreaterThan(60);
+      expect(page.keywords.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });

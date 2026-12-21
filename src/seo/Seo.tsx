@@ -65,6 +65,11 @@ export const Seo: React.FC<SeoProps> = ({ pageKey, noindex = false }) => {
 
     document.title = page.title;
     upsertMeta('name', 'description', page.description);
+    if (page.keywords && page.keywords.length > 0) {
+      upsertMeta('name', 'keywords', page.keywords.join(', '));
+    } else {
+      document.head.querySelector('meta[name="keywords"]')?.remove();
+    }
     upsertMeta('name', 'robots', robots);
     upsertCanonical(canonical);
 

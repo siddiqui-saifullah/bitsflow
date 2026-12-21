@@ -120,9 +120,28 @@ describe('Client-side PDF merging', () => {
 
     const result = await compressPdfDocument(buf, {
       mode: 'smart',
-      preset: 'balanced',
+      preset: 'max',
+      grayscale: true,
     });
     expect(result.pageCount).toBe(1);
     expect(result.bytes.byteLength).toBeLessThanOrEqual(buf.byteLength);
+
+    // Lossless Flate compression shrinks uncompressed raw object streams inside smart mode
+    const rawDoc = await PDFDocument.create();
+    const rawPage = rawDoc.addPage(PageSizes.A4);
+    for (let i = 0; i < 40; i++) {
+      rawPage.drawText(`Line ${i}: uncompressed vector PDF stream savings check`, {
+        x: 40,
+        y: 800 - i * 16,
+        size: 11,
+      });
+    }
+    const rawBytes = await rawDoc.save({ useObjectStreams: false });
+    const rawBuf = new Uint8Array(rawBytes).buffer;
+    const rawResult = await compressPdfDocument(rawBuf, {
+      mode: 'smart',
+      preset: 'balanced',
+    });
+    expect(rawResult.bytes.byteLength).toBeLessThanOrEqual(rawBuf.byteLength);
   });
 });

@@ -60,6 +60,7 @@ export type WorkerResponse =
             imagesScanned: number;
             imagesCompressed: number;
             usedFallbackOriginal: boolean;
+            avgSsim?: number;
           }
         | {
             kind: 'compress-image-target';
@@ -116,6 +117,7 @@ workerScope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
             imagesScanned: res.imagesScanned,
             imagesCompressed: res.imagesCompressed,
             usedFallbackOriginal: res.usedFallbackOriginal,
+            avgSsim: res.avgSsim,
           },
         },
         [res.bytes],

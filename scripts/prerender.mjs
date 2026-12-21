@@ -38,6 +38,7 @@ const ROUTES = [
   '/tools/watermark-pdf',
   '/tools/metadata-flatten-pdf',
   '/tools/document-scanner',
+  '/tools/create-pdf',
   '/tools/image-compressor',
   '/tools/image-studio',
   '/tools/image-cropper',

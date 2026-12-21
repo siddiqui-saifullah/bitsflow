@@ -6,6 +6,10 @@ import {
   getWorkContext2d,
 } from './canvasRuntime';
 import { WORKSPACE_LIMITS } from './limits';
+import {
+  analyzeRasterContent,
+  createNoiseFlooredCanvas,
+} from './perceptualCompress';
 
 export interface LoadedImage {
   img: HTMLImageElement;
@@ -147,40 +151,90 @@ export async function compressToTargetBytes(
   const raster = isWrapped ? source.source : source;
   const origW = isWrapped ? source.width : source.naturalWidth || source.width;
   const origH = isWrapped ? source.height : source.naturalHeight || source.height;
-  const scales = [1, 0.85, 0.72, 0.6, 0.48, 0.38, 0.28, 0.2];
+  const scales = [1, 0.9, 0.8, 0.7, 0.6, 0.48, 0.36, 0.24];
   let bestOverall: TargetCompressResult | null = null;
+  let bestUnderHigh: TargetCompressResult | null = null;
+  let bestScore = -1;
 
-  // Pass 1: Keep perceptual quality high (0.62 - 0.94)
-  for (const scale of scales) {
+  // Check if source benefits from paper cleanup (scans/signatures) or micro-noise-floor (photos)
+  const fullCanvas = drawImageCrisp(raster, origW, origH, origW, origH, mimeType === 'image/jpeg');
+  const fullCtx = getWorkContext2d(fullCanvas);
+  const sampleData = fullCtx.getImageData(
+    0,
+    0,
+    Math.min(180, origW),
+    Math.min(180, origH),
+  );
+  const kind = analyzeRasterContent(
+    sampleData.data,
+    sampleData.width,
+    sampleData.height,
+  );
+  let conditionedFull = fullCanvas;
+  if (kind !== 'document-lineart') {
+    conditionedFull = createNoiseFlooredCanvas(fullCanvas);
+  } else if (targetBytes < 120 * 1024) {
+    // Clean gray paper speckles on small KB signature/document targets
+    const { cleanWhitePaperCanvas } = await import('./perceptualCompress');
+    conditionedFull = cleanWhitePaperCanvas(fullCanvas);
+  }
+
+  // Skip oversized full-res trials when targetBytes demands tight downscaling (cuts latency significantly)
+  const pixels = origW * origH;
+  const approxMinBytesAtFull = (pixels / 35) * (mimeType === 'image/webp' ? 0.75 : 1);
+  const filteredScales =
+    approxMinBytesAtFull > targetBytes * 3.5
+      ? scales.filter((s) => s <= 0.7)
+      : scales;
+  const activeScales = filteredScales.length ? filteredScales : scales;
+
+  // Pass 1: Keep perceptual quality high (0.64 - 0.94) and pick highest fidelity scale/quality combo
+  for (const scale of activeScales) {
     const w = Math.max(24, Math.round(origW * scale));
     const h = Math.max(24, Math.round(origH * scale));
-    const canvas = drawImageCrisp(raster, origW, origH, w, h, mimeType === 'image/jpeg');
+    const canvas =
+      scale === 1
+        ? conditionedFull
+        : drawImageCrisp(conditionedFull, origW, origH, w, h, mimeType === 'image/jpeg');
     const { bestUnder, smallest } = await binarySearchQuality(
       canvas,
       mimeType,
       targetBytes,
       scale,
-      0.62,
+      0.64,
       0.94,
     );
     if (!bestOverall || smallest.blob.size < bestOverall.blob.size) {
       bestOverall = smallest;
     }
-    if (bestUnder) return bestUnder;
+    if (bestUnder) {
+      // Score prefers high resolution and clean quality without excessive blocking
+      const score = bestUnder.scaleUsed * 0.55 + bestUnder.qualityUsed * 0.45;
+      if (score > bestScore) {
+        bestScore = score;
+        bestUnderHigh = bestUnder;
+      }
+      // Early return if full resolution already fits at very crisp quality (>= 0.80)
+      if (scale === 1 && bestUnder.qualityUsed >= 0.8) {
+        return bestUnder;
+      }
+    }
   }
 
-  // Pass 2: If target is ultra-small, relax quality down to 0.32 at compact scales
+  if (bestUnderHigh) return bestUnderHigh;
+
+  // Pass 2: If target is ultra-small, relax quality down to 0.34 at compact scales
   for (const scale of [0.48, 0.32, 0.2, 0.14]) {
     const w = Math.max(20, Math.round(origW * scale));
     const h = Math.max(20, Math.round(origH * scale));
-    const canvas = drawImageCrisp(raster, origW, origH, w, h, mimeType === 'image/jpeg');
+    const canvas = drawImageCrisp(conditionedFull, origW, origH, w, h, mimeType === 'image/jpeg');
     const { bestUnder, smallest } = await binarySearchQuality(
       canvas,
       mimeType,
       targetBytes,
       scale,
-      0.32,
-      0.62,
+      0.34,
+      0.64,
     );
     if (!bestOverall || smallest.blob.size < bestOverall.blob.size) {
       bestOverall = smallest;

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { PDFDocument } from 'pdf-lib';
 import {
   Archive,
@@ -592,38 +593,41 @@ export const SplitPdfTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         <StatusBanner status={status} progress={progress} />
       </div>
 
-      {zoomThumb && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Inspect page ${zoomThumb.pageNumber}`}
-          className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
-          onClick={() => setZoomThumb(null)}
-        >
+      {zoomThumb &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="bf-pop-in max-h-[90vh] max-w-2xl rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Inspect page ${zoomThumb.pageNumber}`}
+            className="bf-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#090b10]/75 p-4"
+            onClick={() => setZoomThumb(null)}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="tabular-meta text-[13px] font-semibold text-[#172033] dark:text-white">
-                Page {zoomThumb.pageNumber}
-              </span>
-              <button
-                type="button"
-                onClick={() => setZoomThumb(null)}
-                className="rounded-lg border border-[#E5E7EB] p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
-              >
-                <X size={16} />
-              </button>
+            <div
+              className="bf-pop-in max-h-[90vh] max-w-2xl rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-2xl dark:border-[#23283B] dark:bg-[#131620]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <span className="tabular-meta text-[13px] font-semibold text-[#172033] dark:text-white">
+                  Page {zoomThumb.pageNumber}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoomThumb(null)}
+                  className="rounded-lg border border-[#E5E7EB] p-1 text-[#667085] transition hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <img
+                src={zoomThumb.url}
+                alt={`Page ${zoomThumb.pageNumber}`}
+                className="max-h-[76vh] rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
+              />
             </div>
-            <img
-              src={zoomThumb.url}
-              alt={`Page ${zoomThumb.pageNumber}`}
-              className="max-h-[76vh] rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
-            />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

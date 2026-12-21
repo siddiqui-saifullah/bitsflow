@@ -221,6 +221,25 @@ export const ExactKbImageTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
 
         <StatusBanner status={status} />
 
+        {file && previewUrl && !result && (
+          <div className="mt-5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <div className="tabular-meta mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#172033] dark:text-white">
+                <Eye size={13} /> Uploaded Preview
+              </span>
+              <span>
+                {formatBytes(file.size)}
+                {origDims ? ` · ${origDims.w}×${origDims.h}px` : ''}
+              </span>
+            </div>
+            <img
+              src={previewUrl}
+              alt={file.name}
+              className="max-h-60 w-full rounded bg-white object-contain dark:bg-[#131620]"
+            />
+          </div>
+        )}
+
         {result && previewUrl && (
           <div className="mt-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

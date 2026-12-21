@@ -441,6 +441,26 @@ const GUIDE_CARDS: {
     ],
   },
   {
+    title: 'How to Scan Paper Notes & Receipts to Clean PDF',
+    summary:
+      'Turn angled phone photos into sharp, shadow-free multi-page PDF scans without cloud uploads or watermarks.',
+    toolId: 'document-scanner',
+    highlights: [
+      'Automatic document edge detection with manual 4-corner perspective adjustment.',
+      'Switch between Magic Color and Crisp B&W filters to remove shadows.',
+    ],
+  },
+  {
+    title: 'How to Create Multi-Page PDFs From Text, Tables & Images',
+    summary:
+      'Draft formatted notes, reports, or handouts locally with live A4/Letter pagination and instant PDF export.',
+    toolId: 'create-pdf',
+    highlights: [
+      'Mix headings, bullet lists, structured tables, callout boxes, and Markdown paste.',
+      'Zero sign-up, zero watermarks, and instant live page preview.',
+    ],
+  },
+  {
     title: 'How to Compress Photos Under 20 KB, 50 KB, or 100 KB',
     summary:
       'Prepare passport photos and scanned signatures to meet strict Indian exam and application portal byte ceilings.',
@@ -448,6 +468,16 @@ const GUIDE_CARDS: {
     highlights: [
       'Uses binary quality search and optional dimension stepping instead of blind distortion.',
       'Shows live output byte size and crisp preview before downloading.',
+    ],
+  },
+  {
+    title: 'How to Generate UPI / Wi-Fi QR Codes & Scan Offline',
+    summary:
+      'Create high-contrast PNG or SVG QR codes with zero redirect links, or decode screenshots safely locally.',
+    toolId: 'qr-toolkit',
+    highlights: [
+      'Dedicated templates for URLs, UPI payments, Wi-Fi login, and vCard contacts.',
+      'Decode QR codes from uploaded PNG/JPG files or your local camera.',
     ],
   },
   {

@@ -99,6 +99,14 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ onBack }) => {
               </li>
               <li>
                 <strong className="text-[#172033] dark:text-white">
+                  Public visit counter:
+                </strong>{' '}
+                When configured, the homepage fetches and increments a single
+                aggregate visit total via Supabase without cookies, tracking
+                IDs, filenames, or document data.
+              </li>
+              <li>
+                <strong className="text-[#172033] dark:text-white">
                   Document metadata:
                 </strong>{' '}
                 PDFs may contain embedded properties such as author or title.

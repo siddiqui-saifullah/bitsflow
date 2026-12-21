@@ -12,6 +12,7 @@ import {
   FileCode2,
   FileDiff,
   FileImage,
+  FilePlus2,
   FileSpreadsheet,
   FileText,
   Files,
@@ -109,6 +110,8 @@ export const ToolIcon: React.FC<ToolIconProps> = ({
       return <ShieldCheck {...props} />;
     case 'document-scanner':
       return <Scan {...props} />;
+    case 'create-pdf':
+      return <FilePlus2 {...props} />;
     case 'image-studio':
       return <SlidersHorizontal {...props} />;
     case 'exact-kb-image':

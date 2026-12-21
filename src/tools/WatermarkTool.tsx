@@ -14,8 +14,10 @@ import {
 } from '../utils/format';
 import {
   friendlyPdfError,
+  getPdfJsDoc,
   loadPdfLibDoc,
   parseSingleRangeList,
+  renderPageToDataUrl,
   toPdfWinAnsiSafe,
 } from '../utils/pdfUtils';
 import { useStagedToolFiles } from '../utils/toolChain';
@@ -36,6 +38,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
+  const [page1PreviewUrl, setPage1PreviewUrl] = useState<string | null>(null);
 
   const [enableWatermark, setEnableWatermark] = useState(true);
   const [wmText, setWmText] = useState('CONFIDENTIAL');
@@ -68,6 +71,7 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setFile(null);
     setBytes(null);
     setPageCount(0);
+    setPage1PreviewUrl(null);
     setPageRange('');
     setStampedResult(null);
     setPreviewTarget(null);
@@ -89,11 +93,22 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setFile(f);
       setBytes(buf);
       setPageCount(doc.getPageCount());
+      setPage1PreviewUrl(null);
       setPageRange('');
       setStatus({
         type: 'success',
         message: `Loaded "${f.name}" (${doc.getPageCount()} pages).`,
       });
+      getPdfJsDoc(buf)
+        .then(async (proxy) => {
+          try {
+            const url = await renderPageToDataUrl(proxy, 1, 0.85, 'image/jpeg', 0.82);
+            setPage1PreviewUrl(url);
+          } finally {
+            await proxy.destroy().catch(() => {});
+          }
+        })
+        .catch(() => {});
     } catch (err) {
       resetWorkspace();
       setStatus({ type: 'error', message: friendlyPdfError(err) });
@@ -380,6 +395,80 @@ export const WatermarkTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 />
               </label>
             </div>
+
+            {page1PreviewUrl && (
+              <div className="md:col-span-2 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 dark:border-[#23283B] dark:bg-[#090B10]">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="text-[12.5px] font-semibold text-[#172033] dark:text-white">
+                    Live Stamp Preview (Page 1)
+                  </span>
+                  <span className="tabular-meta text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
+                    Updates automatically as you adjust text, opacity, or numbering
+                  </span>
+                </div>
+                <div className="relative mx-auto w-fit max-w-xs overflow-hidden rounded border border-[#E5E7EB] bg-white shadow-sm dark:border-[#23283B]">
+                  <img
+                    src={page1PreviewUrl}
+                    alt="Page 1 watermark preview"
+                    className="block max-h-72 w-auto object-contain select-none"
+                  />
+                  {enableWatermark && wmText.trim() && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
+                    >
+                      {wmLayout === 'tiled' ? (
+                        <div className="grid grid-cols-2 gap-6 rotate-[-28deg]">
+                          {[0, 1, 2, 3].map((k) => (
+                            <span
+                              key={k}
+                              style={{
+                                color: wmColor,
+                                opacity: wmOpacity,
+                                fontSize: `${Math.max(10, Math.round(wmSize * 0.34))}px`,
+                              }}
+                              className="whitespace-nowrap font-bold tracking-wide"
+                            >
+                              {wmText.trim()}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span
+                          style={{
+                            color: wmColor,
+                            opacity: wmOpacity,
+                            fontSize: `${Math.max(12, Math.round(wmSize * 0.45))}px`,
+                            transform: wmLayout === 'diagonal' ? 'rotate(-36deg)' : 'none',
+                          }}
+                          className="whitespace-nowrap font-bold tracking-wide"
+                        >
+                          {wmText.trim()}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {enableNumbers && (
+                    <div
+                      aria-hidden="true"
+                      className={`tabular-meta pointer-events-none absolute px-2.5 py-1.5 text-[10px] font-medium text-[#475569] ${
+                        numPosition === 'top-right'
+                          ? 'top-1 right-1'
+                          : numPosition === 'bottom-right'
+                            ? 'bottom-1 right-1'
+                            : numPosition === 'bottom-left'
+                              ? 'bottom-1 left-1'
+                              : 'bottom-1 left-1/2 -translate-x-1/2'
+                      }`}
+                    >
+                      {numFormat === 'short'
+                        ? `1 / ${pageCount}`
+                        : `Page 1 of ${pageCount}`}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

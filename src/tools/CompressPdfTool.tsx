@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Eye, Minimize2, SplitSquareHorizontal } from 'lucide-react';
-import { DropZone } from '../components/DropZone';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  Minimize2,
+  SplitSquareHorizontal,
+} from 'lucide-react';
 import { ChainWorkflowBar } from '../components/ChainWorkflowBar';
+import { DropZone } from '../components/DropZone';
 import { PdfPreviewModal, PdfPreviewTarget } from '../components/PdfPreviewModal';
 import { SplitCompareView } from '../components/SplitCompareView';
 import { StatusBanner, StatusState } from '../components/StatusBanner';
@@ -35,9 +42,22 @@ const PRESETS: Record<
   },
   max: {
     label: 'Maximum Shrink',
-    desc: 'Strong compression for large scans and email attachments (up to 1050px / 62% JPEG).',
+    desc: 'Strong compression for large scans, charts, and email limits (up to 1050px / 62% JPEG).',
   },
 };
+
+const TARGET_SIZE_PRESETS: { label: string; kb: number | null }[] = [
+  { label: 'Auto', kb: null },
+  { label: '≤ 500 KB', kb: 500 },
+  { label: '≤ 1 MB', kb: 1024 },
+  { label: '≤ 2 MB', kb: 2048 },
+  { label: '≤ 5 MB', kb: 5120 },
+];
+
+interface PageThumbPreview {
+  pageNumber: number;
+  url: string;
+}
 
 export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
   onBack,
@@ -45,8 +65,10 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
-  const [mode, setMode] = useState<PdfCompressionMode>('smart');
+  const [sourceThumbs, setSourceThumbs] = useState<PageThumbPreview[]>([]);
+  const [mode, setMode] = useState<PdfCompressionMode>('hybrid');
   const [preset, setPreset] = useState<PdfCompressionPreset>('balanced');
+  const [targetSizeKb, setTargetSizeKb] = useState<number | null>(null);
   const [grayscale, setGrayscale] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -55,6 +77,9 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     before: number;
     after: number;
     imagesCompressed: number;
+    avgSsim?: number;
+    usedFallbackOriginal?: boolean;
+    actualModeUsed?: 'smart' | 'scan';
   } | null>(null);
   const [compressedResult, setCompressedResult] = useState<{
     blob: Blob;
@@ -74,10 +99,9 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
     setFile(null);
     setBytes(null);
     setPageCount(0);
+    setSourceThumbs([]);
     setStats(null);
     setCompressedResult(null);
-    setCompareOpen(false);
-    setCompareUrls(null);
     setCompareOpen(false);
     setComparePage(1);
     setCompareUrls(null);
@@ -138,14 +162,23 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
       setFile(f);
       setBytes(buf);
       setPageCount(proxy.numPages);
+      setSourceThumbs([]);
       setStats(null);
       setCompressedResult(null);
-    setCompareOpen(false);
-    setCompareUrls(null);
+      setCompareOpen(false);
+      setCompareUrls(null);
       setStatus({
         type: 'success',
         message: `Loaded "${f.name}" (${proxy.numPages} pages · ${formatBytes(f.size)}).`,
       });
+
+      const previewCount = Math.min(proxy.numPages, 4);
+      const thumbs: PageThumbPreview[] = [];
+      for (let p = 1; p <= previewCount; p++) {
+        const url = await renderPageToDataUrl(proxy, p, 0.42, 'image/jpeg', 0.8);
+        thumbs.push({ pageNumber: p, url });
+      }
+      setSourceThumbs(thumbs);
     } catch (err) {
       resetWorkspace();
       setStatus({ type: 'error', message: friendlyPdfError(err) });
@@ -161,7 +194,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
   const handleCompress = async () => {
     if (!bytes || !file || busy) return;
     setBusy(true);
-    setProgress(6);
+    setProgress(5);
     setStats(null);
     setCompressedResult(null);
     setCompareOpen(false);
@@ -170,8 +203,10 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
       type: 'info',
       message:
         mode === 'smart'
-          ? 'Optimizing embedded images while keeping vector text 100% sharp...'
-          : 'Rendering and optimizing scanned pages at calibrated DPI...',
+          ? 'Optimizing embedded images & streams while keeping vector text 100% sharp...'
+          : mode === 'hybrid'
+            ? 'Running Hybrid Auto-Optimize (vector streams first, adaptive page pass if needed)...'
+            : 'Rendering and compressing pages at calibrated DPI...',
     });
 
     try {
@@ -179,39 +214,54 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
         mode,
         preset,
         grayscale,
+        targetTotalBytes:
+          targetSizeKb && targetSizeKb > 0 ? targetSizeKb * 1024 : undefined,
         onProgress: (pct) => setProgress(pct),
       });
 
-      const blob = new Blob([res.bytes], { type: 'application/pdf' });
+      const keptOriginal =
+        res.usedFallbackOriginal || res.bytes.byteLength >= file.size;
+      const outBytes = keptOriginal ? bytes : res.bytes;
+      const blob = new Blob([outBytes], { type: 'application/pdf' });
       const outName = sanitizeOutputFilename(
         `${sanitizeBaseName(file.name)}-compressed`,
         'pdf',
       );
-      downloadBlob(blob, outName);
 
       setStats({
         before: file.size,
         after: blob.size,
         imagesCompressed: res.imagesCompressed,
+        avgSsim: res.avgSsim,
+        usedFallbackOriginal: keptOriginal,
+        actualModeUsed: res.actualModeUsed,
       });
-      setCompressedResult({ blob, bytes: res.bytes, filename: outName });
       setComparePage(1);
       setCompareUrls(null);
       setProgress(100);
 
-      const savedPct = Math.round(((file.size - blob.size) / file.size) * 100);
-      if (res.usedFallbackOriginal) {
+      if (keptOriginal) {
+        setCompressedResult(null);
         setStatus({
           type: 'warning',
-          message: `This PDF is already tightly optimized in Smart Vector mode (${formatBytes(file.size)}). Try "Scan / Deep Flatten" mode if you want to rasterize pages.`,
+          message:
+            mode === 'smart'
+              ? `Already compact in Smart Vector mode (${formatBytes(file.size)} kept — no bloated file downloaded). Switch to Hybrid or Scan / Maximum Shrink for stronger reduction.`
+              : preset !== 'max' || !grayscale
+                ? `Output matched or exceeded original (${formatBytes(file.size)} kept — no bloated file downloaded). Try Maximum Shrink, a smaller Target Limit, or Grayscale.`
+                : `This PDF is already more compact than raster re-encoding allows (original ${formatBytes(file.size)} kept — no bloated file downloaded).`,
         });
       } else {
+        downloadBlob(blob, outName);
+        setCompressedResult({ blob, bytes: outBytes, filename: outName });
+        const savedPct = Math.round(((file.size - blob.size) / file.size) * 100);
+        const engineNote =
+          res.actualModeUsed === 'smart'
+            ? `${res.imagesCompressed} image(s) optimized with crisp vector text kept intact`
+            : 'calibrated scan optimization';
         setStatus({
-          type: savedPct > 0 ? 'success' : 'warning',
-          message:
-            savedPct > 0
-              ? `Downloaded ${outName}: ${formatBytes(file.size)} → ${formatBytes(blob.size)} (${savedPct}% smaller${mode === 'smart' ? `, ${res.imagesCompressed} image(s) optimized with crisp vector text kept intact` : ''}).`
-              : `Downloaded ${outName} (${formatBytes(blob.size)}).`,
+          type: 'success',
+          message: `Downloaded ${outName}: ${formatBytes(file.size)} → ${formatBytes(blob.size)} (${savedPct}% smaller · ${engineNote}).`,
         });
       }
     } catch (err) {
@@ -229,7 +279,7 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
         categoryLabel="PDF Tools"
         breadcrumbLabel="Compress"
         title="Compress PDF"
-        description="Smart vector-preserving PDF compression keeps text razor sharp while shrinking heavy images, or flatten scans for maximum reduction."
+        description="Hybrid optimization keeps vector text razor sharp when possible and automatically calibrates DPI/quality or exact target MB limits when needed."
         onBack={onBack}
         onReset={resetWorkspace}
         hasContent={Boolean(file)}
@@ -249,20 +299,78 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
           onFiles={loadFile}
         />
 
+        {file && sourceThumbs.length > 0 && (
+          <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="tabular-meta text-[12px] font-semibold text-[#172033] dark:text-white">
+                Instant Page Preview ({sourceThumbs.length}
+                {pageCount > sourceThumbs.length ? ` of ${pageCount}` : ''} pages)
+              </span>
+              {bytes && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewTarget({
+                      name: file.name,
+                      bytes,
+                      sizeBytes: file.size,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5146E5] hover:underline dark:text-[#818CF8]"
+                >
+                  <Eye size={13} /> Open full viewer
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {sourceThumbs.map((t) => (
+                <button
+                  key={t.pageNumber}
+                  type="button"
+                  onClick={() =>
+                    bytes &&
+                    setPreviewTarget({
+                      name: file.name,
+                      bytes,
+                      sizeBytes: file.size,
+                      initialPage: t.pageNumber,
+                    })
+                  }
+                  className="group overflow-hidden rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-left transition hover:border-[#5146E5] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]"
+                >
+                  <img
+                    src={t.url}
+                    alt={`Page ${t.pageNumber}`}
+                    className="h-28 w-full rounded object-contain bg-white"
+                  />
+                  <div className="tabular-meta mt-1 text-center text-[11px] font-medium text-[#667085] dark:text-[#A1AAC0]">
+                    Page {t.pageNumber}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {file && (
           <>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
               {(
                 [
                   {
+                    id: 'hybrid',
+                    title: 'Hybrid Auto (Recommended)',
+                    desc: 'Preserves vector text when embedded compression saves >=20%; automatically benchmarks adaptive scan compression otherwise.',
+                  },
+                  {
                     id: 'smart',
-                    title: 'Smart Vector-Preserving (Recommended)',
-                    desc: 'Recompresses oversized embedded images in-place while keeping selectable text, fonts, and links 100% sharp.',
+                    title: 'Smart Vector Only',
+                    desc: 'Losslessly strips thumbs & optimizes embedded JPG/PNG/ICC streams while keeping 100% selectable text.',
                   },
                   {
                     id: 'scan',
                     title: 'Scan / Deep Flatten',
-                    desc: 'Re-renders every page as an optimized JPEG at calibrated DPI. Best for heavy scanned PDFs.',
+                    desc: 'Re-renders pages at calibrated DPI with clean paper whitening for maximum size shrinkage.',
                   },
                 ] as const
               ).map((m) => (
@@ -270,23 +378,23 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                   key={m.id}
                   type="button"
                   onClick={() => setMode(m.id)}
-                  className={`rounded-lg border p-4 text-left transition ${
+                  className={`rounded-lg border p-3.5 text-left transition ${
                     mode === m.id
                       ? 'border-[#5146E5] bg-[#5146E5]/6 ring-1 ring-[#5146E5] dark:border-[#6366F1] dark:bg-[#6366F1]/15'
                       : 'border-[#E5E7EB] bg-[#F7F8FA] hover:border-[#9CA3AF] dark:border-[#23283B] dark:bg-[#090B10] dark:hover:border-[#475569] dark:hover:bg-[#131C31]'
                   }`}
                 >
-                  <div className="text-[14px] font-semibold text-[#172033] dark:text-white">
+                  <div className="text-[13.5px] font-semibold text-[#172033] dark:text-white">
                     {m.title}
                   </div>
-                  <p className="mt-1 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
                     {m.desc}
                   </p>
                 </button>
               ))}
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
               {(Object.keys(PRESETS) as PdfCompressionPreset[]).map((key) => {
                 const item = PRESETS[key];
                 const active = preset === key;
@@ -312,18 +420,54 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
               })}
             </div>
 
-            <label className="mt-3.5 inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#172033] dark:text-[#E5E7EB]">
-              <input
-                type="checkbox"
-                checked={grayscale}
-                onChange={(e) => setGrayscale(e.target.checked)}
-                className="h-4 w-4 accent-[#5146E5]"
-              />
-              Convert images/pages to grayscale (extra 25–40% savings for black &amp; white documents)
-            </label>
+            <div className="mt-3.5 flex flex-col gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#23283B] dark:bg-[#090B10]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-[12px] font-semibold text-[#172033] dark:text-[#E5E7EB]">
+                  Target limit:
+                </span>
+                {TARGET_SIZE_PRESETS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => setTargetSizeKb(opt.kb)}
+                    className={`tabular-meta rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
+                      targetSizeKb === opt.kb
+                        ? 'bg-[#5146E5] text-white'
+                        : 'border border-[#E5E7EB] bg-white text-[#172033] hover:bg-[#F1F3F6] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#E5E7EB] dark:hover:bg-[#1B2030]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+                <input
+                  type="number"
+                  min={100}
+                  max={150000}
+                  step={100}
+                  value={targetSizeKb ?? ''}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    setTargetSizeKb(v > 0 ? v : null);
+                  }}
+                  placeholder="Custom KB"
+                  aria-label="Custom target size in KB"
+                  className="tabular-meta w-24 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[12px] text-[#172033] placeholder:text-[#9CA3AF] dark:border-[#23283B] dark:bg-[#131620] dark:text-white"
+                />
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#172033] dark:text-[#E5E7EB]">
+                <input
+                  type="checkbox"
+                  checked={grayscale}
+                  onChange={(e) => setGrayscale(e.target.checked)}
+                  className="h-4 w-4 accent-[#5146E5]"
+                />
+                Grayscale (extra 25–40% savings)
+              </label>
+            </div>
 
             {stats && (
-              <div className="tabular-meta mt-4 grid grid-cols-3 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 text-center dark:border-[#23283B] dark:bg-[#090B10]">
+              <div className="tabular-meta mt-4 grid grid-cols-2 gap-3 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-4 text-center sm:grid-cols-4 dark:border-[#23283B] dark:bg-[#090B10]">
                 <div>
                   <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Original
@@ -336,16 +480,40 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
                   <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Compressed
                   </div>
-                  <div className="text-[15px] font-semibold text-[#15966A]">
-                    {formatBytes(stats.after)}
+                  <div
+                    className={`text-[15px] font-semibold ${
+                      stats.usedFallbackOriginal || stats.after >= stats.before
+                        ? 'text-[#B45309] dark:text-amber-300'
+                        : 'text-[#15966A] dark:text-emerald-400'
+                    }`}
+                  >
+                    {stats.usedFallbackOriginal || stats.after >= stats.before
+                      ? 'Original kept'
+                      : formatBytes(stats.after)}
                   </div>
                 </div>
                 <div>
                   <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                     Change
                   </div>
-                  <div className="text-[15px] font-semibold text-[#172033] dark:text-white">
-                    {Math.round(((stats.after - stats.before) / stats.before) * 100)}%
+                  <div
+                    className={`text-[15px] font-semibold ${
+                      stats.usedFallbackOriginal || stats.after >= stats.before
+                        ? 'text-[#667085] dark:text-[#A1AAC0]'
+                        : 'text-[#15966A] dark:text-emerald-400'
+                    }`}
+                  >
+                    {stats.usedFallbackOriginal || stats.after >= stats.before
+                      ? '0% (Original)'
+                      : `${Math.round(((stats.after - stats.before) / stats.before) * 100)}%`}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[12px] text-[#667085] dark:text-[#A1AAC0]">
+                    Visual Fidelity
+                  </div>
+                  <div className="text-[15px] font-semibold text-[#5146E5] dark:text-[#A5B4FC]">
+                    {((stats.avgSsim ?? 1) * 100).toFixed(1)}% SSIM
                   </div>
                 </div>
               </div>
@@ -358,7 +526,9 @@ export const CompressPdfTool: React.FC<{ onBack: () => void }> = ({
             {file
               ? mode === 'smart'
                 ? 'Smart mode preserves crisp vector text while optimizing embedded images.'
-                : 'Scan mode optimizes full-page rasters at calibrated DPI.'
+                : mode === 'hybrid'
+                  ? 'Hybrid mode picks the cleanest smaller PDF automatically (never bloats original).'
+                  : 'Scan mode optimizes full-page rasters at calibrated DPI with clean paper whitening.'
               : 'Select a PDF file above to enable compression.'}
           </div>
           <div className="flex flex-wrap items-center gap-2">

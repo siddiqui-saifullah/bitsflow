@@ -19,6 +19,7 @@ import { AppBottomNav } from './components/AppBottomNav';
 import { CommandPalette } from './components/CommandPalette';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppRoute, Footer } from './components/Footer';
+import { AnimatedVisitorCounter } from './components/AnimatedVisitorCounter';
 import {
   MobilePwaInstallUi,
   useMobilePwaInstall,
@@ -85,6 +86,11 @@ const MetadataTool = lazy(() =>
 const DocumentScannerTool = lazy(() =>
   import('./tools/DocumentScannerTool').then((m) => ({
     default: m.DocumentScannerTool,
+  })),
+);
+const CreatePdfTool = lazy(() =>
+  import('./tools/CreatePdfTool').then((m) => ({
+    default: m.CreatePdfTool,
   })),
 );
 const ImageStudioTool = lazy(() =>
@@ -213,6 +219,14 @@ const ExpenseSplitterTool = lazy(() =>
 const THEME_KEY = 'bitsflow-theme';
 const RECENT_TOOLS_KEY = 'bitsflow-recent-tools';
 const FAVORITE_TOOLS_KEY = 'bitsflow-favorite-tools';
+const TOOL_USAGE_KEY = 'bitsflow-tool-usage';
+const DEFAULT_BOTTOM_TOOLS: ToolId[] = [
+  'document-scanner',
+  'merge',
+  'exact-kb-image',
+  'compress',
+  'create-pdf',
+];
 
 function loadInitialTheme(): 'light' | 'dark' {
   try {
@@ -233,6 +247,25 @@ function loadStoredToolIds(storageKey: string, limit: number): ToolId[] {
     return parsed.filter((id): id is ToolId => validIds.has(id)).slice(0, limit);
   } catch {
     return [];
+  }
+}
+
+function loadToolUsageCounts(): Partial<Record<ToolId, number>> {
+  try {
+    const raw = localStorage.getItem(TOOL_USAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const validIds = new Set(TOOL_CATALOG.map((t) => t.id));
+    const cleaned: Partial<Record<ToolId, number>> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (validIds.has(k as ToolId) && typeof v === 'number' && Number.isFinite(v) && v > 0) {
+        cleaned[k as ToolId] = Math.floor(v);
+      }
+    }
+    return cleaned;
+  } catch {
+    return {};
   }
 }
 
@@ -283,6 +316,10 @@ export function App() {
   const [favoriteIds, setFavoriteIds] = useState<ToolId[]>(() =>
     loadStoredToolIds(FAVORITE_TOOLS_KEY, 12),
   );
+  const [usageCounts, setUsageCounts] = useState<Partial<Record<ToolId, number>>>(
+    () => loadToolUsageCounts(),
+  );
+  const lastTrackedToolRef = useRef<string | null>(null);
 
   const navigate = (nextRoute: AppRoute, options?: { replace?: boolean }) => {
     setRouteState(nextRoute);
@@ -358,6 +395,48 @@ export function App() {
       window.removeEventListener('mousedown', onPointerDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (route.kind !== 'tool') {
+      lastTrackedToolRef.current = null;
+      return;
+    }
+    if (lastTrackedToolRef.current === route.toolId) return;
+    lastTrackedToolRef.current = route.toolId;
+
+    const currentToolId = route.toolId;
+    setUsageCounts((prev) => {
+      const next = { ...prev, [currentToolId]: (prev[currentToolId] ?? 0) + 1 };
+      try {
+        localStorage.setItem(TOOL_USAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, [route]);
+
+  const mostUsedBottomTools = useMemo<ToolId[]>(() => {
+    const ranked = (Object.entries(usageCounts) as [ToolId, number][])
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        const idxA = recentIds.indexOf(a[0]);
+        const idxB = recentIds.indexOf(b[0]);
+        if (idxA === -1 && idxB === -1) return 0;
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+      })
+      .map(([id]) => id);
+
+    const out: ToolId[] = [];
+    for (const id of [...ranked, ...DEFAULT_BOTTOM_TOOLS]) {
+      if (!out.includes(id)) out.push(id);
+      if (out.length >= 3) break;
+    }
+    return out;
+  }, [usageCounts, recentIds]);
 
   const openTool = (toolId: ToolId) => {
     navigate({ kind: 'tool', toolId });
@@ -543,6 +622,8 @@ export function App() {
           return <MetadataTool onBack={goBackToCategory} />;
         case 'document-scanner':
           return <DocumentScannerTool onBack={goBackToCategory} />;
+        case 'create-pdf':
+          return <CreatePdfTool onBack={goBackToCategory} />;
         case 'image-studio':
           return <ImageStudioTool onBack={goBackToCategory} />;
         case 'exact-kb-image':
@@ -860,14 +941,16 @@ export function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label="Search tools (Ctrl+K)"
-              className="grid h-9 w-9 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:hidden dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
-            >
-              <Search size={16} />
-            </button>
+            {route.kind !== 'home' && route.kind !== 'directory' && (
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Search tools (Ctrl+K)"
+                className="grid h-9 w-9 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] transition hover:border-[#9CA3AF] hover:text-[#172033] sm:hidden dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white"
+              >
+                <Search size={16} />
+              </button>
+            )}
 
             <button
               type="button"
@@ -928,7 +1011,7 @@ export function App() {
 
       <main
         className={`mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 ${
-          isAppMode ? 'pt-5 pb-24 md:pb-10' : 'pt-8'
+          isAppMode ? 'pt-5 pb-24 md:pb-10' : 'pt-8 pb-20 md:pb-0'
         }`}
       >
         <div key={routeToPath(route)} className="bf-slide-up-fade">
@@ -1537,6 +1620,8 @@ export function App() {
                     </div>
                   </section>
                 )}
+                {/* 5. Large Public Visitor Counter Right Above Footer */}
+                <AnimatedVisitorCounter />
               </>
             )}
           </>
@@ -1546,14 +1631,12 @@ export function App() {
 
       {!isAppMode && <Footer onNavigate={(nextRoute) => navigate(nextRoute)} />}
 
-      {isAppMode && (
-        <AppBottomNav
-          route={route}
-          onNavigate={(nextRoute) => navigate(nextRoute)}
-          onOpenTool={openTool}
-          onOpenSearch={() => setPaletteOpen(true)}
-        />
-      )}
+      <AppBottomNav
+        route={route}
+        mostUsedTools={mostUsedBottomTools}
+        onNavigate={(nextRoute) => navigate(nextRoute)}
+        onOpenTool={openTool}
+      />
 
       <MobileSidebarDrawer
         open={mobileMenuOpen}

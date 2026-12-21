@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -159,7 +160,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [target, activePage, totalPages, onClose]);
 
-  if (!target) return null;
+  if (!target || typeof document === 'undefined') return null;
 
   const handlePageJump = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +171,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -333,7 +334,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
             </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto pr-1">
+          <div className="min-h-[240px] flex-1 overflow-y-auto pr-1">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
               {thumbs.map((src, i) => (
                 <button
@@ -352,7 +353,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
                   </span>
                 </button>
               ))}
-              {renderingThumbs &&
+              {(renderingThumbs || (thumbs.length === 0 && !error)) &&
                 Array.from({
                   length: Math.max(
                     1,
@@ -389,6 +390,7 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

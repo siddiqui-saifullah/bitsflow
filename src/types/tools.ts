@@ -20,6 +20,7 @@ export type ToolId =
   | 'watermark'
   | 'metadata'
   | 'document-scanner'
+  | 'create-pdf'
   | 'image-studio'
   | 'exact-kb-image'
   | 'image-cropper'
@@ -158,7 +159,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Combine multiple PDF files in order, filter page ranges per document, and standardize page sizes.',
     category: 'pdf',
-    keywords: ['combine', 'join', 'append', 'merge'],
+    keywords: ['combine', 'join', 'append', 'merge', 'no signup', 'no watermark'],
     popular: true,
   },
   {
@@ -171,7 +172,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Extract specific pages, split into custom ranges or fixed intervals, or remove unwanted pages.',
     category: 'pdf',
-    keywords: ['extract', 'cut', 'remove', 'pages', 'zip', 'range'],
+    keywords: ['extract', 'cut', 'remove', 'separate', 'pages', 'zip', 'range'],
   },
   {
     id: 'compress',
@@ -183,7 +184,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Reduce heavy scanned or image-rich PDF files using calibrated DPI and JPEG quality presets.',
     category: 'pdf',
-    keywords: ['shrink', 'reduce', 'optimize', 'size', 'dpi'],
+    keywords: ['shrink', 'reduce', 'optimize', 'size', 'dpi', '100kb', '1mb', 'quality'],
   },
   {
     id: 'organize',
@@ -267,7 +268,20 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Auto-detect page corners, fix skewed camera angles, remove shadows with Magic Color / B&W, and save multi-page PDFs.',
     category: 'pdf',
-    keywords: ['scan', 'scanner', 'camscanner', 'camera', 'perspective', 'receipt', 'notes', 'pdf'],
+    keywords: ['scan', 'scanner', 'camscanner', 'camera', 'perspective', 'receipt', 'notes', 'pdf', 'ocr', 'crop'],
+    popular: true,
+  },
+  {
+    id: 'create-pdf',
+    slug: 'create-pdf',
+    name: 'Create PDF',
+    breadcrumbLabel: 'Create PDF',
+    categoryLabel: 'PDF Tools',
+    metaTag: 'PDF · Docs, Markdown, Tables',
+    shortDesc:
+      'Write formatted headings, paragraphs, bullet lists, tables, callouts, and images into a multi-page PDF locally.',
+    category: 'pdf',
+    keywords: ['create', 'write', 'maker', 'editor', 'markdown', 'notes', 'document', 'pdf', 'no watermark'],
     popular: true,
   },
 
@@ -282,7 +296,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Compress photos and signatures under exact KB limits (20 KB, 50 KB, 100 KB, or custom) for forms.',
     category: 'image',
-    keywords: ['kb', 'compress', 'passport', 'signature', 'exam', 'form', 'size'],
+    keywords: ['kb', 'compress', '20kb', '50kb', '100kb', 'upsc', 'ssc', 'passport', 'signature', 'exam', 'form', 'size'],
     popular: true,
   },
   {
@@ -295,7 +309,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Batch resize, compress, and convert PNG, JPG, WebP, and SVG images with live size comparison.',
     category: 'image',
-    keywords: ['compress', 'resize', 'webp', 'jpeg', 'png', 'batch'],
+    keywords: ['compress', 'resize', 'webp', 'jpeg', 'png', 'batch', 'dimensions', 'convert'],
   },
   {
     id: 'image-cropper',
@@ -307,7 +321,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Crop images with interactive handles or preset ratios (1:1, 16:9, 35×45mm passport, signature).',
     category: 'image',
-    keywords: ['crop', 'trim', 'aspect', 'passport', 'signature'],
+    keywords: ['crop', 'trim', 'aspect', 'passport', '35x45mm', 'signature', 'ratio'],
   },
   {
     id: 'image-exif-cleaner',
@@ -357,7 +371,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Beautify or minify JSON, pinpoint syntax errors with line/column info, and generate TypeScript interfaces.',
     category: 'developer',
-    keywords: ['json', 'format', 'validate', 'minify', 'typescript', 'interface'],
+    keywords: ['json', 'format', 'beautifier', 'validator', 'validate', 'fix', 'minify', 'typescript', 'interface'],
     popular: true,
   },
   {
@@ -370,7 +384,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Inspect JWT header and payload claims locally with readable timestamps and expiry status.',
     category: 'developer',
-    keywords: ['jwt', 'token', 'claims', 'auth', 'bearer', 'decode'],
+    keywords: ['jwt', 'token', 'claims', 'auth', 'bearer', 'decode', 'expiration', 'exp'],
   },
   {
     id: 'base64-url',
@@ -406,7 +420,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Compare two code blocks or text snippets line-by-line with added, removed, and unchanged highlights.',
     category: 'developer',
-    keywords: ['diff', 'compare', 'patch', 'code', 'changes'],
+    keywords: ['diff', 'compare', 'patch', 'code', 'changes', 'side-by-side', 'text'],
     popular: true,
   },
   {
@@ -581,7 +595,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Generate customizable PNG/SVG QR codes (URL, Wi-Fi, UPI, vCard) and decode QR images or camera frames offline.',
     category: 'security',
-    keywords: ['qr', 'qrcode', 'scanner', 'wifi', 'upi', 'vcard', 'barcode'],
+    keywords: ['qr', 'qrcode', 'scanner', 'wifi', 'upi', 'vcard', 'barcode', 'scan image'],
   },
 
   // Calculators & Everyday Utilities (2)
@@ -595,7 +609,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Compute CGST/SGST/IGST splits, loan EMI repayments, SIP projections, and percentage discounts.',
     category: 'calculators',
-    keywords: ['gst', 'emi', 'sip', 'percentage', 'discount', 'finance', 'tax'],
+    keywords: ['gst', 'cgst', 'sgst', 'igst', 'emi', 'loan', 'sip', 'percentage', 'discount', 'finance', 'tax'],
     popular: true,
   },
   {
@@ -608,7 +622,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Plan required class attendance, convert CGPA to %, measure age/date spans, and convert units.',
     category: 'calculators',
-    keywords: ['attendance', 'cgpa', 'age', 'date', 'unit', 'converter'],
+    keywords: ['attendance', '75%', 'bunk', 'cgpa', 'percentage', 'age', 'date', 'unit', 'converter'],
   },
 
   // Productivity & Business Tools (3)
@@ -622,7 +636,7 @@ export const TOOL_CATALOG: ToolDefinition[] = [
     shortDesc:
       'Create GST-ready invoices with live PDF preview and instant local download without sign-ups.',
     category: 'productivity',
-    keywords: ['invoice', 'bill', 'pdf', 'gst', 'freelance', 'business'],
+    keywords: ['invoice', 'tax invoice', 'bill', 'pdf', 'gst', 'freelance', 'business', 'a4'],
   },
   {
     id: 'pomodoro-notes',

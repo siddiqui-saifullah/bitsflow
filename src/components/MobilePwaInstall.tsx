@@ -215,7 +215,7 @@ export const MobilePwaInstallUi: React.FC<MobilePwaInstallUiProps> = ({ pwa }) =
         <div
           role="region"
           aria-label="Install BitsFlow mobile app"
-          className="bf-sheet-up fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-xl md:hidden dark:border-[#23283B] dark:bg-[#131620]"
+          className="bf-sheet-up fixed inset-x-3 bottom-[68px] z-40 rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-xl md:hidden dark:border-[#23283B] dark:bg-[#131620]"
         >
           <div className="flex items-center gap-3">
             <img

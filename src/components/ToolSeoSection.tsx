@@ -5,7 +5,7 @@ import {
   onSpaAnchorClick,
   routeToPath,
 } from '../seo/routes';
-import { TOOL_CATALOG, ToolDefinition } from '../types/tools';
+import { TOOL_CATALOG, ToolDefinition, ToolId } from '../types/tools';
 import { WORKSPACE_LIMITS } from '../utils/limits';
 
 interface ToolSeoGuide {
@@ -15,7 +15,169 @@ interface ToolSeoGuide {
   faqs: { q: string; a: string }[];
 }
 
+const TOOL_GUIDE_OVERRIDES: Partial<Record<ToolId, ToolSeoGuide>> = {
+  merge: {
+    steps: [
+      'Drop two or more PDF documents into Merge PDF (or click Browse PDFs).',
+      'Drag document cards into order and set optional page ranges (e.g. 1-4, 7) per file.',
+      'Choose Original, A4, or US Letter sizing and inspect the merged preview modal.',
+      'Download your combined PDF immediately with zero watermarks.',
+    ],
+    formatsAndLimits: `Combines up to ${WORKSPACE_LIMITS.MAX_BATCH_FILES} PDFs per batch (${Math.round(WORKSPACE_LIMITS.MAX_PDF_BYTES / (1024 * 1024))} MB max per file, ${WORKSPACE_LIMITS.MAX_PDF_PAGES} pages max per file). Encrypted PDFs require unlocking first.`,
+    privacyNote:
+      'PDF merging runs completely inside your browser memory using PDF-lib and PDF.js—documents are never uploaded to external servers.',
+    faqs: [
+      {
+        q: 'Can I merge selected pages from multiple PDFs instead of whole files?',
+        a: 'Yes. Each uploaded PDF lets you filter specific page ranges before combining into one ordered document.',
+      },
+      {
+        q: 'Does BitsFlow add watermarks or limit daily PDF merges?',
+        a: 'No. Merge PDF is 100% free with no sign-up, no file upload, and no output watermarks.',
+      },
+    ],
+  },
+  compress: {
+    steps: [
+      'Upload or drop your PDF to analyze page count and embedded images.',
+      'Pick Hybrid Smart Vector optimization to preserve crisp text, or calibrated DPI / JPEG quality presets for heavy scans.',
+      'Review projected size savings and inspect the live side-by-side preview.',
+      'Download your compressed PDF directly to your device.',
+    ],
+    formatsAndLimits: `Supports PDFs up to ${Math.round(WORKSPACE_LIMITS.MAX_PDF_BYTES / (1024 * 1024))} MB (${WORKSPACE_LIMITS.MAX_PDF_PAGES} pages max). Vector-only PDFs shrink best in Smart Vector mode, while camera scans shrink drastically with DPI presets.`,
+    privacyNote:
+      'PDF compression executes strictly in your browser tab without uploading confidential contracts, bank statements, or forms.',
+    faqs: [
+      {
+        q: 'How do I reduce PDF file size without losing text sharpness?',
+        a: 'Use Smart Vector mode so text vectors stay sharp while redundant streams and large embedded images are optimized.',
+      },
+      {
+        q: 'Can I preview compressed pages before downloading?',
+        a: 'Yes. BitsFlow renders a live comparison preview and exact KB/MB savings before you save.',
+      },
+    ],
+  },
+  'document-scanner': {
+    steps: [
+      'Capture a document with your device camera or upload receipt, note, or ID photos.',
+      'Let AI-assisted quad detection snap to page edges, then fine-tune any of the 4 corner handles.',
+      'Select Magic Color, Crisp B&W, Grayscale, or Original to strip shadows and boost readability.',
+      'Add additional pages if needed, reorder, and export a clean multi-page PDF.',
+    ],
+    formatsAndLimits: `Handles camera frames and PNG/JPG/WebP photos up to ${WORKSPACE_LIMITS.MAX_IMAGE_DIMENSION}px edge locally via perspective transform and canvas filters.`,
+    privacyNote:
+      'Captured pages and receipts remain exclusively in your browser memory—nothing is sent to cloud OCR or storage servers.',
+    faqs: [
+      {
+        q: 'Does Document Scanner automatically fix skewed camera angles?',
+        a: 'Yes. Automatic edge detection and manual 4-point corner handles apply full perspective warp to straighten angled pages.',
+      },
+      {
+        q: 'Are there any watermarks on scanned multi-page PDFs?',
+        a: 'Never. Clean multi-page PDFs export free with zero watermarks or sign-up gates.',
+      },
+    ],
+  },
+  'create-pdf': {
+    steps: [
+      'Add headings, paragraphs, bullet lists, tables, callouts, page breaks, or images—or paste Markdown blocks.',
+      'Pick A4 or US Letter sizing, font pairing, margins, and optional page numbers.',
+      'Review paginated output in the live browser preview as you edit.',
+      'Download your generated PDF immediately to your device.',
+    ],
+    formatsAndLimits:
+      'Supports rich structured blocks, multi-column tables, inline images, and multi-page automatic pagination directly inside the browser.',
+    privacyNote:
+      'Drafts and generated PDFs stay locally on your device without syncing text to remote servers.',
+    faqs: [
+      {
+        q: 'Can I create a PDF from Markdown or structured tables free?',
+        a: 'Yes. Create PDF formats headings, lists, tables, callouts, and embedded photos into multi-page PDFs without accounts or watermarks.',
+      },
+    ],
+  },
+  'exact-kb-image': {
+    steps: [
+      'Upload JPG, PNG, or WebP photos or scanned signatures.',
+      'Select a form preset (20 KB, 50 KB, 100 KB, or 200 KB) or enter a custom KB ceiling.',
+      'Optionally cap pixel width/height for portal rules (such as UPSC, SSC, or passport portals).',
+      'Inspect crispness and final byte size in the live preview and download.',
+    ],
+    formatsAndLimits: `Processes photos up to ${Math.round(WORKSPACE_LIMITS.MAX_IMAGE_BYTES / (1024 * 1024))} MB using binary quality search and calibrated scaling.`,
+    privacyNote:
+      'ID photos, passport portraits, and signatures stay strictly on your device and are never uploaded.',
+    faqs: [
+      {
+        q: 'Can I compress a signature under 20 KB or photo under 50 KB?',
+        a: 'Yes. Binary JPEG/WebP quality search converges right below your chosen KB limit while keeping maximum legibility.',
+      },
+      {
+        q: 'Why does PNG switch to JPG/WebP for exact KB limits?',
+        a: 'Lossy JPG and WebP allow fine-grained byte-target compression, whereas lossless PNG cannot always hit tiny KB ceilings without heavy resizing.',
+      },
+    ],
+  },
+  'qr-toolkit': {
+    steps: [
+      'Choose Generate QR (URL, Text, Wi-Fi, UPI, or vCard) or Scan QR.',
+      'Enter payload details and adjust foreground/background contrast or error correction level.',
+      'To scan, upload a PNG/JPG screenshot or allow local camera decoding.',
+      'Download generated QR codes as crisp PNG or scalable SVG files.',
+    ],
+    formatsAndLimits:
+      'Generates high-contrast QR codes offline and decodes uploaded images or camera frames purely in browser memory.',
+    privacyNote:
+      'Wi-Fi passwords, UPI IDs, and scanned QR payloads remain strictly inside your browser tab.',
+    faqs: [
+      {
+        q: 'Can I create UPI payment QR codes free without expiry?',
+        a: 'Yes. BitsFlow generates static standard UPI QR payloads directly with no redirect shorteners or expiration timers.',
+      },
+    ],
+  },
+  'finance-calc': {
+    steps: [
+      'Switch between GST (Add/Remove), Loan EMI, SIP Projection, and Percentage/Discount tabs.',
+      'Enter principal, GST slab (5%, 12%, 18%, 28%, or custom), interest rate, or tenure.',
+      'View instant CGST/SGST (50/50) vs IGST splits, amortization totals, or wealth gains.',
+    ],
+    formatsAndLimits:
+      'Performs exact client-side arithmetic using standard compound and reducing-balance formulas for informational planning.',
+    privacyNote:
+      'Financial figures and tax scenarios stay strictly in browser state without tracking or analytics logging.',
+    faqs: [
+      {
+        q: 'How does the GST calculator handle intra-state vs inter-state taxes?',
+        a: 'It automatically splits intra-state GST equally into CGST + SGST while showing the combined IGST equivalent for inter-state billing.',
+      },
+    ],
+  },
+  'utility-calc': {
+    steps: [
+      'Select 75% Attendance Planner, CGPA to Percentage, Age/Date Difference, or Unit Converter.',
+      'Enter lectures attended/held, CGPA multiplier (e.g. 9.5 or 10), dates, or unit values.',
+      'Read exact classes required or safe bunks, percentage scores, and converted measurements immediately.',
+    ],
+    formatsAndLimits:
+      'Supports custom target attendance percentages (75%, 80%, 85%), 10-point CGPA scales, exact calendar day spans, and SI/imperial unit conversions.',
+    privacyNote:
+      'Academic and personal date inputs never leave your browser tab.',
+    faqs: [
+      {
+        q: 'How does the 75% attendance calculator work?',
+        a: 'It computes how many consecutive upcoming classes you need to reach your target—or how many classes you can miss while staying above the threshold.',
+      },
+    ],
+  },
+};
+
 function getToolGuide(tool: ToolDefinition): ToolSeoGuide {
+  const override = TOOL_GUIDE_OVERRIDES[tool.id];
+  if (override) {
+    return override;
+  }
+
   switch (tool.category) {
     case 'pdf': {
       const specificCaveat =

@@ -10,13 +10,19 @@ import {
   sanitizeBaseName,
   sanitizeOutputFilename,
 } from '../utils/format';
-import { friendlyPdfError, loadPdfLibDoc } from '../utils/pdfUtils';
+import {
+  friendlyPdfError,
+  getPdfJsDoc,
+  loadPdfLibDoc,
+  renderPageToDataUrl,
+} from '../utils/pdfUtils';
 import { useStagedToolFiles } from '../utils/toolChain';
 
 export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<ArrayBuffer | null>(null);
   const [pageCount, setPageCount] = useState(0);
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
@@ -33,6 +39,7 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setFile(null);
     setBytes(null);
     setPageCount(0);
+    setThumbUrl(null);
     setTitle('');
     setAuthor('');
     setSubject('');
@@ -58,6 +65,7 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
       setFile(f);
       setBytes(buf);
       setPageCount(doc.getPageCount());
+      setThumbUrl(null);
       setTitle(doc.getTitle() || '');
       setAuthor(doc.getAuthor() || '');
       setSubject(doc.getSubject() || '');
@@ -68,6 +76,16 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         type: 'success',
         message: `Inspected "${f.name}" (${doc.getPageCount()} pages).`,
       });
+      getPdfJsDoc(buf)
+        .then(async (proxy) => {
+          try {
+            const url = await renderPageToDataUrl(proxy, 1, 0.45, 'image/jpeg', 0.8);
+            setThumbUrl(url);
+          } finally {
+            await proxy.destroy().catch(() => {});
+          }
+        })
+        .catch(() => {});
     } catch (err) {
       resetWorkspace();
       setStatus({ type: 'error', message: friendlyPdfError(err) });
@@ -180,6 +198,23 @@ export const MetadataTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
         {file && (
           <>
+            {thumbUrl && (
+              <div className="mt-4 flex items-center gap-3.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
+                <img
+                  src={thumbUrl}
+                  alt={`${file.name} Page 1 preview`}
+                  className="h-20 w-16 shrink-0 rounded border border-[#E5E7EB] bg-white object-contain dark:border-[#23283B]"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-[13.5px] font-semibold text-[#172033] dark:text-white">
+                    {file.name}
+                  </div>
+                  <div className="tabular-meta mt-0.5 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
+                    {pageCount} page(s) · {formatBytes(file.size)} · Ready to edit or strip metadata
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="mt-5 flex items-center justify-between">
               <span className="text-[13px] font-semibold text-[#172033] dark:text-white">
                 Document properties
