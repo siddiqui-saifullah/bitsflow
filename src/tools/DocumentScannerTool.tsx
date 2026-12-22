@@ -1195,7 +1195,11 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                                 lastX: (e.clientX - rect.left) / rect.width,
                                 lastY: (e.clientY - rect.top) / rect.height,
                               };
-                              stageRef.current?.setPointerCapture(e.pointerId);
+                              try {
+                                stageRef.current?.setPointerCapture(e.pointerId);
+                              } catch {
+                                // Ignore synthetic capture errors
+                              }
                             }}
                             style={{ left: `${mx}%`, top: `${my}%` }}
                             className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#6366F1] bg-white/90 shadow ${
@@ -1224,7 +1228,11 @@ export const DocumentScannerTool: React.FC<{ onBack: () => void }> = ({
                                 normY: pt.y,
                                 side: pt.x < 0.45 ? 'right' : 'left',
                               });
-                              stageRef.current?.setPointerCapture(e.pointerId);
+                              try {
+                                stageRef.current?.setPointerCapture(e.pointerId);
+                              } catch {
+                                // Ignore synthetic capture errors
+                              }
                             }}
                             style={{
                               left: `${pt.x * 100}%`,

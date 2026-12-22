@@ -12,6 +12,7 @@ import {
   sanitizeOutputFilename,
 } from '../utils/format';
 import { canvasToBlob, loadImageFromFile } from '../utils/imageUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface AspectPreset {
   id: string;
@@ -28,11 +29,108 @@ const ASPECT_PRESETS: AspectPreset[] = [
   { id: 'signature', label: 'Signature (3:1)', ratio: 3 },
 ];
 
+type CropRect = { x: number; y: number; w: number; h: number };
+type CornerHandle = 'nw' | 'ne' | 'sw' | 'se';
+type DragState =
+  | {
+      mode: 'move';
+      clientX: number;
+      clientY: number;
+      origCrop: CropRect;
+    }
+  | {
+      mode: 'resize';
+      corner: CornerHandle;
+      clientX: number;
+      clientY: number;
+      origCrop: CropRect;
+      ratio: number | null;
+    };
+
+function safeSetPointerCapture(el: HTMLElement, pointerId: number): void {
+  try {
+    el.setPointerCapture(pointerId);
+  } catch {
+    // Ignore on synthetic or non-capturable pointers
+  }
+}
+
+function clampCropResize(
+  orig: CropRect,
+  corner: CornerHandle,
+  dx: number,
+  dy: number,
+  imgW: number,
+  imgH: number,
+  ratio: number | null,
+): CropRect {
+  const minSize = Math.min(24, imgW, imgH);
+  const anchorX = corner === 'nw' || corner === 'sw' ? orig.x + orig.w : orig.x;
+  const anchorY = corner === 'nw' || corner === 'ne' ? orig.y + orig.h : orig.y;
+
+  let freeX =
+    corner === 'nw' || corner === 'sw' ? orig.x + dx : orig.x + orig.w + dx;
+  let freeY =
+    corner === 'nw' || corner === 'ne' ? orig.y + dy : orig.y + orig.h + dy;
+
+  freeX = Math.max(0, Math.min(imgW, freeX));
+  freeY = Math.max(0, Math.min(imgH, freeY));
+
+  let newW =
+    corner === 'nw' || corner === 'sw'
+      ? anchorX - freeX
+      : freeX - anchorX;
+  let newH =
+    corner === 'nw' || corner === 'ne'
+      ? anchorY - freeY
+      : freeY - anchorY;
+
+  newW = Math.max(minSize, newW);
+  newH = Math.max(minSize, newH);
+
+  if (ratio !== null && ratio > 0) {
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      newH = newW / ratio;
+    } else {
+      newW = newH * ratio;
+    }
+    const maxW = corner === 'nw' || corner === 'sw' ? anchorX : imgW - anchorX;
+    const maxH = corner === 'nw' || corner === 'ne' ? anchorY : imgH - anchorY;
+    if (newW > maxW) {
+      newW = maxW;
+      newH = newW / ratio;
+    }
+    if (newH > maxH) {
+      newH = maxH;
+      newW = newH * ratio;
+    }
+  }
+
+  newW = Math.max(1, Math.round(newW));
+  newH = Math.max(1, Math.round(newH));
+
+  let x =
+    corner === 'nw' || corner === 'sw'
+      ? Math.round(anchorX - newW)
+      : Math.round(anchorX);
+  let y =
+    corner === 'nw' || corner === 'ne'
+      ? Math.round(anchorY - newH)
+      : Math.round(anchorY);
+
+  x = Math.max(0, Math.min(imgW - 1, x));
+  y = Math.max(0, Math.min(imgH - 1, y));
+  newW = Math.max(1, Math.min(newW, imgW - x));
+  newH = Math.max(1, Math.min(newH, imgH - y));
+
+  return { x, y, w: newW, h: newH };
+}
+
 export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [file, setFile] = useState<File | null>(null);
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0, w: 100, h: 100 });
+  const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, w: 100, h: 100 });
   const [presetId, setPresetId] = useState('free');
   const [format, setFormat] = useState<'image/png' | 'image/jpeg' | 'image/webp'>('image/png');
   const [livePreviewUrl, setLivePreviewUrl] = useState<string | null>(null);
@@ -40,70 +138,70 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
   const [status, setStatus] = useState<StatusState | null>(null);
 
   const imgBoxRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{
-    clientX: number;
-    clientY: number;
-    origX: number;
-    origY: number;
-  } | null>(null);
+  const decodedImgRef = useRef<HTMLImageElement | null>(null);
+  const dragStartRef = useRef<DragState | null>(null);
+  const imgUrlRef = useRef<string | null>(null);
+  imgUrlRef.current = imgUrl;
 
   useEffect(() => {
     return () => {
-      if (imgUrl) URL.revokeObjectURL(imgUrl);
+      if (imgUrlRef.current) URL.revokeObjectURL(imgUrlRef.current);
+      decodedImgRef.current = null;
     };
-  }, [imgUrl]);
+  }, []);
 
-  // Debounced live preview of cropped output
+  // Fast debounced live preview reusing the already-decoded image (no mobile re-decode churn)
   useEffect(() => {
-    if (!file || !dims || !showLivePreview) {
+    const imgEl = decodedImgRef.current;
+    if (!file || !dims || !showLivePreview || !imgEl) {
       setLivePreviewUrl(null);
       return;
     }
     let cancelled = false;
-    const timer = setTimeout(async () => {
-      let loadedUrl: string | null = null;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
       try {
-        const loaded = await loadImageFromFile(file);
-        loadedUrl = loaded.url;
-        if (cancelled) return;
+        const previewScale = Math.min(1, 480 / Math.max(1, crop.w, crop.h));
         const canvas = document.createElement('canvas');
-        canvas.width = crop.w;
-        canvas.height = crop.h;
+        canvas.width = Math.max(1, Math.round(crop.w * previewScale));
+        canvas.height = Math.max(1, Math.round(crop.h * previewScale));
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         if (format === 'image/jpeg') {
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(
-          loaded.img,
+          imgEl,
           crop.x,
           crop.y,
           crop.w,
           crop.h,
           0,
           0,
-          crop.w,
-          crop.h,
+          canvas.width,
+          canvas.height,
         );
         if (!cancelled) {
-          setLivePreviewUrl(canvas.toDataURL(format, 0.85));
+          setLivePreviewUrl(canvas.toDataURL(format, 0.86));
         }
       } catch {
         // Ignore transient preview error
-      } finally {
-        if (loadedUrl) URL.revokeObjectURL(loadedUrl);
       }
-    }, 120);
+    }, 80);
 
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
     };
   }, [file, dims, crop, format, showLivePreview]);
 
   const resetWorkspace = () => {
     if (imgUrl) URL.revokeObjectURL(imgUrl);
+    decodedImgRef.current = null;
+    dragStartRef.current = null;
     setFile(null);
     setImgUrl(null);
     setDims(null);
@@ -151,6 +249,8 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
     try {
       const loaded = await loadImageFromFile(picked);
       if (imgUrl) URL.revokeObjectURL(imgUrl);
+      decodedImgRef.current = loaded.img;
+      dragStartRef.current = null;
       setFile(picked);
       setImgUrl(loaded.url);
       setDims({ w: loaded.width, h: loaded.height });
@@ -164,9 +264,13 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
     }
   };
 
+  useStagedToolFiles('image-cropper', (incoming) => {
+    void handleFiles(incoming);
+  });
+
   const updateCropField = (key: 'x' | 'y' | 'w' | 'h', raw: number) => {
     if (!dims) return;
-    const val = Math.max(0, Math.round(raw || 0));
+    const val = Math.max(0, Math.round(Number.isFinite(raw) ? raw : 0));
     setCrop((prev) => {
       const next = { ...prev, [key]: val };
       next.x = Math.min(next.x, Math.max(0, dims.w - 1));
@@ -177,29 +281,70 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
     });
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+  const activeRatio = ASPECT_PRESETS.find((p) => p.id === presetId)?.ratio ?? null;
+
+  const handleBoxPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    safeSetPointerCapture(e.currentTarget, e.pointerId);
     dragStartRef.current = {
+      mode: 'move',
       clientX: e.clientX,
       clientY: e.clientY,
-      origX: crop.x,
-      origY: crop.y,
+      origCrop: { ...crop },
+    };
+  };
+
+  const handleCornerPointerDown = (
+    corner: CornerHandle,
+    e: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    e.stopPropagation();
+    if (imgBoxRef.current) {
+      safeSetPointerCapture(imgBoxRef.current, e.pointerId);
+    }
+    dragStartRef.current = {
+      mode: 'resize',
+      corner,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      origCrop: { ...crop },
+      ratio: activeRatio,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStartRef.current || !dims || !imgBoxRef.current) return;
+    // Snapshot drag state synchronously so async React updaters never see a cleared ref
+    const drag = dragStartRef.current;
+    if (!drag || !dims || !imgBoxRef.current) return;
     const rect = imgBoxRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const dxPx = ((e.clientX - dragStartRef.current.clientX) / rect.width) * dims.w;
-    const dyPx = ((e.clientY - dragStartRef.current.clientY) / rect.height) * dims.h;
-    const maxX = Math.max(0, dims.w - crop.w);
-    const maxY = Math.max(0, dims.h - crop.h);
-    setCrop((prev) => ({
-      ...prev,
-      x: Math.max(0, Math.min(maxX, Math.round(dragStartRef.current!.origX + dxPx))),
-      y: Math.max(0, Math.min(maxY, Math.round(dragStartRef.current!.origY + dyPx))),
-    }));
+
+    const dxPx = ((e.clientX - drag.clientX) / rect.width) * dims.w;
+    const dyPx = ((e.clientY - drag.clientY) / rect.height) * dims.h;
+
+    if (drag.mode === 'move') {
+      const { origCrop } = drag;
+      setCrop((prev) => {
+        const maxX = Math.max(0, dims.w - prev.w);
+        const maxY = Math.max(0, dims.h - prev.h);
+        return {
+          ...prev,
+          x: Math.max(0, Math.min(maxX, Math.round(origCrop.x + dxPx))),
+          y: Math.max(0, Math.min(maxY, Math.round(origCrop.y + dyPx))),
+        };
+      });
+      return;
+    }
+
+    const nextRect = clampCropResize(
+      drag.origCrop,
+      drag.corner,
+      dxPx,
+      dyPx,
+      dims.w,
+      dims.h,
+      drag.ratio,
+    );
+    setCrop(nextRect);
   };
 
   const handlePointerUp = () => {
@@ -208,10 +353,13 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
 
   const buildCroppedFile = async (): Promise<{ blob: Blob; filename: string } | null> => {
     if (!file || !dims) return null;
+    const cachedImg = decodedImgRef.current;
     let loadedUrl: string | null = null;
     try {
-      const loaded = await loadImageFromFile(file);
-      loadedUrl = loaded.url;
+      const imgSource = cachedImg ?? (await loadImageFromFile(file)).img;
+      if (!cachedImg && imgSource.src.startsWith('blob:')) {
+        loadedUrl = imgSource.src;
+      }
       const canvas = document.createElement('canvas');
       canvas.width = crop.w;
       canvas.height = crop.h;
@@ -221,8 +369,10 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(
-        loaded.img,
+        imgSource,
         crop.x,
         crop.y,
         crop.w,
@@ -269,7 +419,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
         categoryLabel="Image Tools"
         breadcrumbLabel="Image Cropper"
         title="Image Cropper"
-        description="Drag the crop frame or use aspect presets (Square, 16:9, Passport, Signature) with live output preview."
+        description="Drag the crop frame or corner handles, or use aspect presets (Square, 16:9, Passport, Signature) with live output preview."
         onBack={onBack}
         onReset={resetWorkspace}
         hasContent={Boolean(file)}
@@ -289,13 +439,19 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
           <div className="mt-5 grid gap-5 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <div className="mb-2 flex items-center justify-between text-[12px] text-[#667085] dark:text-[#A1AAC0]">
-                <span>Drag the highlighted frame to position</span>
+                <span>Drag frame or corners to crop</span>
                 <span className="tabular-meta">
                   Image: {dims.w}×{dims.h}px · Crop: {crop.w}×{crop.h}px
                 </span>
               </div>
               <div className="relative flex items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
-                <div ref={imgBoxRef} className="relative inline-block max-h-[400px]">
+                <div
+                  ref={imgBoxRef}
+                  onPointerMove={handlePointerMove}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={handlePointerUp}
+                  className="relative inline-block max-h-[400px] touch-none select-none"
+                >
                   <img
                     src={imgUrl}
                     alt={file.name}
@@ -303,10 +459,7 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                     className="block max-h-[380px] max-w-full rounded select-none"
                   />
                   <div
-                    onPointerDown={handlePointerDown}
-                    onPointerMove={handlePointerMove}
-                    onPointerUp={handlePointerUp}
-                    onPointerCancel={handlePointerUp}
+                    onPointerDown={handleBoxPointerDown}
                     title="Drag to move crop area"
                     className="absolute cursor-move touch-none border-2 border-[#5146E5] bg-[#5146E5]/10 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)] dark:border-[#818CF8]"
                     style={{
@@ -315,7 +468,24 @@ export const ImageCropperTool: React.FC<{ onBack: () => void }> = ({ onBack }) =
                       width: `${(crop.w / dims.w) * 100}%`,
                       height: `${(crop.h / dims.h) * 100}%`,
                     }}
-                  />
+                  >
+                    {(
+                      [
+                        { id: 'nw', pos: '-top-2.5 -left-2.5 cursor-nwse-resize' },
+                        { id: 'ne', pos: '-top-2.5 -right-2.5 cursor-nesw-resize' },
+                        { id: 'sw', pos: '-bottom-2.5 -left-2.5 cursor-nesw-resize' },
+                        { id: 'se', pos: '-bottom-2.5 -right-2.5 cursor-nwse-resize' },
+                      ] as const
+                    ).map((h) => (
+                      <button
+                        key={h.id}
+                        type="button"
+                        aria-label={`Resize ${h.id} corner`}
+                        onPointerDown={(e) => handleCornerPointerDown(h.id, e)}
+                        className={`absolute ${h.pos} h-5 w-5 touch-none rounded-full border-2 border-[#5146E5] bg-white shadow dark:border-[#818CF8] dark:bg-[#131620]`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 

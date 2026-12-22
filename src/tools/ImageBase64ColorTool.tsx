@@ -7,6 +7,7 @@ import { rgbToHex, rgbToHsl } from '../utils/devTextUtils';
 import { validateImageFile } from '../utils/fileValidation';
 import { formatBytes } from '../utils/format';
 import { loadImageFromFile } from '../utils/imageUtils';
+import { useStagedToolFiles } from '../utils/toolChain';
 
 interface PickedColor {
   hex: string;
@@ -84,10 +85,15 @@ export const ImageBase64ColorTool: React.FC<{ onBack: () => void }> = ({
     }
   };
 
+  useStagedToolFiles('image-to-base64', (incoming) => {
+    void handleFiles(incoming);
+  });
+
   const pickAt = (e: React.MouseEvent<HTMLCanvasElement>, saveSwatch: boolean) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !canvas.width || !canvas.height) return;
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
     const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((e.clientX - rect.left) * scaleX)));
@@ -154,9 +160,9 @@ export const ImageBase64ColorTool: React.FC<{ onBack: () => void }> = ({
               <div className="flex max-h-[380px] items-center justify-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-[#23283B] dark:bg-[#090B10]">
                 <canvas
                   ref={canvasRef}
-                  onMouseMove={(e) => pickAt(e, false)}
+                  onPointerMove={(e) => pickAt(e, false)}
                   onClick={(e) => pickAt(e, true)}
-                  className="max-h-[350px] max-w-full cursor-crosshair rounded border border-[#E5E7EB] bg-white dark:border-[#23283B]"
+                  className="max-h-[350px] max-w-full cursor-crosshair touch-none rounded border border-[#E5E7EB] bg-white dark:border-[#23283B]"
                 />
               </div>
 

@@ -39,6 +39,7 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const imgUrlRef = useRef<string | null>(null);
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const draftBoxRef = useRef<Omit<RedactBox, 'id'> | null>(null);
 
   useEffect(() => {
     return () => {
@@ -69,13 +70,21 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(b.x, b.y, b.w, b.h);
       } else if (b.effect === 'blur') {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(b.x, b.y, b.w, b.h);
-        ctx.clip();
-        ctx.filter = 'blur(12px)';
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        ctx.restore();
+        const downScale = 10;
+        const small = document.createElement('canvas');
+        small.width = Math.max(2, Math.round(b.w / downScale));
+        small.height = Math.max(2, Math.round(b.h / downScale));
+        const sctx = small.getContext('2d');
+        if (sctx) {
+          sctx.imageSmoothingEnabled = true;
+          sctx.imageSmoothingQuality = 'low';
+          sctx.drawImage(img, b.x, b.y, b.w, b.h, 0, 0, small.width, small.height);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(small, 0, 0, small.width, small.height, b.x, b.y, b.w, b.h);
+          ctx.restore();
+        }
       } else {
         // Pixelate block mosaic
         const block = Math.max(8, Math.round(Math.min(canvas.width, canvas.height) / 48));
@@ -169,8 +178,9 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
 
   const canvasCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas) return { x: 0, y: 0 };
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
     return {
       x: Math.max(0, Math.min(canvas.width, ((e.clientX - rect.left) / rect.width) * canvas.width)),
       y: Math.max(0, Math.min(canvas.height, ((e.clientY - rect.top) / rect.height) * canvas.height)),
@@ -178,31 +188,45 @@ export const ImageWatermarkBlurTool: React.FC<{ onBack: () => void }> = ({
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic capture failures
+    }
     const pt = canvasCoords(e);
+    if (!pt) return;
     dragOriginRef.current = pt;
-    setDraftBox({ x: pt.x, y: pt.y, w: 0, h: 0, effect });
+    const box = { x: pt.x, y: pt.y, w: 0, h: 0, effect };
+    draftBoxRef.current = box;
+    setDraftBox(box);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragOriginRef.current) return;
+    const origin = dragOriginRef.current;
+    if (!origin) return;
     const pt = canvasCoords(e);
-    const ox = dragOriginRef.current.x;
-    const oy = dragOriginRef.current.y;
-    setDraftBox({
-      x: Math.min(ox, pt.x),
-      y: Math.min(oy, pt.y),
-      w: Math.abs(pt.x - ox),
-      h: Math.abs(pt.y - oy),
+    if (!pt) return;
+    const box = {
+      x: Math.min(origin.x, pt.x),
+      y: Math.min(origin.y, pt.y),
+      w: Math.abs(pt.x - origin.x),
+      h: Math.abs(pt.y - origin.y),
       effect,
-    });
+    };
+    draftBoxRef.current = box;
+    setDraftBox(box);
   };
 
   const onPointerUp = () => {
-    if (draftBox && draftBox.w > 6 && draftBox.h > 6) {
-      setBoxes((prev) => [...prev, { ...draftBox, id: String(Date.now()) }]);
+    const finished = draftBoxRef.current;
+    if (finished && finished.w > 6 && finished.h > 6) {
+      setBoxes((prev) => [
+        ...prev,
+        { ...finished, id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}` },
+      ]);
     }
     dragOriginRef.current = null;
+    draftBoxRef.current = null;
     setDraftBox(null);
   };
 

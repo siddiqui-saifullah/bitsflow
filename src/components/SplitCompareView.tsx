@@ -43,7 +43,11 @@ export const SplitCompareView: React.FC<SplitCompareViewProps> = ({
           ref={boxRef}
           onPointerDown={(e) => {
             draggingRef.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId);
+            } catch {
+              // Ignore synthetic capture failures
+            }
             updateFromClientX(e.clientX);
           }}
           onPointerMove={(e) => {
