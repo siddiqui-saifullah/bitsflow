@@ -22,6 +22,9 @@ const COMPACT_NAV_LABELS: Partial<Record<ToolId, string>> = {
   'invoice-generator': 'Invoice',
   'image-studio': 'Img Studio',
   'image-cropper': 'Crop',
+  'bg-remover': 'BG Remove',
+  'watermark-remover': 'Clean Mark',
+  'image-ocr': 'Image OCR',
   'zip-toolkit': 'ZIP',
 };
 

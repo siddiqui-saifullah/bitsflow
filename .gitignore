@@ -20,7 +20,8 @@ logs/
 *.log
 tmp/
 
-# Editor & OS files
+# Model caches & OS files
+*.traineddata
 .DS_Store
 Thumbs.db
 *.local

@@ -107,6 +107,15 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ onBack }) => {
               </li>
               <li>
                 <strong className="text-[#172033] dark:text-white">
+                  AI Background Removal, Watermark Cleanup &amp; OCR:
+                </strong>{' '}
+                In On-Device mode, photos remain inside your browser. When Cloud AI
+                mode is active, images are processed temporarily in memory
+                without being written to disk or logged, and are discarded
+                immediately after returning the result.
+              </li>
+              <li>
+                <strong className="text-[#172033] dark:text-white">
                   Document metadata:
                 </strong>{' '}
                 PDFs may contain embedded properties such as author or title.

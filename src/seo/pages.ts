@@ -28,12 +28,20 @@ export type SeoPageKey =
   | 'metadata-flatten-pdf'
   | 'document-scanner'
   | 'create-pdf'
+  | 'pdf-editor'
+  | 'pdf-to-excel'
+  | 'excel-to-pdf'
+  | 'pdf-to-word'
+  | 'word-to-pdf'
   | 'image-compressor'
   | 'image-studio'
   | 'image-cropper'
   | 'exif-metadata-remover'
   | 'image-base64-color-picker'
   | 'image-blur-redact-watermark'
+  | 'background-remover'
+  | 'watermark-remover'
+  | 'image-to-text-ocr'
   | 'json-formatter'
   | 'jwt-decoder'
   | 'base64-url-codec'
@@ -103,7 +111,7 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
     faqs: [
       {
         q: 'Is BitsFlow completely free with no sign-up?',
-        a: 'Yes. All 41 browser utilities on BitsFlow work immediately without creating an account, paywalls, or watermarks.',
+        a: 'Yes. All 49 utilities on BitsFlow work immediately without creating an account, paywalls, or watermarks.',
       },
       {
         q: 'Do BitsFlow tools upload my files to a server?',
@@ -114,10 +122,10 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
   directory: {
     key: 'directory',
     path: '/tools',
-    title: 'All 41 Free Online Tools Directory | BitsFlow',
+    title: 'All 49 Free Online Tools Directory | BitsFlow',
     description:
-      'Browse all 41 free client-side tools on BitsFlow by Grawity across PDF, Image, Developer, Text, File, Security, Calculator, and Productivity categories.',
-    h1: 'All Tools (41)',
+      'Browse all 49 free utility tools on BitsFlow by Grawity across PDF, Image, Developer, Text, File, Security, Calculator, and Productivity categories.',
+    h1: 'All Tools (49)',
     type: 'CollectionPage',
     keywords: [
       'free online utility tools',
@@ -579,6 +587,120 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
       },
     ],
   },
+  'pdf-editor': {
+    key: 'pdf-editor',
+    path: '/tools/pdf-editor',
+    title: 'Free Online PDF Editor – Edit Text, Annotate, Whiteout & Sign | BitsFlow',
+    description:
+      'Edit existing PDF text inline, add new text boxes, whiteout/redact areas, highlight, draw freehand shapes, and insert PNG/JPG images directly in your browser.',
+    h1: 'PDF Editor',
+    type: 'WebPage',
+    keywords: [
+      'free online pdf editor',
+      'edit pdf text online free',
+      'sejda alternative browser pdf editor',
+      'whiteout pdf text online',
+      'add image and text to pdf locally',
+    ],
+    faqs: [
+      {
+        q: 'Can I edit existing text inside a PDF file?',
+        a: 'Yes. Click any detected text line on the page to mask the original text run cleanly and place your edited text inline with matched size, font, and color.',
+      },
+      {
+        q: 'Are edited PDFs uploaded to external servers?',
+        a: 'No. Page rendering, text-run extraction, annotations, and final PDF-lib assembly happen 100% inside your browser tab.',
+      },
+    ],
+  },
+  'pdf-to-excel': {
+    key: 'pdf-to-excel',
+    path: '/tools/pdf-to-excel',
+    title: 'PDF to Excel Converter Online – Extract Tables to XLSX/CSV | BitsFlow',
+    description:
+      'Convert digital PDF tables and multi-column statements into styled Excel (.xlsx) workbooks or CSV files using X/Y coordinate column clustering locally.',
+    h1: 'PDF to Excel',
+    type: 'WebPage',
+    keywords: [
+      'pdf to excel converter free',
+      'extract pdf tables to xlsx',
+      'convert pdf statement to excel online',
+      'pdf to csv table extractor',
+    ],
+    faqs: [
+      {
+        q: 'How accurately does BitsFlow detect PDF columns?',
+        a: 'It reads exact X/Y glyph coordinates from digital PDFs, clusters text into baseline rows, detects vertical column gaps, and previews every table before XLSX export.',
+      },
+      {
+        q: 'What are the browser memory limits for large PDFs?',
+        a: 'Digital PDFs up to 150 MB (500 pages max) work smoothly with adjustable page ranges and cancellation. Scanned image-only PDFs without selectable text cannot be parsed as tables without OCR.',
+      },
+    ],
+  },
+  'excel-to-pdf': {
+    key: 'excel-to-pdf',
+    path: '/tools/excel-to-pdf',
+    title: 'Excel to PDF Converter Online – XLSX & CSV to Paginated PDF | BitsFlow',
+    description:
+      'Convert Excel (.xlsx) workbooks and CSV spreadsheets into cleanly styled, auto-fitted paginated landscape or portrait vector PDFs locally.',
+    h1: 'Excel to PDF',
+    type: 'WebPage',
+    keywords: [
+      'excel to pdf converter free',
+      'xlsx to pdf online no upload',
+      'csv to pdf table converter',
+      'fit spreadsheet columns to pdf page',
+    ],
+    faqs: [
+      {
+        q: 'Does Excel to PDF preserve multiple sheets and wide tables?',
+        a: 'Yes. Select all sheets or specific tabs, fit wide columns cleanly to Landscape A4/Letter pages, repeat headers across page breaks, and preview pages live.',
+      },
+    ],
+  },
+  'pdf-to-word': {
+    key: 'pdf-to-word',
+    path: '/tools/pdf-to-word',
+    title: 'PDF to Word Converter Online – High-Precision PDF to DOCX | BitsFlow',
+    description:
+      'Convert digital PDFs to editable Microsoft Word (.docx) documents preserving headings, bold/italic styles, paragraphs, bullet lists, tables, and page visuals.',
+    h1: 'PDF to Word',
+    type: 'WebPage',
+    keywords: [
+      'pdf to word converter free',
+      'convert pdf to docx online',
+      'editable word document from pdf',
+      'pdf to docx no sign up',
+    ],
+    faqs: [
+      {
+        q: 'Does PDF to Word reconstruct headings, lists, and tables?',
+        a: 'Yes. It analyzes font sizes, font weights, bullet markers, and grid alignments to build native Word headings, styled runs, lists, and DOCX tables.',
+      },
+    ],
+  },
+  'word-to-pdf': {
+    key: 'word-to-pdf',
+    path: '/tools/word-to-pdf',
+    title: 'Word to PDF Converter Online – DOCX to Paginated Vector PDF | BitsFlow',
+    description:
+      'Convert Microsoft Word (.docx) files into crisp, multi-page A4 or US Letter PDF documents preserving headings, tables, lists, and embedded images locally.',
+    h1: 'Word to PDF',
+    type: 'WebPage',
+    keywords: [
+      'word to pdf converter free',
+      'docx to pdf online no upload',
+      'convert word file to pdf locally',
+      'docx to a4 pdf browser',
+    ],
+    faqs: [
+      {
+        q: 'Do Word tables, bold styling, and embedded images carry over to PDF?',
+        a: 'Yes. Mammoth parses DOCX structure, headings, bold/italic runs, bullet/numbered lists, tables, and embedded images into a clean paginated vector PDF.',
+      },
+    ],
+  },
   'image-compressor': {
     key: 'image-compressor',
     path: '/tools/image-compressor',
@@ -677,6 +799,69 @@ export const SEO_PAGES: Record<SeoPageKey, SeoPageMeta> = {
       'pixelate sensitive area screenshot',
       'redact photo online locally',
       'add watermark to image free',
+    ],
+  },
+  'background-remover': {
+    key: 'background-remover',
+    path: '/tools/background-remover',
+    title: 'Free AI Background Remover Online – Transparent PNG Cutouts | BitsFlow',
+    description:
+      'Remove photo backgrounds automatically via Cloud AI or privately on your device, refine hair edges with brushes, and save transparent PNGs.',
+    h1: 'AI Background Remover',
+    type: 'WebPage',
+    keywords: [
+      'remove background from image free',
+      'ai background remover online',
+      'transparent png maker',
+      'white background passport photo',
+    ],
+    faqs: [
+      {
+        q: 'Does AI Background Remover save my photos?',
+        a: 'No. On-Device mode processes photos strictly inside your browser, and Cloud AI discards your image immediately after returning your cutout.',
+      },
+    ],
+  },
+  'watermark-remover': {
+    key: 'watermark-remover',
+    path: '/tools/watermark-remover',
+    title: 'AI Watermark & Object Remover – Clean Photos Online Free | BitsFlow',
+    description:
+      'Brush over timestamps, logos, or stray objects on photos to reconstruct seamless backgrounds using Cloud AI with private browser fallback.',
+    h1: 'AI Watermark & Object Remover',
+    type: 'WebPage',
+    keywords: [
+      'remove watermark from photo online',
+      'magic eraser object remover free',
+      'clean camera timestamp image',
+      'inpaint photo logo online',
+    ],
+    faqs: [
+      {
+        q: 'Does AI Watermark Remover store uploaded photos?',
+        a: 'No. Images are cleaned temporarily in memory with zero disk storage and discarded immediately, or cleaned locally in On-Device fallback mode.',
+      },
+    ],
+  },
+  'image-to-text-ocr': {
+    key: 'image-to-text-ocr',
+    path: '/tools/image-to-text-ocr',
+    title: 'Image to Text (OCR) Online Free – Extract Text from Photos | BitsFlow',
+    description:
+      'Extract editable English, Hindi, and multilingual text from screenshots, photos, and scanned receipts in seconds with zero photo storage.',
+    h1: 'Image to Text (OCR)',
+    type: 'WebPage',
+    keywords: [
+      'image to text ocr online',
+      'extract text from image free',
+      'hindi ocr photo to text',
+      'screenshot text extractor',
+    ],
+    faqs: [
+      {
+        q: 'Does BitsFlow store photos sent to Image to Text (OCR)?',
+        a: 'No. Photos are processed temporarily in memory without saving files to disk and discarded immediately after text extraction.',
+      },
     ],
   },
   'json-formatter': {

@@ -29,12 +29,20 @@
   <url><loc>https://bitsflow.in/tools/metadata-flatten-pdf</loc></url>
   <url><loc>https://bitsflow.in/tools/document-scanner</loc></url>
   <url><loc>https://bitsflow.in/tools/create-pdf</loc></url>
+  <url><loc>https://bitsflow.in/tools/pdf-editor</loc></url>
+  <url><loc>https://bitsflow.in/tools/pdf-to-excel</loc></url>
+  <url><loc>https://bitsflow.in/tools/excel-to-pdf</loc></url>
+  <url><loc>https://bitsflow.in/tools/pdf-to-word</loc></url>
+  <url><loc>https://bitsflow.in/tools/word-to-pdf</loc></url>
   <url><loc>https://bitsflow.in/tools/image-compressor</loc></url>
   <url><loc>https://bitsflow.in/tools/image-studio</loc></url>
   <url><loc>https://bitsflow.in/tools/image-cropper</loc></url>
   <url><loc>https://bitsflow.in/tools/exif-metadata-remover</loc></url>
   <url><loc>https://bitsflow.in/tools/image-base64-color-picker</loc></url>
   <url><loc>https://bitsflow.in/tools/image-blur-redact-watermark</loc></url>
+  <url><loc>https://bitsflow.in/tools/background-remover</loc></url>
+  <url><loc>https://bitsflow.in/tools/watermark-remover</loc></url>
+  <url><loc>https://bitsflow.in/tools/image-to-text-ocr</loc></url>
   <url><loc>https://bitsflow.in/tools/json-formatter</loc></url>
   <url><loc>https://bitsflow.in/tools/jwt-decoder</loc></url>
   <url><loc>https://bitsflow.in/tools/base64-url-codec</loc></url>

@@ -172,9 +172,14 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Strip redundant website breadcrumbs inside installed PWA / App mode */
-.bf-app-mode nav[aria-label="Breadcrumb"] {
+/* Strip redundant website breadcrumbs & explanations inside installed PWA / App mode */
+.bf-app-mode nav[aria-label="Breadcrumb"],
+.bf-app-mode .bf-tool-header-web {
   display: none;
+}
+
+.bf-app-mode .bf-tool-header-app {
+  display: flex;
 }
 
 .bf-app-mode {

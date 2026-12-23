@@ -25,8 +25,8 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
         toolId="word-counter"
         categoryLabel="Text Tools"
         breadcrumbLabel="Word Counter"
-        title="Word Counter & Reading Stats"
-        description="Measure words, characters, sentences, paragraphs, reading/speaking duration, and top keyword frequency locally."
+        title="Word, Character & Readability Checker"
+        description="Measure words, exact characters, social/SEO limits, Flesch readability ease, reading/speaking time, and top repeated keywords locally."
         onBack={onBack}
         onReset={() => setText('')}
         hasContent={text.length > 0}
@@ -63,6 +63,53 @@ export const WordCounterTool: React.FC<{ onBack: () => void }> = ({
           placeholder="Type or paste your text here..."
           className="w-full rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 text-[14px] leading-relaxed text-[#172033] focus:border-[#5146E5] focus:outline-none dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#F3F4F6]"
         />
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-semibold text-[#172033] dark:text-white">
+                Flesch Readability Check
+              </span>
+              <span className="tabular-meta font-bold text-[#5146E5] dark:text-[#A5B4FC]">
+                {stats.readabilityScore !== null
+                  ? `${stats.readabilityScore}/100`
+                  : '—'}
+              </span>
+            </div>
+            <div className="mt-1 text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
+              {stats.readabilityLabel} · Avg {stats.avgWordsPerSentence}{' '}
+              words/sentence
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] p-3.5 dark:border-[#23283B] dark:bg-[#090B10]">
+            <div className="text-[12px] font-semibold text-[#172033] dark:text-white">
+              Character Limit Targets
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+              {[
+                { label: 'SEO Title', limit: 60 },
+                { label: 'Meta Desc', limit: 160 },
+                { label: 'X / Post', limit: 280 },
+                { label: 'LinkedIn', limit: 3000 },
+              ].map((target) => {
+                const over = stats.characters > target.limit;
+                return (
+                  <span
+                    key={target.label}
+                    className={`tabular-meta rounded border px-2 py-0.5 font-medium ${
+                      over
+                        ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-300'
+                        : 'border-[#E5E7EB] bg-white text-[#667085] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0]'
+                    }`}
+                  >
+                    {target.label}: {stats.characters}/{target.limit}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#667085] dark:text-[#A1AAC0]">
           <span className="tabular-meta">

@@ -8,6 +8,7 @@ interface SplitCompareViewProps {
   rightAlt: string;
   rightLabel: string;
   maxHeightClass?: string;
+  checkerboard?: boolean;
 }
 
 /**
@@ -22,6 +23,7 @@ export const SplitCompareView: React.FC<SplitCompareViewProps> = ({
   rightAlt,
   rightLabel,
   maxHeightClass = 'max-h-72',
+  checkerboard = false,
 }) => {
   const [splitPos, setSplitPos] = useState(50);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -61,7 +63,17 @@ export const SplitCompareView: React.FC<SplitCompareViewProps> = ({
           onPointerCancel={() => {
             draggingRef.current = false;
           }}
-          className="relative inline-block max-w-full cursor-ew-resize touch-none select-none overflow-hidden"
+          className="relative inline-block max-w-full cursor-ew-resize touch-none select-none overflow-hidden rounded"
+          style={
+            checkerboard
+              ? {
+                  backgroundImage:
+                    'linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)',
+                  backgroundSize: '16px 16px',
+                  backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                }
+              : undefined
+          }
         >
           <img
             src={rightSrc}

@@ -97,6 +97,150 @@ const TOOL_GUIDE_OVERRIDES: Partial<Record<ToolId, ToolSeoGuide>> = {
       },
     ],
   },
+  'pdf-editor': {
+    steps: [
+      'Drop any PDF up to 200 pages to render pages and index clickable text runs locally.',
+      'Click existing text directly on the canvas to mask and replace it, or choose Add Text, Whiteout, Highlight, Draw, Shapes, or Insert Image.',
+      'Switch between pages, zoom in for fine placement, and undo edits anytime.',
+      'Export and download your updated PDF cleanly with pdf-lib.',
+    ],
+    formatsAndLimits:
+      'Supports overlay editing (cover existing text + replace inline), freehand vector ink, shapes, and PNG/JPG insertions in browser memory. Does not reflow arbitrary embedded proprietary fonts across pages.',
+    privacyNote:
+      'Every page canvas, text box, redaction box, and signature graphic is composed in your browser without server uploads.',
+    faqs: [
+      {
+        q: 'How does editing existing PDF text work in BitsFlow?',
+        a: 'BitsFlow indexes selectable text bounding boxes per page so clicking text lets you cleanly mask the original print and stamp matching edited typography in place.',
+      },
+    ],
+  },
+  'pdf-to-excel': {
+    steps: [
+      'Upload a digital PDF with selectable text tables (bank statements, invoices, reports, or rosters).',
+      'Select page range, Y-row clustering tolerance, and X-column gap sensitivity.',
+      'Inspect detected table rows and column boundaries in the interactive spreadsheet preview.',
+      'Download a styled multi-sheet Excel (.xlsx) workbook or CSV file.',
+    ],
+    formatsAndLimits:
+      'Supports digital PDFs up to 150 MB (500 pages max) with cancellation and custom page ranges. Image-only scanned PDFs without embedded text require OCR and are detected transparently.',
+    privacyNote:
+      'Coordinate parsing and Excel workbook assembly run strictly in browser memory using PDF.js and ExcelJS.',
+    faqs: [
+      {
+        q: 'Why does PDF to Excel require selectable text in the PDF?',
+        a: 'Browser coordinate clustering reads exact X/Y glyph positions stored in digital PDFs. If a PDF is a camera scan with no text layer, extract selectable pages or digitize text first.',
+      },
+    ],
+  },
+  'excel-to-pdf': {
+    steps: [
+      'Drop an Excel (.xlsx) workbook or CSV file into the converter.',
+      'Pick which worksheets to export, page orientation (Landscape/Portrait), paper size (A4/Letter), and column fitting.',
+      'Inspect page count and preview every rendered table page in the browser.',
+      'Download a sharp vector PDF ready for sharing or printing.',
+    ],
+    formatsAndLimits:
+      'Supports multi-sheet .xlsx files (with merged cells, header fills, and numeric alignment) and .csv/.tsv files cleanly inside browser memory.',
+    privacyNote:
+      'Spreadsheets, financial sheets, and client exports never leave your device.',
+    faqs: [
+      {
+        q: 'Do wide Excel sheets shrink to fit PDF page widths without clipping?',
+        a: 'Yes. Column weights scale proportionally to the selected page width while repeating header rows at the top of continuation pages.',
+      },
+    ],
+  },
+  'pdf-to-word': {
+    steps: [
+      'Drop a digital PDF document to extract typography, paragraphs, lists, tables, and embedded visuals.',
+      'Choose whether to include visual page snapshots or pure reconstructed editable DOCX blocks.',
+      'Review the extracted document outline preview (headings, tables, paragraphs).',
+      'Export and download your editable .docx file.',
+    ],
+    formatsAndLimits:
+      'Best suited for digital PDFs with selectable text (contracts, reports, resumes, articles). Complex multi-column desktop layouts are approximated sequentially cleanly into Word blocks.',
+    privacyNote:
+      'Document structure analysis and .docx ZIP generation run purely inside your browser tab.',
+    faqs: [
+      {
+        q: 'Can I edit the generated Word file in Microsoft Word, Google Docs, or LibreOffice?',
+        a: 'Yes. The exported .docx uses standard OpenXML paragraphs, headings, lists, and tables compatible with Word, Google Docs, and LibreOffice.',
+      },
+    ],
+  },
+  'word-to-pdf': {
+    steps: [
+      'Drop any Microsoft Word (.docx) file to parse headings, rich formatting, lists, tables, and embedded images.',
+      'Choose A4 or US Letter paper, margins, and optional page footer numbering.',
+      'Inspect rendered PDF pages immediately using the built-in preview modal.',
+      'Download the paginated vector PDF locally.',
+    ],
+    formatsAndLimits:
+      'Supports standard .docx documents (legacy binary .doc files should be saved as .docx first). Complex floating text boxes simplify to clean flow order.',
+    privacyNote:
+      'Word documents convert locally in browser memory via Mammoth and PDF-lib without uploading drafts.',
+    faqs: [
+      {
+        q: 'Does Word to PDF keep tables, bold/italic styles, and inline images?',
+        a: 'Yes. Headings, bold/italic emphasis, ordered/bulleted lists, tables, and PNG/JPG figures are rendered into clean paginated PDF pages.',
+      },
+    ],
+  },
+  'bg-remover': {
+    steps: [
+      'Drop 1 to 15 JPG, PNG, or WebP photos, product shots, or passport images.',
+      'Use Cloud AI for quick zero-download cutouts or switch to On-Device Browser AI anytime.',
+      'Refine hair or corners manually with the Erase/Restore Brush, toggle Auto-Crop or Studio Drop Shadow, and pick transparent or studio backdrops.',
+      'Inspect Before/After comparison and export PNG, JPG, or a batch ZIP.',
+    ],
+    formatsAndLimits:
+      'Supports PNG, JPG, and WebP cleanly up to 15 photos at a time.',
+    privacyNote:
+      'On-Device mode never leaves your browser tab. When Cloud AI is used, photos are processed strictly in temporary memory with zero disk storage and discarded immediately.',
+    faqs: [
+      {
+        q: 'Does AI Background Remover keep my photos?',
+        a: 'No. In On-Device mode, photos never leave your device. In Cloud AI mode, images are discarded immediately right after returning your transparent PNG cutout.',
+      },
+    ],
+  },
+  'watermark-remover': {
+    steps: [
+      'Upload a PNG, JPG, or WebP photo containing a stamp, date overlay, logo, or unwanted object.',
+      'Paint cleanly over the area with the adjustable Brush Mask or drag a quick Box Region.',
+      'Click Remove Watermark to clean painted areas cleanly via Cloud AI or local browser fallback.',
+      'Inspect the Before/After split slider, optionally Retouch Again, and export PNG or JPG.',
+    ],
+    formatsAndLimits:
+      'Supports PNG, JPG, and WebP cleanly with automatic fallback to local browser processing.',
+    privacyNote:
+      'When Cloud AI is active, your image is processed temporarily in memory with zero storage and discarded immediately. On-Device fallback stays inside your browser.',
+    faqs: [
+      {
+        q: 'Can I remove a stubborn semi-transparent watermark in multiple passes?',
+        a: 'Yes. After inspecting the result, click Retouch Again to paint another pass cleanly over faint leftover edges.',
+      },
+    ],
+  },
+  'image-ocr': {
+    steps: [
+      'Upload or drop a JPG, PNG, or WebP photo of printed text, notes, invoices, or screenshots.',
+      'Rotate sideways or upside-down photos upright and select the document language (English, Hindi, or mixed).',
+      'Click Extract Text to detect and extract editable text automatically.',
+      'Review confidence, edit text if needed, copy to clipboard, or download as .txt or .md.',
+    ],
+    formatsAndLimits:
+      'Supports PNG, JPG, and WebP photos across English, Hindi, and mixed layouts.',
+    privacyNote:
+      'Uploaded photos are processed temporarily in memory and discarded immediately after returning the extracted text.',
+    faqs: [
+      {
+        q: 'Which languages does Image to Text (OCR) support?',
+        a: 'BitsFlow OCR supports English, Hindi (Devanagari), combined English + Hindi, Spanish, French, and German documents.',
+      },
+    ],
+  },
   'exact-kb-image': {
     steps: [
       'Upload JPG, PNG, or WebP photos or scanned signatures.',

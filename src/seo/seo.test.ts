@@ -11,7 +11,7 @@ import {
 describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
   it('resolves every SEO_PAGES route deterministically and round-trips canonical URLs', () => {
     const entries = Object.values(SEO_PAGES);
-    expect(entries.length).toBe(59);
+    expect(entries.length).toBe(67);
 
     for (const page of entries) {
       const parsed = parsePathToRoute(page.path);
@@ -21,7 +21,7 @@ describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
   });
 
   it('has unique canonical /tools/<slug> SEO entries for every tool in TOOL_CATALOG', () => {
-    expect(TOOL_CATALOG.length).toBe(41);
+    expect(TOOL_CATALOG.length).toBe(49);
     for (const tool of TOOL_CATALOG) {
       const seoPage = SEO_PAGES[tool.slug as keyof typeof SEO_PAGES];
       expect(seoPage).toBeDefined();
@@ -61,9 +61,9 @@ describe('BitsFlow SEO routing, catalogue parity & entity graph', () => {
     expect(types).toContain('FAQPage');
   });
 
-  it('populates complete titles, descriptions, keywords, and accurate 41-tool directory count', () => {
-    expect(SEO_PAGES.directory.title).toContain('41');
-    expect(SEO_PAGES.directory.h1).toContain('41');
+  it('populates complete titles, descriptions, keywords, and accurate 49-tool directory count', () => {
+    expect(SEO_PAGES.directory.title).toContain('49');
+    expect(SEO_PAGES.directory.h1).toContain('49');
 
     for (const page of Object.values(SEO_PAGES)) {
       expect(page.title.trim().length).toBeGreaterThan(15);

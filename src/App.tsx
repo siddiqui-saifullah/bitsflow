@@ -25,9 +25,15 @@ import {
   useMobilePwaInstall,
 } from './components/MobilePwaInstall';
 import { MobileSidebarDrawer } from './components/MobileSidebarDrawer';
-import { CategoryBadgeIcon, ToolIcon } from './components/ToolIcon';
+import {
+  CategoryBadgeIcon,
+  ToolIcon,
+  getCategoryIconBoxClass,
+  getToolIconBoxClass,
+} from './components/ToolIcon';
 import { ToolSeoSection } from './components/ToolSeoSection';
 import { useOnlineStatus } from './utils/offlineStatus';
+import { trackToolEvent } from './utils/toolAnalytics';
 import { AboutPage } from './pages/AboutPage';
 import {
   ContactPage,
@@ -91,6 +97,46 @@ const DocumentScannerTool = lazy(() =>
 const CreatePdfTool = lazy(() =>
   import('./tools/CreatePdfTool').then((m) => ({
     default: m.CreatePdfTool,
+  })),
+);
+const PdfEditorTool = lazy(() =>
+  import('./tools/PdfEditorTool').then((m) => ({
+    default: m.PdfEditorTool,
+  })),
+);
+const PdfToExcelTool = lazy(() =>
+  import('./tools/PdfToExcelTool').then((m) => ({
+    default: m.PdfToExcelTool,
+  })),
+);
+const ExcelToPdfTool = lazy(() =>
+  import('./tools/ExcelToPdfTool').then((m) => ({
+    default: m.ExcelToPdfTool,
+  })),
+);
+const PdfToWordTool = lazy(() =>
+  import('./tools/PdfToWordTool').then((m) => ({
+    default: m.PdfToWordTool,
+  })),
+);
+const WordToPdfTool = lazy(() =>
+  import('./tools/WordToPdfTool').then((m) => ({
+    default: m.WordToPdfTool,
+  })),
+);
+const BgRemoverTool = lazy(() =>
+  import('./tools/BgRemoverTool').then((m) => ({
+    default: m.BgRemoverTool,
+  })),
+);
+const WatermarkRemoverTool = lazy(() =>
+  import('./tools/WatermarkRemoverTool').then((m) => ({
+    default: m.WatermarkRemoverTool,
+  })),
+);
+const ImageOcrTool = lazy(() =>
+  import('./tools/ImageOcrTool').then((m) => ({
+    default: m.ImageOcrTool,
   })),
 );
 const ImageStudioTool = lazy(() =>
@@ -226,6 +272,21 @@ const DEFAULT_BOTTOM_TOOLS: ToolId[] = [
   'exact-kb-image',
   'compress',
   'create-pdf',
+];
+
+const POPULAR_TOOL_ORDER: ToolId[] = [
+  'pdf-to-word',
+  'merge',
+  'compress',
+  'split',
+  'image-studio',
+  'exact-kb-image',
+  'image-cropper',
+  'qr-toolkit',
+  'finance-calc',
+  'invoice-generator',
+  'bg-remover',
+  'json-toolkit',
 ];
 
 function loadInitialTheme(): 'light' | 'dark' {
@@ -405,6 +466,7 @@ export function App() {
     lastTrackedToolRef.current = route.toolId;
 
     const currentToolId = route.toolId;
+    trackToolEvent('tool_open', currentToolId);
     setUsageCounts((prev) => {
       const next = { ...prev, [currentToolId]: (prev[currentToolId] ?? 0) + 1 };
       try {
@@ -511,10 +573,14 @@ export function App() {
     return filterTools(scoped, dirQuery);
   }, [dirFilter, dirQuery]);
 
-  const popularTools = useMemo(
-    () => TOOL_CATALOG.filter((t) => t.popular),
-    [],
-  );
+  const popularTools = useMemo(() => {
+    const orderIndex = new Map(POPULAR_TOOL_ORDER.map((id, i) => [id, i]));
+    return TOOL_CATALOG.filter((t) => t.popular).sort(
+      (a, b) =>
+        (orderIndex.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+        (orderIndex.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }, []);
 
   const favoriteTools = useMemo(
     () =>
@@ -543,7 +609,9 @@ export function App() {
       >
         <div>
           <div className="flex items-center justify-between gap-2">
-            <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+            <div
+              className={`grid h-10 w-10 place-items-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${getToolIconBoxClass(tool.id)}`}
+            >
               <ToolIcon toolId={tool.id} size={20} />
             </div>
             <div className="relative z-10 flex items-center gap-1.5">
@@ -569,7 +637,7 @@ export function App() {
             </div>
           </div>
 
-          <h3 className="font-heading mt-4 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+          <h3 className="font-heading mt-4 flex items-center gap-2 text-[16px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
             <a
               href={toolHref}
               onClick={(e) => onSpaAnchorClick(e, toolRoute, navigate)}
@@ -577,6 +645,11 @@ export function App() {
             >
               {tool.name}
             </a>
+            {tool.beta && (
+              <span className="relative z-10 shrink-0 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                Beta
+              </span>
+            )}
           </h3>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#667085] dark:text-[#A1AAC0]">
             {tool.shortDesc}
@@ -624,6 +697,22 @@ export function App() {
           return <DocumentScannerTool onBack={goBackToCategory} />;
         case 'create-pdf':
           return <CreatePdfTool onBack={goBackToCategory} />;
+        case 'pdf-editor':
+          return <PdfEditorTool onBack={goBackToCategory} />;
+        case 'pdf-to-excel':
+          return <PdfToExcelTool onBack={goBackToCategory} />;
+        case 'excel-to-pdf':
+          return <ExcelToPdfTool onBack={goBackToCategory} />;
+        case 'pdf-to-word':
+          return <PdfToWordTool onBack={goBackToCategory} />;
+        case 'word-to-pdf':
+          return <WordToPdfTool onBack={goBackToCategory} />;
+        case 'bg-remover':
+          return <BgRemoverTool onBack={goBackToCategory} />;
+        case 'watermark-remover':
+          return <WatermarkRemoverTool onBack={goBackToCategory} />;
+        case 'image-ocr':
+          return <ImageOcrTool onBack={goBackToCategory} />;
         case 'image-studio':
           return <ImageStudioTool onBack={goBackToCategory} />;
         case 'exact-kb-image':
@@ -691,20 +780,22 @@ export function App() {
 
     return (
       <div>
-        <div className="mb-3 flex justify-end">
-          <button
-            type="button"
-            onClick={() => toggleFavorite(toolId)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[12px] font-medium transition ${
-              isFav
-                ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50'
-                : 'border-[#E5E7EB] bg-white text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
-            }`}
-          >
-            <Star size={13} className={isFav ? 'fill-current' : ''} />
-            {isFav ? 'Pinned to favorites' : 'Pin tool'}
-          </button>
-        </div>
+        {!isAppMode && (
+          <div className="mb-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => toggleFavorite(toolId)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 text-[12px] font-medium transition ${
+                isFav
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50'
+                  : 'border-[#E5E7EB] bg-white text-[#667085] hover:bg-[#F7F8FA] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#131620] dark:text-[#A1AAC0] dark:hover:bg-[#1B2030] dark:hover:text-white'
+              }`}
+            >
+              <Star size={13} className={isFav ? 'fill-current' : ''} />
+              {isFav ? 'Pinned to favorites' : 'Pin tool'}
+            </button>
+          </div>
+        )}
         <ErrorBoundary
           resetKey={toolId}
           onResetHome={() => navigate({ kind: 'home' })}
@@ -775,15 +866,25 @@ export function App() {
                 >
                   <ArrowLeft size={17} />
                 </button>
-                <span className="font-heading truncate text-[16px] font-bold tracking-tight text-[#172033] dark:text-white">
-                  {activeToolMeta
-                    ? activeToolMeta.breadcrumbLabel
-                    : activeCategoryMeta
-                      ? activeCategoryMeta.label
-                      : route.kind === 'directory'
-                        ? 'All Tools'
-                        : 'BitsFlow'}
-                </span>
+                <div className="flex min-w-0 items-center gap-2">
+                  {activeToolMeta && (
+                    <ToolIcon toolId={activeToolMeta.id} size={18} />
+                  )}
+                  <span className="font-heading truncate text-[16px] font-bold tracking-tight text-[#172033] dark:text-white">
+                    {activeToolMeta
+                      ? activeToolMeta.breadcrumbLabel
+                      : activeCategoryMeta
+                        ? activeCategoryMeta.label
+                        : route.kind === 'directory'
+                          ? 'All Tools'
+                          : 'BitsFlow'}
+                  </span>
+                  {activeToolMeta?.beta && (
+                    <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase leading-none text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                      Beta
+                    </span>
+                  )}
+                </div>
               </div>
             ) : (
               <a
@@ -941,6 +1042,34 @@ export function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+            {isAppMode && route.kind === 'tool' && activeToolMeta && (
+              <button
+                type="button"
+                onClick={() => toggleFavorite(activeToolMeta.id)}
+                aria-label={
+                  favoriteIds.includes(activeToolMeta.id)
+                    ? `Unpin ${activeToolMeta.name}`
+                    : `Pin ${activeToolMeta.name}`
+                }
+                title={
+                  favoriteIds.includes(activeToolMeta.id)
+                    ? 'Pinned to favorites'
+                    : 'Pin tool'
+                }
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition ${
+                  favoriteIds.includes(activeToolMeta.id)
+                    ? 'border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100 dark:border-amber-800/70 dark:bg-amber-950/30 dark:text-amber-300 dark:hover:bg-amber-950/50'
+                    : 'border-[#E5E7EB] bg-[#F7F8FA] text-[#667085] hover:border-[#9CA3AF] hover:text-[#172033] dark:border-[#23283B] dark:bg-[#090B10] dark:text-[#A1AAC0] dark:hover:border-[#475569] dark:hover:bg-[#1F2538] dark:hover:text-white'
+                }`}
+              >
+                <Star
+                  size={16}
+                  className={
+                    favoriteIds.includes(activeToolMeta.id) ? 'fill-current' : ''
+                  }
+                />
+              </button>
+            )}
             {route.kind !== 'home' && route.kind !== 'directory' && (
               <button
                 type="button"
@@ -1305,12 +1434,21 @@ export function App() {
                         onClick={() => openTool(tool.id)}
                         className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 active:scale-[0.98] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
                       >
-                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                        <div
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${getToolIconBoxClass(tool.id)}`}
+                        >
                           <ToolIcon toolId={tool.id} size={18} />
                         </div>
                         <div className="min-w-0">
-                          <div className="truncate text-[13px] font-semibold text-[#172033] dark:text-white">
-                            {tool.breadcrumbLabel}
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-[13px] font-semibold text-[#172033] dark:text-white">
+                              {tool.breadcrumbLabel}
+                            </span>
+                            {tool.beta && (
+                              <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1 py-0.5 text-[9px] font-semibold uppercase leading-none text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                                Beta
+                              </span>
+                            )}
                           </div>
                           <div className="truncate text-[11px] text-[#667085] dark:text-[#A1AAC0]">
                             {tool.categoryLabel}
@@ -1336,7 +1474,9 @@ export function App() {
                         className="group flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition hover:border-[#5146E5]/70 active:scale-[0.98] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                          <div
+                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${getCategoryIconBoxClass(cat.id)}`}
+                          >
                             <CategoryBadgeIcon categoryId={cat.id} size={17} />
                           </div>
                           <div className="min-w-0">
@@ -1497,7 +1637,9 @@ export function App() {
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2">
-                              <div className="grid h-10 w-10 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                              <div
+                                className={`grid h-10 w-10 place-items-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${getCategoryIconBoxClass(cat.id)}`}
+                              >
                                 <CategoryBadgeIcon categoryId={cat.id} />
                               </div>
                               <span className="tabular-meta rounded-md border border-[#E5E7EB] bg-[#F7F8FA] px-2 py-0.5 text-[11.5px] font-medium text-[#667085] dark:border-[#2B324A] dark:bg-[#1B2030] dark:text-[#B4BCD0]">
@@ -1552,12 +1694,21 @@ export function App() {
                           }
                           className="group flex items-center gap-3 rounded-xl border border-[#E5E7EB] bg-white p-3.5 text-left transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-[#5146E5]/70 active:translate-y-0 active:scale-[0.99] dark:border-[#23283B] dark:bg-[#131620] dark:hover:border-[#6366F1]/75 dark:hover:bg-[#181C2B]"
                         >
-                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] transition-transform duration-200 group-hover:scale-105 dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                          <div
+                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${getToolIconBoxClass(tool.id)}`}
+                          >
                             <ToolIcon toolId={tool.id} size={18} />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-[13.5px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
-                              {tool.name}
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-[13.5px] font-semibold text-[#172033] group-hover:text-[#5146E5] dark:text-white dark:group-hover:text-[#818CF8]">
+                                {tool.name}
+                              </span>
+                              {tool.beta && (
+                                <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase leading-none tracking-wide text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                                  Beta
+                                </span>
+                              )}
                             </div>
                             <div className="truncate text-[11.5px] text-[#667085] dark:text-[#A1AAC0]">
                               {tool.categoryLabel}

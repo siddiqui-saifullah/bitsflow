@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { TOOL_CATALOG, ToolId } from '../types/tools';
-import { ToolIcon } from './ToolIcon';
+import { ToolIcon, getToolIconBoxClass } from './ToolIcon';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -121,12 +121,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-[#5146E5] dark:border-[#6366F1]/25 dark:bg-[#6366F1]/12 dark:text-[#A5B4FC]">
+                    <div
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${getToolIconBoxClass(tool.id)}`}
+                    >
                       <ToolIcon toolId={tool.id} size={17} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[14px] font-semibold">
-                        {tool.name}
+                      <div className="flex items-center gap-2 text-[14px] font-semibold">
+                        <span className="truncate">{tool.name}</span>
+                        {tool.beta && (
+                          <span className="shrink-0 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300">
+                            Beta
+                          </span>
+                        )}
                       </div>
                       <div className="truncate text-[12px] text-[#667085] dark:text-[#A1AAC0]">
                         {tool.metaTag} · {tool.shortDesc}

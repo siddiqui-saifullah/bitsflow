@@ -268,7 +268,29 @@ export interface TextStats {
   lines: number;
   readingTimeSec: number;
   speakingTimeSec: number;
+  avgWordsPerSentence: number;
+  readabilityScore: number | null;
+  readabilityLabel: string;
   topWords: { word: string; count: number }[];
+}
+
+function countEnglishSyllables(rawWord: string): number {
+  const word = rawWord.toLowerCase().replace(/[^a-z]/g, '');
+  if (!word) return 0;
+  if (word.length <= 3) return 1;
+  const trimmed = word
+    .replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '')
+    .replace(/^y/, '');
+  const groups = trimmed.match(/[aeiouy]{1,2}/g);
+  return Math.max(1, groups ? groups.length : 1);
+}
+
+function describeReadability(score: number): string {
+  if (score >= 80) return 'Easy · Conversational';
+  if (score >= 60) return 'Standard · Plain English';
+  if (score >= 45) return 'Moderate · High School / Web';
+  if (score >= 30) return 'Dense · College / Technical';
+  return 'Very Dense · Academic / Legal';
 }
 
 export function computeTextStats(text: string): TextStats {
@@ -286,14 +308,34 @@ export function computeTextStats(text: string): TextStats {
   const lines = text === '' ? 0 : text.split(/\r?\n/).length;
 
   const freq = new Map<string, number>();
+  let totalSyllables = 0;
   for (const w of wordMatches) {
     const lower = w.toLowerCase();
     freq.set(lower, (freq.get(lower) ?? 0) + 1);
+    totalSyllables += countEnglishSyllables(w);
   }
   const topWords = Array.from(freq.entries())
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 8)
     .map(([word, count]) => ({ word, count }));
+
+  const effectiveSentences = Math.max(1, sentences);
+  const avgWordsPerSentence =
+    words > 0 ? Math.round((words / effectiveSentences) * 10) / 10 : 0;
+  const readabilityScore =
+    words >= 5
+      ? Math.max(
+          0,
+          Math.min(
+            100,
+            Math.round(
+              206.835 -
+                1.015 * (words / effectiveSentences) -
+                84.6 * (totalSyllables / words),
+            ),
+          ),
+        )
+      : null;
 
   return {
     words,
@@ -304,6 +346,12 @@ export function computeTextStats(text: string): TextStats {
     lines,
     readingTimeSec: Math.ceil((words / 225) * 60),
     speakingTimeSec: Math.ceil((words / 135) * 60),
+    avgWordsPerSentence,
+    readabilityScore,
+    readabilityLabel:
+      readabilityScore === null
+        ? 'Add 5+ words'
+        : describeReadability(readabilityScore),
     topWords,
   };
 }

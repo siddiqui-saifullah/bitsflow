@@ -1,0 +1,4 @@
+backend/
+*.test.ts
+.env.local
+coverage/
